@@ -130,7 +130,14 @@ public class VerificationTests
     public void T14_FullRun()
     {
         LogAssert.ignoreFailingMessages = true;
-        try { Emit(ScenarioVerification.VerifyFullRun(out _)); }
+        try
+        {
+            Emit(ScenarioVerification.VerifyFullRun(out bool reached, out var result));
+            string expectedGrade = GoldenValues.A320.fullRunGrade;
+            Assert.IsTrue(reached && result.grade == expectedGrade,
+                $"허드슨 완주 — 접지 ({result.touchXZ.x:F0}, {result.touchXZ.y:F0}), " +
+                $"목표 폴리곤 안: {reached}, 지명: {result.touchSiteName}, 등급 {result.grade} (기준 {expectedGrade})");
+        }
         finally { LogAssert.ignoreFailingMessages = false; }
     }
 
