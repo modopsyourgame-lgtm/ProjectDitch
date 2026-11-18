@@ -1,0 +1,258 @@
+using System.Text;
+using UnityEngine;
+
+namespace Ditching.Scenario
+{
+    /// <summary>
+    /// 기존 DitchingHud 는 그대로 두고 오른쪽에 시나리오 정보를 더한다.
+    /// OnGUI 텍스트만. UI 에셋 없음.
+    /// </summary>
+    public class ScenarioHud : MonoBehaviour
+    {
+        public DitchingAircraft aircraft;
+        public TerrainField terrain;
+        public LandingJudge judge;
+        [Tooltip("Dubins 여유 계산기. 없으면 표에 '계산중' 만 나온다.")]
+        public DubinsMarginTracker margins;
+
+        [Header("지연 예산 (브리핑·결과 화면 전용, 상시 HUD 아님)")]
+        [Tooltip("완벽하게 조종했을 때의 기하학적 상한. 검증 T25 실측값이며 " +
+                 "조종 기량이나 자동조종 성능이 아니다. 상시 표시하면 " +
+                 "'남은 시간' 카운트다운으로 오해되므로 브리핑/결과 화면에만 쓴다.")]
+        public bool showDelayBudgetOnResult = true;
+
+        [Header("조작키 안내")]
+        [Tooltip("시작 후 이 시간 동안은 화면 가운데에 크게 띄운다. 그 뒤에는 하단에 상시 표시.")]
+        public float keyHintBigSeconds = 8f;
+        [Tooltip("큰 안내가 사라지기 시작하는 데 걸리는 시간 [s].")]
+        public float keyHintFadeSeconds = 1.5f;
+
+        // 실제 바인딩과 일치해야 한다.
+        //   W/S, A/D, Q/E : PilotInput.Update()
+        //   R             : ScenarioRunner.LateUpdate()
+        // T(자동테스트)는 SceneBootstrap 에만 있고 시나리오 씬에는 없으므로 넣지 않는다.
+        const string KeyLine = "W/S 피치   A/D 롤   Q/E 요   R 리셋";
+
+        GUIStyle style, warn, big, hint, hintBig;
+
+        void EnsureStyles()
+        {
+            if (style != null) return;
+            style = new GUIStyle(GUI.skin.label) { fontSize = 16 };
+            style.normal.textColor = Color.white;
+            warn = new GUIStyle(style);
+            warn.normal.textColor = new Color(1f, 0.45f, 0.35f);
+            big = new GUIStyle(style) { fontSize = 20, fontStyle = FontStyle.Bold };
+            hint = new GUIStyle(style) { fontSize = 17 };
+            hint.normal.textColor = new Color(0.92f, 0.96f, 1f);
+            hintBig = new GUIStyle(GUI.skin.label)
+            { fontSize = 30, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+        }
+
+        void OnGUI()
+        {
+            if (aircraft == null || aircraft.Rb == null || terrain == null || terrain.Definition == null) return;
+            EnsureStyles();
+
+            var def = terrain.Definition;
+            Vector3 pos = aircraft.Rb.worldCenterOfMass;
+            float alt = aircraft.Altitude;
+            float bestLD = aircraft.BestGlideLD;
+
+            float x = Screen.width - 430f;
+            GUI.Box(new Rect(x - 8f, 8f, 424f, 150f), GUIContent.none);
+            float y = 14f;
+            GUI.Label(new Rect(x, y, 420, 24), def.displayName, big); y += 26;
+            // 도달반경은 에너지 고도 기준이다 (GlideRing 과 같은 식). 기하 고도를 쓰면
+            // 푸고이드 상승 중 반경이 커지는데 실제 도달 능력은 줄고 있다.
+            float reach = GlideRing.BestGlideReachEnergy(aircraft);
+            GUI.Label(new Rect(x, y, 420, 22),
+                string.Format("최적 L/D {0:F2}   도달반경 {1:F2} km (에너지)   경과 {2:F0} s",
+                    bestLD, reach / 1000f, aircraft.SimTime), style); y += 24;
+
+            // 후보지 표는 Dubins 여유 기준이다.
+            //
+            // 이전의 '필요 L/D' 는 목표를 이미 향하고 있다고 가정해 선회 비용을 빼먹었다.
+            // 실측 : 라과디아까지 직선거리로는 여유가 있어 보이지만, 선회를 포함한
+            // Dubins 최단 경로로 계산하면 04/22 는 -492 m 로 도달 불가다.
+            //
+            // 표기 규칙 :
+            //   음수 -> "불가" 로 단정한다. Dubins 는 최단 경로이므로
+            //           음수는 기량과 무관하게 참인 강한 결론이다.
+            //   양수 -> "도달 가능" 이라고 쓰지 않는다. 도달은 되지만 착륙대 안에
+            //           세울 수 있는지는 이 모델이 말하지 않는다(잉여 고도 소진 문제).
+            //           그래서 "도달권" 이라고만 쓰고 여유 수치를 함께 보인다.
+            GUI.Label(new Rect(x, y, 420, 22),
+                string.Format("{0,-14} {1,9} {2,9} {3,7}", "착륙 후보지", "거리", "Dubins여유", "판정"), style);
+            y += 22;
+
+            if (margins != null && margins.HasData)
+            {
+                foreach (var g in margins.Groups)
+                {
+                    if (!margins.GroupMargin.ContainsKey(g)) continue;
+                    float m = margins.GroupMargin[g];
+                    float d = GroupDistance(def, pos, g);
+                    bool impossible = m < 0f;
+                    GUI.Label(new Rect(x, y, 420, 22),
+                        string.Format("{0,-14} {1,7:F2} km {2,8} m {3,7}",
+                            g, d / 1000f, $"{m:+0;-0}", impossible ? "불가" : "도달권"),
+                        impossible ? warn : style);
+                    y += 22;
+                }
+            }
+            else
+            {
+                foreach (var site in def.LandingSites)
+                {
+                    float d = TerrainField.DistanceToSite(pos, site);
+                    GUI.Label(new Rect(x, y, 420, 22),
+                        string.Format("{0,-14} {1,7:F2} km {2,8} {3,7}",
+                            site.displayName, d / 1000f, "계산중", "-"), style);
+                    y += 22;
+                }
+            }
+
+            // 현재 기체 바로 아래의 지형
+            var below = new Vector3(pos.x, 0f, pos.z);
+            var kind = terrain.Classify(below, out string belowName);
+            GUI.Label(new Rect(x, y, 420, 22), $"기체 아래 : {belowName} ({KindName(kind)})", style);
+
+            DrawKeyHints();
+
+            if (judge != null && judge.Resolved) DrawResult(def);
+        }
+
+        /// <summary>
+        /// 조작키 안내. 하단에는 항상 띄우고, 시작 직후 몇 초는 화면 가운데에 크게 겹쳐 띄운다.
+        /// 큰 안내는 서서히 사라지므로 처음 플레이하는 사람이 놓치기 어렵고,
+        /// 익숙해진 뒤에는 시야를 가리지 않는다.
+        /// </summary>
+        void DrawKeyHints()
+        {
+            // 하단 상시 표시
+            GUI.Box(new Rect(4f, Screen.height - 32f, 420f, 28f), GUIContent.none);
+            GUI.Label(new Rect(12f, Screen.height - 28f, 420f, 22f), KeyLine, hint);
+
+            // 시작 직후 큰 안내
+            float t = aircraft != null ? aircraft.SimTime : 0f;
+            if (t >= keyHintBigSeconds) return;
+
+            float fade = Mathf.Clamp01((keyHintBigSeconds - t) / Mathf.Max(0.01f, keyHintFadeSeconds));
+            var prev = GUI.color;
+
+            float w = 660f, h = 164f;
+            float bx = (Screen.width - w) * 0.5f;
+            float by = Screen.height * 0.62f;
+
+            GUI.color = new Color(1f, 1f, 1f, 0.75f * fade);
+            GUI.Box(new Rect(bx, by, w, h), GUIContent.none);
+
+            GUI.color = new Color(1f, 1f, 1f, fade);
+            hintBig.normal.textColor = new Color(1f, 0.55f, 0.35f, 1f);
+            GUI.Label(new Rect(bx, by + 8f, w, 36f), "양쪽 엔진 정지", hintBig);
+
+            var brief = new GUIStyle(hintBig) { fontSize = 17 };
+            brief.normal.textColor = Color.white;
+            var def0 = terrain != null ? terrain.Definition : null;
+            // HUD 표와 같은 집계를 쓴다 (공항/착륙대 단위). 세는 코드를 두 벌 두지 않는다.
+            int siteCount = def0 != null ? def0.LandingGroupNames().Count : 0;
+            GUI.Label(new Rect(bx, by + 46f, w, 22f),
+                $"고도 {aircraft.Altitude:F0} m · 속도 {aircraft.Airspeed:F0} m/s · 추력 없음", brief);
+            GUI.Label(new Rect(bx, by + 68f, w, 22f),
+                $"착륙 후보지 {siteCount} 곳. 화면 오른쪽 표에서 여유가 양수인 곳만 닿을 수 있다.", brief);
+
+            var line = new GUIStyle(hintBig) { fontSize = 22 };
+            line.normal.textColor = new Color(1f, 0.95f, 0.7f);
+            GUI.Label(new Rect(bx, by + 96f, w, 30f), KeyLine, line);
+
+            var sub = new GUIStyle(hintBig) { fontSize = 15 };
+            sub.normal.textColor = new Color(0.85f, 0.9f, 1f);
+            GUI.Label(new Rect(bx, by + 128f, w, 24f),
+                "우하단 자세계로 기울기를 잡는다 · 지면 격자 1 칸 = 1 km", sub);
+
+            GUI.color = prev;
+        }
+
+        /// <summary>같은 그룹(공항)에 속한 폴리곤들 중 가장 가까운 거리 [m].</summary>
+        static float GroupDistance(ScenarioDefinition def, Vector3 pos, string group)
+        {
+            float best = float.MaxValue;
+            foreach (var s in def.LandingSites)
+                if (ScenarioDefinition.GroupOf(s) == group)
+                    best = Mathf.Min(best, TerrainField.DistanceToSite(pos, s));
+            return best == float.MaxValue ? 0f : best;
+        }
+
+        /// <summary>
+        /// 지연 예산. 검증 T25 에서 잰 '기하학적 상한' 이며 상시 HUD 에는 넣지 않는다.
+        /// 비단조가 아니라 단조 감소이므로 값 자체는 안정적이지만,
+        /// 이것은 착륙대 안에 세울 수 있다는 보장이 아니라 도달 가능한 시한일 뿐이다.
+        /// </summary>
+        void DrawDelayBudget(ScenarioDefinition def, float bx, float by, float w)
+        {
+            var lines = new[]
+            {
+                "무조작 허용 시한 (완벽하게 조종했을 때의 기하학적 상한)",
+                "   허드슨강   70 초 이상",
+                "   라과디아   18.0 초  (활주로 13 으로만)",
+                "   테터보로   0 초에도 불가",
+                "* 조종 기량과 무관한 상한이다. 실제로는 이보다 짧다.",
+            };
+            float h = 20f * lines.Length + 14f;
+            GUI.Box(new Rect(bx - 8f, by, w + 16f, h), GUIContent.none);
+            float yy = by + 6f;
+            for (int i = 0; i < lines.Length; i++)
+            {
+                GUI.Label(new Rect(bx, yy, w, 20), lines[i], i == 0 ? big : style);
+                yy += 20f;
+            }
+        }
+
+        static string KindName(TerrainKind k)
+            => k == TerrainKind.Water ? "수면" : k == TerrainKind.Runway ? "활주로" : "육지";
+
+        void DrawResult(ScenarioDefinition def)
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("=== 시나리오 결과 ===");
+            sb.AppendLine($"착지 지점 : {judge.TouchSiteName} ({KindName(judge.TouchKind)})");
+            sb.AppendLine($"접수까지 걸린 시간 : {judge.TouchTime:F1} s");
+            sb.AppendLine(aircraft.FirstControlInputTime < 0f
+                ? "엔진 정지 후 첫 조종 입력 : 없음 (무조작)"
+                : $"엔진 정지 후 첫 조종 입력 : {aircraft.FirstControlInputTime:F1} s");
+
+            if (judge.LandCrash)
+            {
+                sb.AppendLine("육지 충돌 — 즉시 실패 (지상 착륙 물리는 이번 범위 밖)");
+                sb.AppendLine($"가장 가까운 후보지 : {judge.NearestSiteName} 까지 {judge.NearestSiteShortfallM:F0} m 부족");
+            }
+            else if (judge.TouchKind == TerrainKind.Runway)
+            {
+                sb.AppendLine("활주로 접지 — 지금은 착수와 같은 물리로 처리한다 (지상 착륙 물리는 이번 범위 밖)");
+            }
+            else if (judge.NearestSiteShortfallM > 1f)
+            {
+                sb.AppendLine($"후보지 밖 수면. 가장 가까운 후보지 : {judge.NearestSiteName} 까지 {judge.NearestSiteShortfallM:F0} m 부족");
+            }
+            sb.AppendLine($"최종 등급 : {judge.FinalGradeDescription()}");
+            sb.AppendLine($"최대 감속 : {aircraft.MaxDecelG:F2} G");
+            sb.AppendLine($"접수 조건 : 피치 {aircraft.ImpactPitchDeg:F2}° · 롤 {aircraft.ImpactRollDeg:F2}° · " +
+                          $"강하율 {aircraft.ImpactSinkRate:F2} m/s · 속도 {aircraft.ImpactAirspeed:F1} m/s");
+            sb.AppendLine(aircraft.HasStopped
+                ? "정지 완료 — R 을 눌러 다시 시작"
+                : "감속 중... (5 m/s 미만에서 등급 확정) — R 을 눌러 다시 시작");
+
+            string[] lines = sb.ToString().Split('\n');
+            float h = 22f * lines.Length + 16f;
+            float bx = Screen.width - 430f;
+            GUI.Box(new Rect(bx - 8f, 170f, 424f, h), GUIContent.none);
+            float y = 176f;
+            for (int i = 0; i < lines.Length; i++)
+            {
+                GUI.Label(new Rect(bx, y, 420, 22), lines[i], i == 0 ? big : style);
+                y += 22f;
+            }
+        }
+    }
+}

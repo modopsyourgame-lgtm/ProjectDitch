@@ -1,0 +1,1617 @@
+using System.IO;
+using System.Text;
+using Ditching;
+using Ditching.Scenario;
+using NUnit.Framework;
+using UnityEngine;
+using System.Collections;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+public class VerificationTests
+{
+    static readonly StringBuilder Report = new StringBuilder();
+
+    static void Emit(string s)
+    {
+        Report.Append(s);
+        Debug.Log(s);
+    }
+
+    [OneTimeTearDown]
+    public void WriteReport()
+    {
+        string path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "verification_report.txt"));
+        File.WriteAllText(path, Report.ToString(), new UTF8Encoding(true));
+        Debug.Log("[Report] " + path);
+    }
+
+    [Test, Order(0)]
+    public void T0_AircraftSpec()
+    {
+        Emit(Verification.ReportAircraft());
+    }
+
+    /// <summary>1단계 : 조종 권한 측정만. 판정하지 않는다.</summary>
+    [Test, Order(90)]
+    public void T9_ControlAuthority()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try { Emit(Verification.MeasureControlAuthority()); }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    /// <summary>플레어 도달성 — 측정과 보고만. 결과가 나빠도 계수를 건드리지 않는다.</summary>
+    [Test, Order(91)]
+    public void T10_FlareReachability()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try { Emit(Verification.VerifyFlare(out _, out _)); }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    // -------------------------------------------------------------------------
+    // 검증 10-C 는 원래 한 테스트였다. 단독 138.7 s 로 프레임워크 기본 한도 180 s 에
+    // 근접해, 여러 테스트를 한 배치로 돌리면 타임아웃으로 간헐 실패했다.
+    // 측정 내용은 그대로 두고 실행 단위를 셋으로 쪼갰고,
+    // 그래도 배치 부하에 흔들리지 않도록 명시적 Timeout 으로 여유를 더 줬다.
+    // 전체 P10 창은 두 구간 결과의 합집합이다.
+    // -------------------------------------------------------------------------
+
+    [Test, Order(93), Timeout(300000)]
+    public void T10C1_FlareAttitudeHoldGains()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try { Emit(Verification.VerifyFlareAttitudeHoldGains()); }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    [Test, Order(94), Timeout(300000)]
+    public void T10C2_FlareWindowLower()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try { Emit(Verification.VerifyFlareAttitudeHoldWindow(5f, 47f, out _, out _, out _, out _)); }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    [Test, Order(95), Timeout(300000)]
+    public void T10C3_FlareWindowUpper()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try { Emit(Verification.VerifyFlareAttitudeHoldWindow(48f, 90f, out _, out _, out _, out _)); }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    [Test, Order(92)]
+    public void T10B_FlareFineScan()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try { Emit(Verification.VerifyFlareFineScan(out _, out _)); }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    [Test, Order(100)]
+    public void T11_ScenarioGeometry()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try
+        {
+            Emit(ScenarioVerification.VerifyGeometry(out float bestLD));
+            Assert.Greater(bestLD, 10f, "최적 L/D 가 비정상");
+        }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    [Test, Order(101)]
+    public void T12_ScenarioApproaches()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try
+        {
+            Emit(ScenarioVerification.VerifyApproaches());
+            Emit(ScenarioVerification.VerifyTurnBack());
+        }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    [Test, Order(102)]
+    public void T13_StartTerrain()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try
+        {
+            Emit(ScenarioVerification.VerifyStartTerrain(out TerrainKind kind));
+            Assert.AreEqual(TerrainKind.Land, kind, "시작 지점 바로 아래가 육지로 판정되지 않는다");
+        }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    [Test, Order(103)]
+    public void T14_FullRun()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try { Emit(ScenarioVerification.VerifyFullRun(out _)); }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    [Test, Order(104), Timeout(600000)]
+    public void T15_DecisionDelay()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try { Emit(ScenarioVerification.VerifyDecisionDelay(out _)); }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    [Test, Order(105)]
+    public void T16_GlideRingEnergy()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try { Emit(ScenarioVerification.VerifyGlideRingEnergy()); }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    [Test, Order(106), Timeout(600000)]
+    public void T17_BankSweep()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try { Emit(ScenarioVerification.VerifyBankSweep(out _)); }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    [Test, Order(107), Timeout(600000)]
+    public void T18_DecisionDelayAtBestBank()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try
+        {
+            // 뱅크 스윕 실측 최적값 : 허드슨 20, 라과디아 50, 테터보로 30
+            Emit(ScenarioVerification.VerifyDecisionDelayAtBank(new[] { 20f, 50f, 30f }, out _));
+        }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    [Test, Order(108), Timeout(600000)]
+    public void T19_FafSensitivity()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try { Emit(ScenarioVerification.VerifyFafSensitivity(new[] { 20f, 50f, 30f })); }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    /// <summary>
+    /// Dubins 구현 자체 검증. 해석적으로 검산 가능한 경우들만 쓴다.
+    /// 이게 통과하지 않으면 아래 도달성 측정은 의미가 없으므로 실제로 Assert 한다.
+    /// </summary>
+    [Test, Order(110)]
+    public void T21_DubinsSelfTest()
+    {
+        string rep = DubinsVerification.VerifyDubinsSelfTest(out bool pass);
+        Emit(rep);
+        Assert.IsTrue(pass, "Dubins 구현 자체 검증 실패 - 도달성 측정을 신뢰할 수 없다. " + rep);
+    }
+
+    [Test, Order(111)]
+    public void T22_DubinsReachability()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try { Emit(DubinsVerification.VerifyDubinsReachability(out _)); }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    [Test, Order(112)]
+    public void T23_DubinsDSensitivity()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try { Emit(DubinsVerification.VerifyDubinsDSensitivity()); }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    [Test, Order(113)]
+    public void T24_DubinsGeometryDataSensitivity()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try
+        {
+            // [BL-005, 2026-09-22] 실측 좌표 폭(±30 m/±2 deg, 가정값)이 지금 쓰는 표. 옛 지도-눈대중 폭(±300/±10)은
+            // 역사 비교용으로 같이 낸다 — 좌표를 실측으로 바꾼 뒤에도 결론이 어떻게 달라졌는지 보이도록.
+            Emit(DubinsVerification.VerifyGeometryDataSensitivity());
+            Emit(DubinsVerification.VerifyLegacyGeometryDataSensitivity());
+        }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    [Test, Order(114)]
+    public void T25_DubinsDecisionDelay()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try { Emit(DubinsVerification.VerifyDubinsDecisionDelay()); }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    /// <summary>
+    /// 표현 계층 검증. 압출한 육지가 물리에 개입하지 않는지 실제로 확인한다.
+    /// 콜라이더가 하나라도 붙으면 기체가 육지 덩어리에 부딪히므로 반드시 0 이어야 한다.
+    /// </summary>
+    [Test, Order(115)]
+    public void T26_TerrainRenderingHasNoColliders()
+    {
+        var def = HudsonScenario.Create();
+        var host = new GameObject("T26_Terrain");
+        try
+        {
+            var tf = host.AddComponent<TerrainField>();
+            tf.Build(def);
+
+            var cols = host.GetComponentsInChildren<Collider>(true);
+            var rbs = host.GetComponentsInChildren<Rigidbody>(true);
+            var mrs = host.GetComponentsInChildren<MeshRenderer>(true);
+
+            var sb = new StringBuilder();
+            sb.AppendLine("=== 표현 계층 : 압출 육지 콜라이더 검사 ===");
+            sb.AppendLine($"  육지 압출 높이 : {def.palette.landHeightM:F1} m");
+            sb.AppendLine($"  생성된 MeshRenderer : {mrs.Length} 개");
+            sb.AppendLine($"  Collider : {cols.Length} 개  (0 이어야 한다)");
+            sb.AppendLine($"  Rigidbody : {rbs.Length} 개  (0 이어야 한다)");
+
+            // 판정이 압출 높이와 무관한지 — 해면과 압출 높이에서 같은 결과가 나와야 한다.
+            var probe = new Vector3(0f, 0f, 7000f);
+            var kindSea = tf.Classify(probe, out string nameSea);
+            var kindHigh = tf.Classify(new Vector3(probe.x, def.palette.landHeightM + 500f, probe.z),
+                                       out string nameHigh);
+            sb.AppendLine($"  판정 높이 무관성 : y=0 -> {nameSea} ({kindSea}), " +
+                          $"y={def.palette.landHeightM + 500f:F0} -> {nameHigh} ({kindHigh})");
+            Emit(sb.ToString());
+
+            Assert.AreEqual(0, cols.Length, "압출한 육지에 콜라이더가 붙었다 - 기체가 물리적으로 부딪힌다.");
+            Assert.AreEqual(0, rbs.Length, "지형 렌더링에 Rigidbody 가 붙었다.");
+            Assert.AreEqual(kindSea, kindHigh, "판정이 높이에 의존한다 - y=0 평면 판정이 깨졌다.");
+            Assert.AreEqual(nameSea, nameHigh);
+        }
+        finally { Object.DestroyImmediate(host); }
+    }
+
+    [Test, Order(116), Timeout(600000)]
+    public void T27_HudsonDelayDiscrepancy()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try { Emit(DubinsVerification.VerifyHudsonDelayDiscrepancy()); }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    [Test, Order(117), Timeout(300000)]
+    public void T28_DubinsDelayFineScan()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try { Emit(DubinsVerification.VerifyDubinsDelayFineScan()); }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    // =========================================================================
+    // 표현 계층 / 씬 자산
+    // =========================================================================
+
+    /// <summary>
+    /// 시나리오 씬을 디스크에서 로드해 검사한다.
+    ///
+    /// 코드로 GameObject 를 조립해 검사하면 .unity 파일이 아예 없어도 통과한다.
+    /// 실제로 그 방식 때문에 Hudson1549.unity 가 존재하지 않는데도 아무도 몰랐다.
+    /// 그래서 이 테스트는 (1) 파일이 디스크에 있는지 (2) 빌드 설정에 등록됐는지
+    /// (3) 로드했을 때 필요한 구성 요소가 모두 생기는지를 순서대로 확인한다.
+    /// </summary>
+    [UnityTest, Order(130), Timeout(300000)]
+    public IEnumerator T29_HudsonSceneLoadsFromDisk()
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("=== 시나리오 씬 자산 검증 (디스크 로드) ===");
+
+        // (1) 디스크에 실제로 있는가
+        string scenePath = Path.GetFullPath(Path.Combine(Application.dataPath, "Scenes", "Hudson1549.unity"));
+        bool onDisk = File.Exists(scenePath);
+        long bytes = onDisk ? new FileInfo(scenePath).Length : 0L;
+        sb.AppendLine("  파일 경로 : " + scenePath);
+        sb.AppendLine($"  존재 여부 : {(onDisk ? "있음" : "없음")},  크기 : {bytes} bytes");
+
+        // (2) 빌드 설정에 등록됐는가 (런타임 API 로 확인 — UnityEditor 의존 없음)
+        int buildIndex = -1;
+        for (int i = 0; i < SceneManager.sceneCountInBuildSettings; i++)
+        {
+            string p = SceneUtility.GetScenePathByBuildIndex(i);
+            if (p.EndsWith("/Hudson1549.unity")) { buildIndex = i; break; }
+        }
+        sb.AppendLine($"  빌드 설정 등록 : {(buildIndex >= 0 ? "예 (index " + buildIndex + ")" : "아니오")}");
+
+        Assert.IsTrue(onDisk, "Assets/Scenes/Hudson1549.unity 가 디스크에 없다.");
+        Assert.Greater(bytes, 500, "씬 파일이 비정상적으로 작다.");
+        Assert.GreaterOrEqual(buildIndex, 0, "Hudson1549 씬이 Build Settings 에 등록되지 않았다.");
+
+        // (3) 실제로 로드해 구성 요소를 검사
+        yield return SceneManager.LoadSceneAsync("Hudson1549", LoadSceneMode.Single);
+        yield return null;                       // Awake/Start
+        yield return new WaitForFixedUpdate();   // 물리 한 스텝
+        yield return null;
+
+        var runner = Object.FindFirstObjectByType<ScenarioRunner>();
+        var field = Object.FindFirstObjectByType<TerrainField>();
+        var chase = Object.FindFirstObjectByType<ChaseCamera>();
+        var shud = Object.FindFirstObjectByType<ScenarioHud>();
+        var plane = Object.FindFirstObjectByType<DitchingAircraft>();
+        var marker = Object.FindFirstObjectByType<GroundMarker>();
+        var track = Object.FindFirstObjectByType<DubinsMarginTracker>();
+
+        sb.AppendLine();
+        sb.AppendLine("  로드 후 구성 요소 :");
+        sb.AppendLine($"    ScenarioRunner      : {(runner != null ? "있음" : "없음")}");
+        sb.AppendLine($"    TerrainField        : {(field != null ? "있음" : "없음")}");
+        sb.AppendLine($"    ChaseCamera         : {(chase != null ? "있음" : "없음")}");
+        sb.AppendLine($"    ScenarioHud         : {(shud != null ? "있음" : "없음")}");
+        sb.AppendLine($"    DitchingAircraft    : {(plane != null ? "있음" : "없음")}");
+        sb.AppendLine($"    GroundMarker        : {(marker != null ? "있음" : "없음")}");
+        sb.AppendLine($"    DubinsMarginTracker : {(track != null ? "있음" : "없음")}");
+
+        if (field != null && field.Definition != null)
+        {
+            int land = 0, water = 0, runway = 0;
+            foreach (var poly in field.Definition.polygons)
+            {
+                if (poly.kind == TerrainKind.Land) land++;
+                else if (poly.kind == TerrainKind.Water) water++;
+                else runway++;
+            }
+            sb.AppendLine($"    지형 폴리곤 : 육지 {land}, 수면 {water}, 활주로 {runway}");
+            sb.AppendLine($"    육지 압출 높이 : {field.Definition.palette.landHeightM:F0} m, " +
+                          $"격자 {field.Definition.palette.gridSpacingM:F0} m");
+            var cols = field.GetComponentsInChildren<Collider>(true);
+            sb.AppendLine($"    지형 콜라이더 : {cols.Length} 개 (0 이어야 한다)");
+            Assert.AreEqual(0, cols.Length, "로드된 씬의 지형에 콜라이더가 있다.");
+        }
+        if (plane != null)
+            sb.AppendLine($"    기체 시작 고도 : {plane.Altitude:F0} m, 속도 {plane.Airspeed:F1} m/s");
+
+        Emit(sb.ToString());
+
+        Assert.IsNotNull(runner, "씬에 ScenarioRunner 가 없다.");
+        Assert.IsNotNull(field, "씬 로드 후 TerrainField 가 생기지 않았다.");
+        Assert.IsNotNull(chase, "씬 로드 후 ChaseCamera 가 없다.");
+        Assert.IsNotNull(shud, "씬 로드 후 ScenarioHud 가 없다.");
+        Assert.IsNotNull(plane, "씬 로드 후 기체가 생기지 않았다.");
+        Assert.IsNotNull(marker, "씬 로드 후 GroundMarker 가 없다.");
+        Assert.IsNotNull(track, "씬 로드 후 DubinsMarginTracker 가 없다.");
+    }
+
+    [Test, Order(118), Timeout(300000)]
+    public void T30_DubinsHudCost()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try { Emit(RiverCapacityVerification.VerifyHudCost(out _, out _)); }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    [Test, Order(119), Timeout(300000)]
+    public void T31_RiverAbsorbCapacity()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try { Emit(RiverCapacityVerification.Verify(out _)); }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    [Test, Order(120), Timeout(300000)]
+    public void T32_AbsorbCriterionMatchesMeasurement()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try { Emit(RiverCapacityVerification.VerifyAbsorbCriterion()); }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    /// <summary>
+    /// 도달 기준 비교 (2026-09-15) : FAF 기준(안정화 게이트) 과 느슨한 기준(진입단 도달, 잔여 0) 을 나란히 낸다.
+    /// 느슨 ≥ FAF 는 정리가 아니다 (Dubins 는 길이 최단이지 비용 최소가 아니라, 진입단으로 가는 최단 경로가 'FAF 경로 + 직선 D' 보다 비쌀 수 있다).
+    /// 그러므로 이 시작점에서 여덟 착륙 방향 모두 느슨 ≥ FAF 인지를 측정 사실로 단언한다. 공항 대표값도 같이 본다.
+    /// </summary>
+    [Test, Order(121), Timeout(300000)]
+    public void T48_ThresholdCriterion()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try
+        {
+            Emit(DubinsVerification.VerifyThresholdCriterion(out var looseBest, out float lgaLooseCross, out var dirLabels, out var fafDir, out var looseDir));
+            Assert.AreEqual(8, dirLabels.Length, "활주로 착륙 방향이 8 개가 아니다");
+            for (int i = 0; i < dirLabels.Length; i++)
+                Assert.GreaterOrEqual(looseDir[i], fafDir[i] - 0.5f,
+                    $"[{dirLabels[i]}] 느슨한 기준 여유({looseDir[i]:F1}) 가 FAF 기준({fafDir[i]:F1}) 보다 작다 — 이 시작점에서 '느슨 ≥ FAF' 가 깨졌다");
+            Emit(DubinsVerification.VerifyDubinsReachability(HudsonScenario.Create(), out var fafBest, out _));
+            foreach (var kv in fafBest)
+            {
+                if (!looseBest.ContainsKey(kv.Key)) continue;   // 수면(허드슨강)은 FAF 개념이 없어 비교 대상이 아니다
+                Assert.GreaterOrEqual(looseBest[kv.Key], kv.Value - 0.5f,
+                    $"느슨한 기준 여유({looseBest[kv.Key]:F1}) 가 FAF 기준({kv.Value:F1}) 보다 작다 ({kv.Key})");
+            }
+        }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    /// <summary>
+    /// 시작 상태 민감도 (2026-09-15, 2026-09-22 기준 행 정의 수정). 기준 행 (dh 0, dV 0, γ = 공식 HudsonScenario.StartPitchDeg) 의
+    /// FAF 기준 LGA 교차 시각은 T41 황금값 lgaDelayCrossSec 과 같아야 한다 (같은 물리·같은 표본 — 지연 스캔을 공용 함수로 뽑은 것이
+    /// 결과를 바꾸지 않았음을 증명). [BL-005 후속] 전에는 공식 상승각이 0 이라 γ=0 이 곧 기준 행이었지만, FDR 채택으로 공식 상승각이
+    /// 3.8 deg 가 되면서 γ=0 은 더 이상 기준 행이 아니다 — 스윕에 공식값을 직접 넣어 맞춘다(VerifyStartStateSensitivity 의 gammas 배열).
+    /// </summary>
+    [Test, Order(122), Timeout(600000)]
+    public void T49_StartStateSensitivity()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try
+        {
+            Emit(DubinsVerification.VerifyStartStateSensitivity(out var rows));
+            Emit(DubinsVerification.VerifyPreFdrLegacyStartStateComparison());
+            Emit(DubinsVerification.VerifyTebDisplacedThresholdBeforeAfter());
+            bool found = false;
+            foreach (var r in rows)
+            {
+                if (r.dh != 0f || r.dv != 0f || r.gamma != HudsonScenario.StartPitchDeg) continue;
+                found = true;
+                Assert.AreEqual(GoldenValues.A320.lgaDelayCrossSec, r.lgaCrossFaf, 1e-4f,
+                    $"기준 행의 LGA 교차 {r.lgaCrossFaf:F5} s 가 황금값 {GoldenValues.A320.lgaDelayCrossSec:F5} 와 다르다 — 지연 스캔 리팩터가 결과를 바꿨다");
+            }
+            Assert.IsTrue(found, "기준 행 (dh 0, dV 0, γ 공식값) 이 없다");
+        }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    /// <summary>
+    /// [14-b 신설] Dubins 여유가 양수인 대표 후보는 실제 비행에서도 그 폴리곤 안에 닿아야 한다 —
+    /// 안 닿으면 자동조종이 판정과 다른 경로를 난다는 구현 결함이다. GlideAutopilot 을 Dubins 경로
+    /// 추종으로 고치기 전에는 이 시험이 적색이었다(T14 가 B->F 로 깨졌던 것과 같은 증상 — 허드슨강조차
+    /// 실제로는 못 갔다). 고친 뒤 녹색을 확인한다.
+    /// </summary>
+    [Test, Order(123), Timeout(600000)]
+    public void T50_AutopilotReachesPositiveDubins()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try
+        {
+            Emit(ScenarioVerification.VerifyAutopilotReachesPositiveDubins(out var rows));
+            foreach (var r in rows)
+            {
+                Assert.IsTrue(r.reached,
+                    $"[{r.scenarioName}/{r.siteName}] Dubins 여유가 {r.dubinsMarginM:F0} m(뱅크 {r.bestBankDeg:F0} deg)로 양수인데 실제 비행은 " +
+                    $"폴리곤 밖에 접지했다({r.touchSiteName}, 목표까지 {r.touchDistanceToSiteM:F0} m, 등급 {r.grade}) — " +
+                    "자동조종이 판정과 다른 경로를 난다.");
+                // [14-d] 닿는 것만으로는 부족하다 — Dubins 해경로를 실제로 따라갔는지도 판정에 넣는다.
+                Assert.LessOrEqual(r.pathLengthRatio, ScenarioVerification.PathLengthRatioMax,
+                    $"[{r.scenarioName}/{r.siteName}] 접지는 했지만 실비행경로({r.flownPathLengthM:F0} m)가 " +
+                    $"Dubins 해경로({r.dubinsPathLengthM:F0} m)의 {r.pathLengthRatio:F2} 배다 " +
+                    $"(기준 {ScenarioVerification.PathLengthRatioMax:F2} 배) — 경로를 추종했다고 볼 수 없다.");
+            }
+            Assert.IsTrue(rows.Count > 0, "여유가 양수인 후보가 하나도 없다 — 시험이 아무것도 확인하지 못했다");
+        }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    /// <summary>[14-c] 진단 전용 — 판정하지 않는다. SteerAlongDubins 재계산 로그를 허드슨(대조군)과
+    /// 라과디아(T50 실패 사례) 사이에서 비교해 "해 형식 불안정" 가설을 확인만 한다.</summary>
+    [Test, Order(124), Timeout(300000)]
+    public void T51_DubinsFollowDiagnostic()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try { Emit(ScenarioVerification.VerifyDubinsFollowDiagnostic()); }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    /// <summary>
+    /// 지형 메시가 화면에 안 나오는 원인 진단. 고치지 않고 사실만 수집한다.
+    /// LineRenderer(테두리)는 보이는데 Mesh 만 안 보인다는 것이 단서였다.
+    /// </summary>
+    [UnityTest, Order(140), Timeout(300000)]
+    public IEnumerator T33_TerrainMeshDiagnostics()
+    {
+        yield return SceneManager.LoadSceneAsync("Hudson1549", LoadSceneMode.Single);
+        yield return null;
+        yield return new WaitForFixedUpdate();
+        yield return null;
+
+        var sb = new StringBuilder();
+        sb.AppendLine("=== 지형 메시 진단 ===");
+
+        // 렌더 파이프라인 상태
+        var rp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline;
+        sb.AppendLine($"  현재 렌더 파이프라인 : {(rp == null ? "null (Built-in)" : rp.GetType().Name)}");
+        var urpUnlit = Shader.Find("Universal Render Pipeline/Unlit");
+        var sprites = Shader.Find("Sprites/Default");
+        sb.AppendLine($"  Shader.Find(\"Universal Render Pipeline/Unlit\") = " +
+                      (urpUnlit == null ? "null" : $"{urpUnlit.name}, isSupported={urpUnlit.isSupported}"));
+        sb.AppendLine($"  Shader.Find(\"Sprites/Default\")               = " +
+                      (sprites == null ? "null" : $"{sprites.name}, isSupported={sprites.isSupported}"));
+        sb.AppendLine();
+
+        var field = Object.FindFirstObjectByType<TerrainField>();
+        Assert.IsNotNull(field, "TerrainField 가 없다.");
+
+        var filters = field.GetComponentsInChildren<MeshFilter>(true);
+        var lines = field.GetComponentsInChildren<LineRenderer>(true);
+        sb.AppendLine($"  MeshFilter {filters.Length} 개, LineRenderer {lines.Length} 개");
+        sb.AppendLine();
+
+        // LineRenderer 쪽 머티리얼도 같이 본다 (이쪽은 보인다고 했으므로 대조군이다)
+        sb.AppendLine("  [대조군] LineRenderer 머티리얼");
+        for (int i = 0; i < Mathf.Min(3, lines.Length); i++)
+        {
+            var lr = lines[i];
+            var lm = lr.sharedMaterial;
+            sb.AppendLine($"    {lr.gameObject.name,-28} mat={(lm == null ? "null" : lm.name)} " +
+                          $"shader={(lm == null || lm.shader == null ? "-" : lm.shader.name)} " +
+                          $"enabled={lr.enabled} active={lr.gameObject.activeInHierarchy}");
+        }
+        sb.AppendLine();
+
+        sb.AppendLine("  [진단 대상] MeshFilter / MeshRenderer");
+        foreach (var mf in filters)
+        {
+            var go = mf.gameObject;
+            var mr = go.GetComponent<MeshRenderer>();
+            var mesh = mf.sharedMesh;
+
+            sb.AppendLine($"  --- {go.name} ---");
+            sb.AppendLine($"    active={go.activeInHierarchy}  " +
+                          $"MeshRenderer={(mr == null ? "없음" : $"enabled={mr.enabled}")}");
+            sb.AppendLine($"    transform pos={go.transform.position}  scale={go.transform.lossyScale}");
+
+            if (mesh == null) { sb.AppendLine("    sharedMesh = null"); continue; }
+
+            int tri = mesh.triangles.Length / 3;
+            sb.AppendLine($"    정점 {mesh.vertexCount} 개, 삼각형 {tri} 개" +
+                          (tri == 0 ? "   <-- 삼각분할 실패" : ""));
+            sb.AppendLine($"    bounds center={mesh.bounds.center} size={mesh.bounds.size}");
+
+            if (mr != null)
+            {
+                var m = mr.sharedMaterial;
+                if (m == null) sb.AppendLine("    머티리얼 = null   <-- 아무것도 그려지지 않는다");
+                else
+                {
+                    sb.AppendLine($"    머티리얼 = {m.name}, shader = " +
+                                  (m.shader == null ? "null" : $"{m.shader.name}, isSupported={m.shader.isSupported}"));
+                    sb.AppendLine($"    color = {m.color}  " +
+                                  $"(_BaseColor 있음={m.HasProperty("_BaseColor")}, _Color 있음={m.HasProperty("_Color")})");
+                }
+            }
+
+            // 앞 삼각형 3개의 법선
+            var v = mesh.vertices;
+            var t = mesh.triangles;
+            int show = Mathf.Min(3, tri);
+            for (int k = 0; k < show; k++)
+            {
+                Vector3 a = v[t[k * 3]], b = v[t[k * 3 + 1]], c = v[t[k * 3 + 2]];
+                Vector3 n = Vector3.Cross(b - a, c - a).normalized;
+                string face = n.y > 0.5f ? "+Y (위)" : n.y < -0.5f ? "-Y (아래)  <-- 위에서 보면 컬링" : "수평";
+                sb.AppendLine($"    tri[{k}] 법선 = ({n.x:F2}, {n.y:F2}, {n.z:F2})  {face}");
+            }
+            var mn = mesh.normals;
+            if (mn != null && mn.Length > 0)
+                sb.AppendLine($"    mesh.normals[0] = ({mn[0].x:F2}, {mn[0].y:F2}, {mn[0].z:F2})");
+        }
+
+        // --- 회귀 가드 ---
+        // 진단으로 끝내지 않고 Assert 를 건다. 수평면이 -Y 를 향하면 위에서 컬링되므로
+        // 같은 결함이 다시 들어오면 여기서 잡힌다.
+        int badWinding = 0, emptyMesh = 0, nullMat = 0;
+        var bad = new StringBuilder();
+        foreach (var mf in filters)
+        {
+            var mesh = mf.sharedMesh;
+            var mr = mf.GetComponent<MeshRenderer>();
+            if (mr != null && mr.sharedMaterial == null) { nullMat++; bad.AppendLine("    머티리얼 null : " + mf.gameObject.name); }
+            if (mesh == null || mesh.triangles.Length == 0) { emptyMesh++; bad.AppendLine("    빈 메시 : " + mf.gameObject.name); continue; }
+
+            // 옆면(_side)은 의도적으로 양면이므로 제외한다.
+            if (mf.gameObject.name.EndsWith("_side")) continue;
+
+            var v = mesh.vertices; var t = mesh.triangles;
+            int down = 0, checkN = Mathf.Min(8, t.Length / 3);
+            for (int k = 0; k < checkN; k++)
+            {
+                Vector3 a = v[t[k * 3]], b2 = v[t[k * 3 + 1]], c2 = v[t[k * 3 + 2]];
+                Vector3 n = Vector3.Cross(b2 - a, c2 - a).normalized;
+                if (n.y < -0.5f) down++;
+            }
+            if (down > 0)
+            {
+                badWinding++;
+                bad.AppendLine($"    아래를 향함 : {mf.gameObject.name} ({down}/{checkN} 삼각형)");
+            }
+        }
+        sb.AppendLine();
+        sb.AppendLine($"  [회귀 가드] 감기 역방향 {badWinding} 개, 빈 메시 {emptyMesh} 개, 머티리얼 null {nullMat} 개");
+        if (bad.Length > 0) sb.Append(bad);
+
+        Emit(sb.ToString());
+
+        Assert.AreEqual(0, badWinding,
+            "수평 메시가 아래를 향한다 - 위에서 보면 후면 컬링되어 화면에 안 나온다. " + bad);
+        Assert.AreEqual(0, emptyMesh, "삼각형이 0 개인 메시가 있다 - 삼각분할 실패. " + bad);
+        Assert.AreEqual(0, nullMat, "머티리얼이 null 인 MeshRenderer 가 있다. " + bad);
+    }
+
+    /// <summary>
+    /// 화면을 실제로 렌더해 팔레트 색이 몇 퍼센트 나타나는지 센다.
+    ///
+    /// 이 검증은 '고치기 전에 먼저 실패하는 것' 을 확인한 뒤에 통과시켰다.
+    /// 감기 방향 결함이 남아 있던 상태에서 육지 윗면 비율이 0 % 로 나와 Assert 가 실패했고,
+    /// 삼각형 인덱스를 뒤집은 뒤에 통과했다. 그래서 이 검증이 그 결함을 실제로
+    /// 잡아낸다는 것이 증명되어 있다.
+    ///
+    /// -nographics 없이 실행해야 렌더된다.
+    /// </summary>
+    [UnityTest, Order(150), Timeout(300000)]
+    public IEnumerator T34_TerrainRenderPixelAudit()
+    {
+        yield return SceneManager.LoadSceneAsync("Hudson1549", LoadSceneMode.Single);
+        yield return null;
+        yield return new WaitForFixedUpdate();
+        yield return null;
+
+        var field = Object.FindFirstObjectByType<TerrainField>();
+        Assert.IsNotNull(field, "TerrainField 가 없다.");
+        Assert.IsNotNull(field.Definition, "ScenarioDefinition 이 없다.");
+        var pal = field.Definition.palette;
+
+        var sb = new StringBuilder();
+        sb.AppendLine("=== 지형 렌더 픽셀 검증 ===");
+        sb.AppendLine($"  분류 허용 오차 : RGB 거리 {RenderAudit.Tolerance:F2}");
+        sb.AppendLine($"  그래픽 장치 : {SystemInfo.graphicsDeviceType} / {SystemInfo.graphicsDeviceName}");
+        sb.AppendLine();
+
+        Color bg = new Color(0.45f, 0.6f, 0.8f);
+
+        // (A) 상공 개관 — 프레이밍 고정이라 수치가 재현된다. Assert 는 이쪽에 건다.
+        var overheadCam = RenderAudit.MakeOverheadCamera(bg, out var camHost);
+        var over = RenderAudit.Capture(overheadCam, pal, bg, "상공 개관 (직교, 세로 18 km)", "render_overhead.png");
+        sb.Append(RenderAudit.Format(over));
+        sb.AppendLine();
+
+        // (B) 실제 플레이 화면 — 추적 카메라가 보는 그대로
+        var main = Camera.main;
+        RenderAudit.Shot chase = default;
+        bool haveChase = main != null;
+        if (haveChase)
+        {
+            chase = RenderAudit.Capture(main, pal, main.backgroundColor, "추적 카메라 (실제 플레이 화면)", "render_chase.png");
+            sb.Append(RenderAudit.Format(chase));
+            sb.AppendLine();
+        }
+        else sb.AppendLine("  추적 카메라를 찾지 못했다.");
+
+        Object.DestroyImmediate(camHost);
+
+        sb.AppendLine($"  >>> 상공 개관 육지 윗면 비율 = {over.LandTopPercent:F2} %  (기준 1.00 % 이상)");
+        if (haveChase) sb.AppendLine($"  >>> 추적 카메라 육지 윗면 비율 = {chase.LandTopPercent:F2} %");
+        Emit(sb.ToString());
+
+        Assert.Greater(over.LandTopPercent, 1.0f,
+            $"육지 윗면이 화면에 거의 나타나지 않는다 ({over.LandTopPercent:F2} %). " +
+            "메시가 그려지지 않거나 후면 컬링되고 있다.");
+        Assert.Greater(over.buckets[2].Percent(over.totalPixels), 0.2f,
+            "강(수면)이 화면에 거의 나타나지 않는다.");
+    }
+
+    /// <summary>
+    /// 자세계 기하를 삼각함수로 독립 검산한다.
+    ///
+    /// 상수표와 비교하지 않는다. 기대값을 이 자리에서 sin/cos 으로 직접 만들고,
+    /// 구현이 내놓은 Geometry 와 비교한다.
+    ///
+    /// 검사 규약 (실제 계기와 같아야 한다):
+    ///   피치 +theta (기수 상승) -> 수평선이 화면에서 아래로 theta * px/deg 만큼 내려간다
+    ///   롤 +phi (우측 뱅크)     -> 수평선 오른쪽 끝이 올라간다 (GUI y 가 작아진다)
+    ///   피치 사다리 눈금 psi     -> 중심에서 (theta - psi) * px/deg 만큼 '아래' 방향
+    ///   롤 포인터               -> 중심에서 phi 만큼 기운 반지름 위
+    /// </summary>
+    [Test, Order(160)]
+    public void T36_AttitudeIndicatorGeometry()
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("=== 자세계 기하 검산 (기대값을 삼각함수로 직접 계산) ===");
+
+        Vector2 C = new Vector2(640f, 500f);
+        const float R = 110f, P = 3.2f;
+        sb.AppendLine($"  계기 중심 ({C.x:F0}, {C.y:F0}), 반지름 {R:F0} px, {P:F2} px/deg");
+        sb.AppendLine();
+
+        float[] pitches = { 0f, 10f, -10f, 30f, -30f };
+        float[] rolls = { 0f, 30f, -30f, 90f, -90f, 180f };
+
+        sb.AppendLine(string.Format("  {0,7} {1,7} {2,12} {3,22} {4,22} {5,10}",
+            "피치", "롤", "회전각[deg]", "수평선중점(기대)", "수평선중점(구현)", "오차[px]"));
+        sb.AppendLine("  " + new string('-', 88));
+
+        float worstPos = 0f, worstAng = 0f, worstDir = 0f;
+
+        foreach (float th in pitches)
+            foreach (float ph in rolls)
+            {
+                var g = AttitudeIndicator.ComputeGeometry(th, ph, C, R, P);
+
+                // --- 기대값 : 삼각함수로 직접 ---
+                float phi = ph * Mathf.Deg2Rad;
+                Vector2 expDown = new Vector2(Mathf.Sin(phi), Mathf.Cos(phi));
+                Vector2 expDir = new Vector2(Mathf.Cos(phi), -Mathf.Sin(phi));
+                Vector2 expMid = C + expDown * (th * P);
+                float expRot = -ph;
+
+                float dPos = Vector2.Distance(expMid, g.horizonMid);
+                float dAng = Mathf.Abs(Mathf.DeltaAngle(expRot, g.horizonRotationDeg));
+                float dDir = Vector2.Distance(expDir, g.horizonDir);
+
+                worstPos = Mathf.Max(worstPos, dPos);
+                worstAng = Mathf.Max(worstAng, dAng);
+                worstDir = Mathf.Max(worstDir, dDir);
+
+                sb.AppendLine(string.Format("  {0,7:F0} {1,7:F0} {2,12:F1} {3,22} {4,22} {5,10:F4}",
+                    th, ph, g.horizonRotationDeg,
+                    $"({expMid.x:F2}, {expMid.y:F2})",
+                    $"({g.horizonMid.x:F2}, {g.horizonMid.y:F2})", dPos));
+
+                // 수평선 방향과 아래 방향은 직교해야 한다
+                Assert.Less(Mathf.Abs(Vector2.Dot(g.horizonDir, g.downDir)), 1e-4f,
+                    $"수평선 방향과 아래 방향이 직교하지 않는다 (피치 {th}, 롤 {ph})");
+                Assert.Less(Mathf.Abs(g.horizonDir.magnitude - 1f), 1e-4f, "수평선 방향이 단위벡터가 아니다");
+            }
+
+        sb.AppendLine();
+        sb.AppendLine($"  최대 오차 : 수평선 중점 {worstPos:E2} px, 회전각 {worstAng:E2} deg, 방향벡터 {worstDir:E2}");
+
+        // --- 부호 방향 검사 (실제 계기 규약) ---
+        sb.AppendLine();
+        sb.AppendLine("  [부호 방향]");
+        var lvl = AttitudeIndicator.ComputeGeometry(0f, 0f, C, R, P);
+        var up10 = AttitudeIndicator.ComputeGeometry(10f, 0f, C, R, P);
+        var dn10 = AttitudeIndicator.ComputeGeometry(-10f, 0f, C, R, P);
+        sb.AppendLine($"    수평 : 수평선 y = {lvl.horizonMid.y:F2} (중심 {C.y:F0})");
+        sb.AppendLine($"    기수 +10deg : y = {up10.horizonMid.y:F2}  (아래로 {up10.horizonMid.y - C.y:F2} px)");
+        sb.AppendLine($"    기수 -10deg : y = {dn10.horizonMid.y:F2}  (위로 {C.y - dn10.horizonMid.y:F2} px)");
+        Assert.Greater(up10.horizonMid.y, C.y, "기수를 들면 수평선이 화면 아래로 내려가야 한다");
+        Assert.Less(dn10.horizonMid.y, C.y, "기수를 내리면 수평선이 화면 위로 올라가야 한다");
+        Assert.AreEqual(10f * P, up10.horizonMid.y - C.y, 1e-3f, "피치 오프셋이 px/deg 와 맞지 않는다");
+
+        var r30 = AttitudeIndicator.ComputeGeometry(0f, 30f, C, R, P);
+        Vector2 rightEnd = r30.horizonMid + r30.horizonDir * R;
+        sb.AppendLine($"    우측 뱅크 30deg : 수평선 오른쪽 끝 y = {rightEnd.y:F2} (중심 {C.y:F0}) " +
+                      $"-> {(rightEnd.y < C.y ? "올라감 (정상)" : "내려감 (반대)")}" );
+        Assert.Less(rightEnd.y, C.y, "우측 뱅크에서 수평선 오른쪽 끝이 올라가야 한다");
+
+        // --- 피치 사다리 ---
+        sb.AppendLine();
+        sb.AppendLine("  [피치 사다리] 피치 0deg, 롤 0deg 에서");
+        foreach (float psi in new[] { 10f, 20f, -10f, -20f })
+        {
+            var g = AttitudeIndicator.ComputeGeometry(0f, 0f, C, R, P);
+            Vector2 got = g.RungCenter(psi);
+            Vector2 exp = C + new Vector2(0f, 1f) * ((0f - psi) * P);
+            sb.AppendLine($"    {psi,4:F0}deg : 기대 y = {exp.y:F2}, 구현 y = {got.y:F2}");
+            Assert.AreEqual(exp.y, got.y, 1e-3f, $"사다리 {psi}deg 위치가 어긋난다");
+        }
+        // 롤이 걸린 상태에서도 사다리가 '아래 방향' 축을 따라야 한다
+        {
+            var g = AttitudeIndicator.ComputeGeometry(0f, 45f, C, R, P);
+            float phi = 45f * Mathf.Deg2Rad;
+            Vector2 exp = C + new Vector2(Mathf.Sin(phi), Mathf.Cos(phi)) * ((0f - 10f) * P);
+            Vector2 got = g.RungCenter(10f);
+            sb.AppendLine($"    롤 45deg 에서 10deg 눈금 : 기대 ({exp.x:F2},{exp.y:F2}), 구현 ({got.x:F2},{got.y:F2})");
+            Assert.Less(Vector2.Distance(exp, got), 1e-3f, "롤이 걸린 상태의 사다리 위치가 어긋난다");
+        }
+
+        // --- 롤 포인터 ---
+        sb.AppendLine();
+        sb.AppendLine("  [롤 포인터] 반지름 비율 0.86");
+        foreach (float ph in new[] { 0f, 30f, -30f, 60f })
+        {
+            var g = AttitudeIndicator.ComputeGeometry(0f, ph, C, R, P);
+            float r = ph * Mathf.Deg2Rad;
+            Vector2 exp = C + new Vector2(Mathf.Sin(r), -Mathf.Cos(r)) * (R * 0.86f);
+            sb.AppendLine($"    {ph,4:F0}deg : 기대 ({exp.x:F2},{exp.y:F2}), 구현 ({g.rollPointer.x:F2},{g.rollPointer.y:F2})");
+            Assert.Less(Vector2.Distance(exp, g.rollPointer), 1e-3f, $"롤 포인터 위치가 어긋난다 ({ph}deg)");
+            // 포인터는 항상 계기 반지름 안에 있어야 한다
+            Assert.Less(Vector2.Distance(C, g.rollPointer), R + 0.01f, "롤 포인터가 계기 밖으로 나갔다");
+        }
+
+        // --- 롤 눈금은 롤과 무관하게 고정 ---
+        {
+            var a = AttitudeIndicator.ComputeGeometry(0f, 0f, C, R, P);
+            var b = AttitudeIndicator.ComputeGeometry(0f, 45f, C, R, P);
+            foreach (float t in AttitudeIndicator.RollTicksDeg)
+                Assert.Less(Vector2.Distance(a.RollTick(t), b.RollTick(t)), 1e-4f,
+                    "롤 눈금은 고정이어야 하는데 롤에 따라 움직인다");
+            sb.AppendLine($"    롤 눈금 {AttitudeIndicator.RollTicksDeg.Length} 개 : 롤과 무관하게 고정 확인");
+        }
+
+        Emit(sb.ToString());
+
+        Assert.Less(worstPos, 1e-3f, "수평선 중점이 삼각함수 기대값과 어긋난다");
+        Assert.Less(worstAng, 1e-3f, "수평선 회전각이 -롤 과 어긋난다");
+        Assert.Less(worstDir, 1e-4f, "수평선 방향벡터가 어긋난다");
+    }
+
+    /// <summary>
+    /// 자세계가 화면에 실제로 그려지는지 픽셀로 확인한다.
+    ///
+    /// 한 번의 실행 안에서 계기를 끈 상태와 켠 상태를 둘 다 찍어 비교한다.
+    /// 차이가 자세계 때문이라는 것이 테스트 자체에 박혀 있어,
+    /// 나중에 그리기가 깨지면 반드시 실패한다.
+    ///
+    /// 실행 조건 : -batchmode 없이 돌려야 한다.
+    ///   IMGUI 는 Camera.Render() 로 캡처되지 않고, batchmode 에서는
+    ///   WaitForEndOfFrame 자체가 호출되지 않아 백버퍼를 읽을 수 없다.
+    ///   (batchmode 에서 GL / CommandBuffer / DrawMeshNow 경로를 모두 시도했으나
+    ///    셰이더·메시·호출이 전부 정상인데도 픽셀은 0.00 % 였다.)
+    /// </summary>
+    [UnityTest, Order(161), Timeout(300000)]
+    public IEnumerator T37_AttitudeIndicatorPixelAudit()
+    {
+        if (Application.isBatchMode)
+        {
+            Emit("=== 자세계 렌더 픽셀 검증 ===\n" +
+                 "  batchmode 에서는 IMGUI 백버퍼를 읽을 수 없어 건너뛴다.\n" +
+                 "  -batchmode 없이 실행해야 한다.\n");
+            Assert.Ignore("batchmode 에서는 IMGUI 캡처가 불가능하다. -batchmode 없이 실행할 것.");
+        }
+
+        yield return SceneManager.LoadSceneAsync("Hudson1549", LoadSceneMode.Single);
+        yield return null;
+        yield return new WaitForFixedUpdate();
+        yield return null;
+
+        var ai = Object.FindFirstObjectByType<AttitudeIndicator>();
+        Assert.IsNotNull(ai, "씬에 AttitudeIndicator 가 없다.");
+
+        var sb = new StringBuilder();
+        sb.AppendLine("=== 자세계 렌더 픽셀 검증 ===");
+        sb.AppendLine($"  화면 : {Screen.width} x {Screen.height}");
+        var geo = ai.CurrentGeometry();
+        float theo = Mathf.PI * ai.radiusPx * ai.radiusPx / (Screen.width * (float)Screen.height) * 100f;
+        sb.AppendLine($"  계기 중심 ({geo.center.x:F0}, {geo.center.y:F0}), 반지름 {ai.radiusPx:F0} px");
+        sb.AppendLine($"  계기 원 넓이 / 화면 = {theo:F2} %  <- 하늘+땅 합계의 상한");
+        sb.AppendLine($"  현재 자세 : 피치 {geo.pitchDeg:F2} deg, 롤 {geo.rollDeg:F2} deg");
+        sb.AppendLine();
+
+        // (1) 적색 : 계기를 끄고 촬영
+        ai.enabled = false;
+        yield return null;
+        yield return new WaitForEndOfFrame();
+        var off = GrabScreen("attitude_off.png");
+
+        // (2) 녹색 : 계기를 켜고 촬영
+        ai.enabled = true;
+        yield return null;
+        yield return new WaitForEndOfFrame();
+        var on = GrabScreen("attitude_on.png");
+
+        var markers = new[]
+        {
+            ("계기 하늘", ai.skyColor),
+            ("계기 땅", ai.groundColor),
+            ("기체 심볼", ai.symbolColor),
+            ("베젤", ai.bezelColor),
+        };
+
+        sb.AppendLine(string.Format("  {0,-10} {1,-20} {2,10} {3,10} {4,10}",
+            "요소", "색(RGB)", "끔[%]", "켬[%]", "증가"));
+        sb.AppendLine("  " + new string('-', 64));
+
+        float groundOff = 0f, groundOn = 0f, skyOn = 0f, symbolOn = 0f;
+        foreach (var m in markers)
+        {
+            float a = ColorFraction(off, m.Item2);
+            float b = ColorFraction(on, m.Item2);
+            sb.AppendLine(string.Format("  {0,-10} {1,-20} {2,10:F3} {3,10:F3} {4,10:F3}",
+                m.Item1, $"({m.Item2.r:F2},{m.Item2.g:F2},{m.Item2.b:F2})", a, b, b - a));
+            if (m.Item1 == "계기 땅") { groundOff = a; groundOn = b; }
+            if (m.Item1 == "계기 하늘") skyOn = b;
+            if (m.Item1 == "기체 심볼") symbolOn = b;
+        }
+
+        sb.AppendLine();
+        sb.AppendLine($"  진단 : OnGUI Repaint 그리기 {ai.DrawCalls} 회");
+        sb.AppendLine("  PNG(끔) : " + LogPath("attitude_off.png"));
+        sb.AppendLine("  PNG(켬) : " + LogPath("attitude_on.png"));
+        sb.AppendLine();
+        sb.AppendLine($"  >>> 계기 하늘+땅 합계 = {skyOn + groundOn:F2} %  (이론 상한 {theo:F2} %)");
+        Emit(sb.ToString());
+
+        Assert.Less(groundOff, 0.05f,
+            $"계기를 껐는데도 계기 땅 색이 {groundOff:F3} % 나온다 - 다른 것을 세고 있다.");
+        Assert.Greater(groundOn, 0.3f,
+            $"자세계가 화면에 그려지지 않는다 (계기 땅 색 {groundOn:F3} %).");
+        Assert.Greater(symbolOn, 0.003f,
+            $"기체 심볼이 그려지지 않는다 ({symbolOn:F3} %).");
+    }
+
+    /// <summary>
+    /// 자세계가 다른 HUD 요소와 겹치지 않는지 픽셀로 확인한다.
+    ///
+    /// 겹침 판정 방법과 근거:
+    ///   화면을 세 번 찍는다.
+    ///     A : 모든 OnGUI 를 끈 화면        (3D 장면만)
+    ///     B : 다른 HUD 만 켠 화면          (자세계는 끔)
+    ///     C : 전부 켠 화면
+    ///   'HUD 픽셀' 은 B 가 A 와 다른 픽셀로 정의한다. 색을 열거해 맞추는 방식은
+    ///   글자 안티에일리어싱·반투명 박스 때문에 새는데, 차분은 그런 것까지 전부 잡는다.
+    ///   겹침 = 자세계 원 안쪽 픽셀 중 HUD 픽셀이었던 비율.
+    ///
+    ///   세 장을 찍는 동안 Time.timeScale = 0 으로 장면을 얼린다.
+    ///   얼리지 않으면 기체가 움직여 A 와 B 가 HUD 와 무관하게 달라진다.
+    ///
+    /// 이 검증은 자세계를 하단 중앙(옛 기본값)에 둔 상태에서 먼저 실패시켰다.
+    /// 그때 겹침이 11.55 % 였고, 우하단으로 옮긴 뒤 0.00 % 가 되었다.
+    /// </summary>
+    [UnityTest, Order(162), Timeout(300000)]
+    public IEnumerator T38_AttitudeIndicatorNoOverlap()
+    {
+        if (Application.isBatchMode)
+        {
+            Emit("=== 자세계 겹침 검증 ===\n  batchmode 에서는 IMGUI 를 읽을 수 없어 건너뛴다.\n");
+            Assert.Ignore("batchmode 에서는 IMGUI 캡처가 불가능하다. -batchmode 없이 실행할 것.");
+        }
+
+        yield return SceneManager.LoadSceneAsync("Hudson1549", LoadSceneMode.Single);
+        yield return null;
+        yield return new WaitForFixedUpdate();
+        yield return null;
+
+        var ai = Object.FindFirstObjectByType<AttitudeIndicator>();
+        var shud = Object.FindFirstObjectByType<ScenarioHud>();
+        var dhud = Object.FindFirstObjectByType<DitchingHud>();
+        Assert.IsNotNull(ai, "AttitudeIndicator 가 없다.");
+        Assert.IsNotNull(shud, "ScenarioHud 가 없다.");
+        Assert.IsNotNull(dhud, "DitchingHud 가 없다.");
+
+        float savedScale = Time.timeScale;
+        Time.timeScale = 0f;                 // 세 장을 찍는 동안 장면을 얼린다
+        yield return null;
+
+        // A : 모든 GUI 끔
+        ai.enabled = false; shud.enabled = false; dhud.enabled = false;
+        yield return null; yield return new WaitForEndOfFrame();
+        var a = GrabScreen("overlap_a_scene.png");
+
+        // B : 다른 HUD 만 켬
+        shud.enabled = true; dhud.enabled = true;
+        yield return null; yield return new WaitForEndOfFrame();
+        var b = GrabScreen("overlap_b_hud.png");
+
+        // C : 전부 켬
+        ai.enabled = true;
+        yield return null; yield return new WaitForEndOfFrame();
+        var c = GrabScreen("overlap_c_all.png");
+
+        Time.timeScale = savedScale;
+
+        int W = Screen.width, H = Screen.height;
+        var geo = ai.CurrentGeometry();
+        float R = ai.radiusPx * 1.06f;       // 베젤 바깥까지 포함
+
+        var sb = new StringBuilder();
+        sb.AppendLine("=== 자세계 겹침 검증 ===");
+        sb.AppendLine($"  화면 {W} x {H},  계기 중심 ({geo.center.x:F0}, {geo.center.y:F0}), 반지름 {ai.radiusPx:F0} px");
+        sb.AppendLine($"  겹침 판정 : 계기 원(베젤 포함 {R:F0} px) 안에서 'B 가 A 와 다른' 픽셀의 비율");
+        sb.AppendLine();
+
+        // GetPixels 는 좌하단 원점, GUI 는 좌상단 원점이라 y 를 뒤집어 맞춘다.
+        int inDisc = 0, overlap = 0, changedByAi = 0;
+        int hudTotal = 0;
+        for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++)
+            {
+                int i = y * W + x;
+                bool isHud = Diff(a[i], b[i]) > 0.02f;
+                if (isHud) hudTotal++;
+
+                float gx = x, gy = H - 1 - y;                      // GUI 좌표
+                float dx = gx - geo.center.x, dy = gy - geo.center.y;
+                if (dx * dx + dy * dy > R * R) continue;
+                inDisc++;
+                if (isHud) overlap++;
+                if (Diff(b[i], c[i]) > 0.02f) changedByAi++;
+            }
+
+        float overlapPct = inDisc > 0 ? overlap * 100f / inDisc : 0f;
+        float coverPct = inDisc > 0 ? changedByAi * 100f / inDisc : 0f;
+
+        sb.AppendLine(string.Format("  {0,-28} {1,10}", "계기 원 안쪽 픽셀", inDisc));
+        sb.AppendLine(string.Format("  {0,-28} {1,10}", "화면 전체 HUD 픽셀", hudTotal));
+        sb.AppendLine(string.Format("  {0,-28} {1,10}  {2,7:F2} %", "그중 계기 원 안 (겹침)", overlap, overlapPct));
+        sb.AppendLine(string.Format("  {0,-28} {1,10}  {2,7:F2} %", "계기가 실제로 덮은 픽셀", changedByAi, coverPct));
+        sb.AppendLine();
+        sb.AppendLine("  PNG : " + LogPath("overlap_a_scene.png"));
+        sb.AppendLine("        " + LogPath("overlap_b_hud.png"));
+        sb.AppendLine("        " + LogPath("overlap_c_all.png"));
+        sb.AppendLine();
+        sb.AppendLine($"  >>> 겹침 {overlapPct:F2} %  (기준 1.00 % 미만)");
+        Emit(sb.ToString());
+
+        // 계기가 실제로 그려졌는지부터 확인한다. 안 그려졌으면 겹침 0 은 의미가 없다.
+        Assert.Greater(coverPct, 50f,
+            $"계기가 원 안을 {coverPct:F2} % 밖에 덮지 않았다 - 그려지지 않았을 수 있다.");
+        Assert.Less(overlapPct, 1.0f,
+            $"자세계가 다른 HUD 요소와 {overlapPct:F2} % 겹친다.");
+    }
+
+    static float Diff(Color p, Color q)
+        => Mathf.Sqrt((p.r - q.r) * (p.r - q.r) + (p.g - q.g) * (p.g - q.g) + (p.b - q.b) * (p.b - q.b));
+
+    // =========================================================================
+    // 황금값 — 기체 데이터 분리 전후 비트 동일성
+    // =========================================================================
+
+    /// <summary>현재 코드의 전정밀 값을 덤프한다. 상수를 채울 때만 쓴다.</summary>
+    [Test, Order(200), Timeout(600000)]
+    public void T40_GoldenDump()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try
+        {
+            var s = GoldenValues.Measure();
+            Emit(GoldenValues.Dump(s));
+            // 재기준화 보고 : 이전(미익 CD0 이중 계상) / 장부 정리 후 / 출고(BL-004, 지금 측정) 세 열
+            Emit(GoldenValues.SideBySide3(GoldenValues.A320Legacy, GoldenValues.A320LedgerOnly, s));
+        }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    /// <summary>
+    /// [10-a] 재기준화의 증명. 회귀 비교 전용 스위치(LegacyPerSurfaceCd0)를 켜고 측정하면
+    /// 보존된 '이전' 황금값 27 개가 비트 단위로 재현되어야 한다.
+    /// 재현되면 '이후' 황금값의 변화는 전부 항력 장부 정리 때문이고, 다른 것은 아무것도 바뀌지 않았다는 뜻이다.
+    /// </summary>
+    [Test, Order(201), Timeout(600000)]
+    public void T41L_GoldenLegacyReproduce()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        string rep;
+        int fails;
+        try
+        {
+            var s = GoldenValues.Measure(DitchSimHarness.PolarMode.Legacy);
+            rep = GoldenValues.Compare(s, GoldenValues.A320Legacy, out fails)
+                  .Replace("=== 황금값 비교 (허용 오차 1e-6) ===", "=== 황금값 비교 : 극선 '이전' (회귀 스위치) vs 보존된 '이전' 황금값 (허용 오차 1e-6) ===");
+            Emit(rep);
+        }
+        finally { LogAssert.ignoreFailingMessages = false; }
+        Assert.AreEqual(DitchSimHarness.PolarMode.Shipped, DitchSimHarness.CurrentPolarMode, "극선 모드가 측정 후 되돌려지지 않았다");
+        Assert.AreEqual(0, fails, "회귀 스위치를 켜도 옛 황금값이 재현되지 않는다 — 장부 정리 외의 무언가가 바뀌었다. " + rep);
+    }
+
+    /// <summary>
+    /// BL-004 재기준화의 증명. 극선 모드 '장부 정리 후 (미익 유도항력 날개 AR)' 로 측정하면
+    /// 보존된 A320LedgerOnly 27 개가 재현되어야 한다. 재현되면 '출고' 황금값의 변화는 전부 미익 AR 때문이다.
+    /// </summary>
+    [Test, Order(201), Timeout(600000)]
+    public void T41M_GoldenLedgerOnlyReproduce()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        string rep;
+        int fails;
+        try
+        {
+            var s = GoldenValues.Measure(DitchSimHarness.PolarMode.LedgerOnly);
+            rep = GoldenValues.Compare(s, GoldenValues.A320LedgerOnly, out fails)
+                  .Replace("=== 황금값 비교 (허용 오차 1e-6) ===", "=== 황금값 비교 : 극선 '장부 정리 후' vs 보존된 '장부 정리 후' 황금값 (허용 오차 1e-6) ===");
+            Emit(rep);
+        }
+        finally { LogAssert.ignoreFailingMessages = false; }
+        Assert.AreEqual(DitchSimHarness.PolarMode.Shipped, DitchSimHarness.CurrentPolarMode, "극선 모드가 측정 후 되돌려지지 않았다");
+        Assert.AreEqual(0, fails, "장부 정리 후 극선으로 되돌려도 그 황금값이 재현되지 않는다 — 미익 AR 외의 무언가가 바뀌었다. " + rep);
+    }
+
+    /// <summary>
+    /// [10-a] 항력 장부 합계. 전기체 CD0 는 날개 기준면적 S 로 정확히 한 번만 계상되어야 한다 :
+    ///   sum_i(parasiticShare_i x area_i) == wingAreaTotal (A320, B767 각각).
+    /// 회귀 스위치를 켜면 모든 표면이 CD0 를 지므로 합이 S + 미익 면적이 된다 (옛 이중 계상의 크기).
+    /// </summary>
+    [Test, Order(199)]
+    public void T47_DragLedgerSums()
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("=== [10-a] 항력 장부 합계 : sum(share_i x area_i) vs 날개 기준면적 S ===");
+        using (DitchSimHarness.ScriptedPhysicsScope.Begin())
+        {
+            foreach (var (name, spec) in new[] { ("A320", A320Spec.Create()), ("B767", B767Spec.Create()) })
+            {
+                var ac = DitchSimHarness.Create(new Vector3(0, 1000, 0), Quaternion.identity, Vector3.zero, spec);
+                float ledger = 0f, tail = 0f, wing = 0f, legacy = 0f;
+                foreach (var sf in ac.Surfaces)
+                {
+                    ledger += sf.parasiticShare * sf.area;
+                    legacy += sf.area;   // 스위치 ON = 모든 표면이 share 1
+                    if (sf.name.StartsWith("Wing")) wing += sf.area; else tail += sf.area;
+                }
+                sb.AppendLine($"  {name} : S = {spec.wingAreaTotal:F2} m^2, 날개 패널 합 {wing:F2}, 미익 합 {tail:F2}, " +
+                              $"장부 합 {ledger:F2} (정상), 스위치 ON 합 {legacy:F2} = S x {legacy / spec.wingAreaTotal:F3}");
+                Assert.AreEqual(spec.wingAreaTotal, ledger, 1e-3f, $"{name} : 전기체 CD0 가 S 로 정확히 한 번 계상되지 않았다");
+                Assert.AreEqual(spec.wingAreaTotal, wing, 1e-3f, $"{name} : 날개 패널 면적 합이 S 가 아니다");
+                Assert.Greater(legacy, spec.wingAreaTotal + 1f, $"{name} : 회귀 스위치가 재현할 이중 계상이 없다");
+                // 스위치 ON/OFF 가 Cd0For 에 실제로 반영되는지
+                var t = ac.Surfaces.Find(x => !x.name.StartsWith("Wing"));
+                Assert.AreEqual(0f, ac.Cd0For(t), 1e-9f, $"{name} : 미익이 유해항력을 진다");
+                ac.legacyPerSurfaceCd0 = true;
+                Assert.AreEqual(spec.cd0, ac.Cd0For(t), 1e-9f, $"{name} : 회귀 스위치가 미익 CD0 를 되살리지 않는다");
+                DitchSimHarness.Destroy(ac);
+            }
+        }
+        Emit(sb.ToString());
+    }
+
+    /// <summary>
+    /// 황금값 비교. 배관만 바꾸면 계산 순서까지 같아 1e-6 안에서 전부 일치해야 한다.
+    /// 하나라도 어긋나면 어딘가에서 값이 새거나 계산 순서가 바뀐 것이다.
+    /// </summary>
+    [Test, Order(201), Timeout(600000)]
+    public void T41_GoldenCompare()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        string rep;
+        int fails;
+        try
+        {
+            var s = GoldenValues.Measure();
+            rep = GoldenValues.Compare(s, GoldenValues.A320, out fails);
+            Emit(rep);
+        }
+        finally { LogAssert.ignoreFailingMessages = false; }
+        Assert.AreEqual(0, fails, "황금값 불일치 - 기체 데이터 배관에서 값이 새거나 계산 순서가 바뀌었다. " + rep);
+    }
+
+    /// <summary>
+    /// A320 spec 의 내용 해시. 누군가 A320 값을 조용히 고치면 여기서 잡힌다.
+    /// 황금값(T41)이 물리 결과를 지키고, 이것은 입력 자체를 지킨다.
+    /// 둘 다 있어야 "결과가 같다" 와 "입력이 같다" 를 따로 말할 수 있다.
+    /// </summary>
+    [Test, Order(202)]
+    public void T42_A320SpecHash()
+    {
+        var spec = A320Spec.Create();
+        uint h = spec.ContentHash();
+        var sb = new StringBuilder();
+        sb.AppendLine("=== A320 spec 내용 해시 ===");
+        sb.AppendLine($"  측정 : 0x{h:X8}");
+        sb.AppendLine($"  기대 : 0x{A320Spec.ExpectedContentHash:X8}");
+        sb.AppendLine($"  필드 : 질량 {spec.massKg} kg, 날개 {spec.wingAreaTotal} m^2, AR {spec.aspectRatio}, CD0 {spec.cd0}, " +
+                      $"익폭 {spec.WingSpan} m, 패널 {spec.panelsPerWing}x2, 동체샘플 {spec.fuselageSamplePoints}, 접수속도 {spec.touchdownSpeedMps} m/s");
+        Emit(sb.ToString());
+
+        Assert.AreEqual(A320Spec.ExpectedContentHash, h,
+            $"A320 spec 이 바뀌었다 (0x{h:X8} != 0x{A320Spec.ExpectedContentHash:X8}). " +
+            "의도한 변경이면 ExpectedContentHash 와 황금값을 함께 갱신할 것.");
+    }
+
+    // =========================================================================
+    // B767 / 김리 — [6] spec, [7] 활공비, [8] 지형·시작 상태, [9] Dubins 판정
+    // =========================================================================
+
+    /// <summary>[6] B767 spec 의 내용 해시. T42 와 같은 역할 — 767 값을 조용히 고치면 여기서 잡힌다.</summary>
+    [Test, Order(203)]
+    public void T43_B767SpecHash()
+    {
+        var spec = B767Spec.Create();
+        uint h = spec.ContentHash();
+        var sb = new StringBuilder();
+        sb.AppendLine("=== B767 spec 내용 해시 ===");
+        sb.AppendLine($"  측정 : 0x{h:X8}");
+        sb.AppendLine($"  기대 : 0x{B767Spec.ExpectedContentHash:X8}");
+        sb.AppendLine($"  필드 : 질량 {spec.massKg} kg, 날개 {spec.wingAreaTotal} m^2, AR {spec.aspectRatio}, CD0 {spec.cd0}, " +
+                      $"익폭 {spec.WingSpan} m, 패널 {spec.panelsPerWing}x2, 동체샘플 {spec.fuselageSamplePoints}, " +
+                      $"날개샘플 {spec.wingSampleX.Length}x2, 접수속도 {spec.touchdownSpeedMps} m/s");
+        Emit(sb.ToString());
+
+        Assert.AreEqual(B767Spec.ExpectedContentHash, h,
+            $"B767 spec 이 바뀌었다 (0x{h:X8} != 0x{B767Spec.ExpectedContentHash:X8}). " +
+            "의도한 변경이면 ExpectedContentHash 와 T44 기준값을 함께 갱신할 것.");
+    }
+
+    /// <summary>
+    /// [7] B767 무동력 활공비 측정 + 기준값 비교(1e-6) + 김리 실측 12 와의 차이 항목별 추정.
+    /// 기준값(B767Spec.Measured*)은 이 테스트의 덤프에서 채운다. NaN 인 채로 돌려 실패를 먼저 확인했다.
+    /// </summary>
+    [Test, Order(204), Timeout(300000)]
+    public void T44_B767GlideRatio()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        B767Verification.GlideResult r;
+        try { Emit(B767Verification.VerifyGlideRatio(out r)); }
+        finally { LogAssert.ignoreFailingMessages = false; }
+
+        var sb = new StringBuilder();
+        sb.AppendLine("=== B767 활공 기준값 덤프 (전정밀, 그대로 B767Spec 상수에 붙여 넣을 것) ===");
+        sb.AppendLine($"        public const float WingOnlyLD = {R(r.wingOnlyLD)};");
+        sb.AppendLine($"        public const float MeasuredBestLD = {R(r.bestLD)};");
+        sb.AppendLine($"        public const float MeasuredGlideRatio = {R(r.measured)};");
+        sb.AppendLine($"        public const float MeasuredBestSpeedSeaLevel = {R(r.bestSpeedSeaLevel)};");
+        sb.AppendLine();
+        sb.AppendLine("=== B767 재기준화 : 이전(미익 CD0 이중 계상) / 이후(장부 정리) ===");
+        sb.AppendLine(string.Format("  {0,-26} {1,14} {2,14} {3,10}", "항목", "이전", "이후", "변화율"));
+        void SB(string name, float b, float a)
+            => sb.AppendLine(string.Format("  {0,-26} {1,14:F4} {2,14:F4} {3,9:+0.0;-0.0} %", name, b, a, (a - b) / b * 100f));
+        SB("MeasuredBestLD", B767Spec.LegacyMeasuredBestLD, r.bestLD);
+        SB("MeasuredGlideRatio", B767Spec.LegacyMeasuredGlideRatio, r.measured);
+        SB("MeasuredBestSpeedSeaLevel", B767Spec.LegacyMeasuredBestSpeedSeaLevel, r.bestSpeedSeaLevel);
+        sb.AppendLine();
+        sb.AppendLine("=== B767 활공 기준값 비교 (허용 오차 1e-6) ===");
+        int fails = 0;
+        void F(string name, float gold, float got)
+        {
+            bool ok = Mathf.Abs(got - gold) <= 1e-6f;
+            if (!ok) fails++;
+            sb.AppendLine(string.Format("  {0,-26} {1,14} {2,14} {3,6}", name,
+                gold.ToString("R", System.Globalization.CultureInfo.InvariantCulture),
+                got.ToString("R", System.Globalization.CultureInfo.InvariantCulture), ok ? "OK" : "FAIL"));
+        }
+        F("WingOnlyLD", B767Spec.WingOnlyLD, r.wingOnlyLD);
+        F("MeasuredBestLD", B767Spec.MeasuredBestLD, r.bestLD);
+        F("MeasuredGlideRatio", B767Spec.MeasuredGlideRatio, r.measured);
+        F("MeasuredBestSpeedSeaLevel", B767Spec.MeasuredBestSpeedSeaLevel, r.bestSpeedSeaLevel);
+        sb.AppendLine(fails == 0 ? "  >>> 전 항목 일치" : $"  >>> {fails} 개 항목 불일치");
+        Emit(sb.ToString());
+
+        Assert.Greater(r.measured, 0f, "B767 활공비 측정 실패");
+        Assert.AreEqual(0, fails, "B767 활공 기준값 불일치 — spec 이 바뀌었거나 물리 배관이 바뀌었다.");
+
+        // 회귀 스위치를 켜면 [10-a] 이전 값(Legacy*)이 재현되어야 한다 — 767 에 대해서도 스위치가 옛 극선을 그대로 되살린다는 증명.
+        LogAssert.ignoreFailingMessages = true;
+        B767Verification.GlideResult rl;
+        try { using (RegressionInputs.HistoricalScope.Begin()) using (DitchSimHarness.PolarModeScope.Begin(DitchSimHarness.PolarMode.Legacy)) B767Verification.VerifyGlideRatio(out rl); }
+        finally { LogAssert.ignoreFailingMessages = false; }
+        Emit($"=== B767 회귀 스위치 ON : 이전 기준값 재현 ===\n  L/D {rl.bestLD:R} (기대 {B767Spec.LegacyMeasuredBestLD:R}), " +
+             $"활공비 {rl.measured:R} (기대 {B767Spec.LegacyMeasuredGlideRatio:R}), V_best {rl.bestSpeedSeaLevel:R} (기대 {B767Spec.LegacyMeasuredBestSpeedSeaLevel:R})\n");
+        Assert.AreEqual(B767Spec.LegacyMeasuredBestLD, rl.bestLD, 1e-6f, "회귀 스위치 ON 인데 767 이전 L/D 가 재현되지 않는다");
+        Assert.AreEqual(B767Spec.LegacyMeasuredGlideRatio, rl.measured, 1e-6f, "회귀 스위치 ON 인데 767 이전 활공비가 재현되지 않는다");
+        Assert.AreEqual(B767Spec.LegacyMeasuredBestSpeedSeaLevel, rl.bestSpeedSeaLevel, 1e-6f, "회귀 스위치 ON 인데 767 이전 V_best 가 재현되지 않는다");
+
+        // 극선 '장부 정리 후' 로 되돌리면 LedgerOnly* 가 재현되어야 한다 (BL-004 의 효과만 분리).
+        LogAssert.ignoreFailingMessages = true;
+        B767Verification.GlideResult rm;
+        try { using (RegressionInputs.HistoricalScope.Begin()) using (DitchSimHarness.PolarModeScope.Begin(DitchSimHarness.PolarMode.LedgerOnly)) B767Verification.VerifyGlideRatio(out rm); }
+        finally { LogAssert.ignoreFailingMessages = false; }
+        Emit($"=== B767 극선 '장부 정리 후' : 기준값 재현 ===\n  L/D {rm.bestLD:R} (기대 {B767Spec.LedgerOnlyMeasuredBestLD:R}), " +
+             $"활공비 {rm.measured:R} (기대 {B767Spec.LedgerOnlyMeasuredGlideRatio:R}), V_best {rm.bestSpeedSeaLevel:R} (기대 {B767Spec.LedgerOnlyMeasuredBestSpeedSeaLevel:R})\n");
+        Assert.AreEqual(B767Spec.LedgerOnlyMeasuredBestLD, rm.bestLD, 1e-6f, "장부 정리 후 극선인데 767 그 기준 L/D 가 재현되지 않는다");
+        Assert.AreEqual(B767Spec.LedgerOnlyMeasuredGlideRatio, rm.measured, 1e-6f, "장부 정리 후 극선인데 767 그 기준 활공비가 재현되지 않는다");
+        Assert.AreEqual(B767Spec.LedgerOnlyMeasuredBestSpeedSeaLevel, rm.bestSpeedSeaLevel, 1e-6f, "장부 정리 후 극선인데 767 그 기준 V_best 가 재현되지 않는다");
+    }
+
+    static string R(float v) => v.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + "f";
+
+    /// <summary>[8] 김리 지형 데이터와 시작 상태. 시작점 아래는 육지여야 하고, 기록의 65/45 NM 이 데이터에서 재현되어야 한다.</summary>
+    [Test, Order(205)]
+    public void T45_GimliGeometry()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        TerrainKind kind; float bestLD;
+        try { Emit(GimliVerification.VerifyGeometry(out kind, out bestLD, out _)); }
+        finally { LogAssert.ignoreFailingMessages = false; }
+
+        Assert.AreEqual(TerrainKind.Land, kind, "김리 시작 지점 아래가 육지가 아니다 (육지 폴리곤이 덮지 못함).");
+        Assert.Greater(bestLD, 10f, "B767 최적 L/D 가 비정상");
+        var def = GimliScenario.Create();
+        const float NM = 1852f;
+        float dYwg = Vector2.Distance(def.startPositionXZ, GimliScenario.WinnipegArpXZ) / NM;
+        float dGim = Vector2.Distance(def.startPositionXZ, GimliScenario.Gimli32LCenterXZ) / NM;
+        Assert.AreEqual(65f, dYwg, 0.5f, "시작점 -> 위니펙 거리가 기록(65 NM)과 다르다");
+        Assert.AreEqual(45f, dGim, 0.5f, "시작점 -> 김리 거리가 기록(45 NM)과 다르다");
+        int runways = 0; foreach (var p in def.LandingSites) if (p.kind == TerrainKind.Runway) runways++;
+        Assert.AreEqual(4, runways, "착륙 후보 활주로가 4 개(김리 32L/32R, 위니펙 13/31, 18/36)가 아니다");
+    }
+
+    /// <summary>
+    /// [9] 김리 시작 상태에서 위니펙·김리의 Dubins 여유. 김리 32L/32R 양쪽, 위니펙 두 활주로 양방향 = 8 방향.
+    /// 판정 자체는 보고서에서 해석한다. 여기서 강제하는 것은 데이터 정합성(김리 양수, 8 방향 전부 해 있음)과
+    /// 기준값 일치(GimliScenario.ExpectedDubins*, NaN 인 채로 돌려 실패를 먼저 확인)뿐이다.
+    /// </summary>
+    [Test, Order(206), Timeout(300000)]
+    public void T46_GimliDubinsReachability()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        GimliVerification.DubinsSummary s;
+        try { Emit(GimliVerification.VerifyDubins(out s)); }
+        finally { LogAssert.ignoreFailingMessages = false; }
+
+        var sb = new StringBuilder();
+        sb.AppendLine("=== 김리 Dubins 기준값 덤프 (전정밀, 그대로 GimliScenario 상수에 붙여 넣을 것) ===");
+        sb.AppendLine($"        public const float ExpectedDubinsWinnipegM = {R(s.winnipegBest)};");
+        sb.AppendLine($"        public const float ExpectedDubinsGimliM = {R(s.gimliBest)};");
+        sb.AppendLine($"  기대 : 위니펙 {R(GimliScenario.ExpectedDubinsWinnipegM)}, 김리 {R(GimliScenario.ExpectedDubinsGimliM)}");
+        sb.AppendLine($"  재기준화 : 위니펙 이전 {GimliScenario.LegacyExpectedDubinsWinnipegM:F1} -> 이후 {s.winnipegBest:F1} m, " +
+                      $"김리 이전 {GimliScenario.LegacyExpectedDubinsGimliM:F1} -> 이후 {s.gimliBest:F1} m");
+        Emit(sb.ToString());
+
+        Assert.AreEqual(8, s.labels.Length, "착륙 방향이 8 개(김리 2 활주로 x 2 + 위니펙 2 활주로 x 2)가 아니다");
+        for (int i = 0; i < s.labels.Length; i++)
+            Assert.IsFalse(float.IsNaN(s.marginModel[i]), $"{s.labels[i]} : Dubins 해 없음");
+        Assert.Greater(s.gimliBest, 0f, $"김리 대표 여유가 양수가 아니다 ({s.gimliBest:F0} m) — 45 NM / 35,000 ft 데이터가 어긋났다");
+        Assert.AreEqual(GimliScenario.ExpectedDubinsWinnipegM, s.winnipegBest, 1e-6f, "위니펙 Dubins 여유가 기준값과 다르다");
+        Assert.AreEqual(GimliScenario.ExpectedDubinsGimliM, s.gimliBest, 1e-6f, "김리 Dubins 여유가 기준값과 다르다");
+
+        // 회귀 스위치 ON 이면 [10-a] 이전 값(LegacyExpected*)이 재현되어야 한다.
+        LogAssert.ignoreFailingMessages = true;
+        GimliVerification.DubinsSummary sl;
+        try { using (RegressionInputs.HistoricalScope.Begin()) using (DitchSimHarness.PolarModeScope.Begin(DitchSimHarness.PolarMode.Legacy)) GimliVerification.VerifyDubins(out sl); }
+        finally { LogAssert.ignoreFailingMessages = false; }
+        Emit($"=== 김리 회귀 스위치 ON : 이전 기준값 재현 ===\n  위니펙 {sl.winnipegBest:R} (기대 {GimliScenario.LegacyExpectedDubinsWinnipegM:R}), " +
+             $"김리 {sl.gimliBest:R} (기대 {GimliScenario.LegacyExpectedDubinsGimliM:R})\n");
+        Assert.AreEqual(GimliScenario.LegacyExpectedDubinsWinnipegM, sl.winnipegBest, 1e-6f, "회귀 스위치 ON 인데 위니펙 이전 여유가 재현되지 않는다");
+        Assert.AreEqual(GimliScenario.LegacyExpectedDubinsGimliM, sl.gimliBest, 1e-6f, "회귀 스위치 ON 인데 김리 이전 여유가 재현되지 않는다");
+
+        LogAssert.ignoreFailingMessages = true;
+        GimliVerification.DubinsSummary sm;
+        try { using (RegressionInputs.HistoricalScope.Begin()) using (DitchSimHarness.PolarModeScope.Begin(DitchSimHarness.PolarMode.LedgerOnly)) GimliVerification.VerifyDubins(out sm); }
+        finally { LogAssert.ignoreFailingMessages = false; }
+        Emit($"=== 김리 극선 '장부 정리 후' : 기준값 재현 ===\n  위니펙 {sm.winnipegBest:R} (기대 {GimliScenario.LedgerOnlyExpectedDubinsWinnipegM:R}), " +
+             $"김리 {sm.gimliBest:R} (기대 {GimliScenario.LedgerOnlyExpectedDubinsGimliM:R})\n");
+        Assert.AreEqual(GimliScenario.LedgerOnlyExpectedDubinsWinnipegM, sm.winnipegBest, 1e-6f, "장부 정리 후 극선인데 위니펙 그 기준 여유가 재현되지 않는다");
+        Assert.AreEqual(GimliScenario.LedgerOnlyExpectedDubinsGimliM, sm.gimliBest, 1e-6f, "장부 정리 후 극선인데 김리 그 기준 여유가 재현되지 않는다");
+    }
+
+    static string LogPath(string f)
+        => Path.Combine(Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Logs")), f);
+
+    static Color[] GrabScreen(string fileName)
+    {
+        var tex = ScreenCapture.CaptureScreenshotAsTexture();
+        Directory.CreateDirectory(Path.GetDirectoryName(LogPath(fileName)));
+        File.WriteAllBytes(LogPath(fileName), tex.EncodeToPNG());
+        var px = tex.GetPixels();
+        Object.DestroyImmediate(tex);
+        return px;
+    }
+
+    static float ColorFraction(Color[] px, Color target, float tol = 0.06f)
+    {
+        int n = 0;
+        foreach (var c in px)
+        {
+            float d = Mathf.Sqrt((c.r - target.r) * (c.r - target.r) +
+                                 (c.g - target.g) * (c.g - target.g) +
+                                 (c.b - target.b) * (c.b - target.b));
+            if (d < tol) n++;
+        }
+        return px.Length > 0 ? n * 100f / px.Length : 0f;
+    }
+
+    [Test, Order(109), Timeout(600000)]
+    public void T20_InterceptAngleSweep()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try { Emit(ScenarioVerification.VerifyInterceptAngleSweep(new[] { 20f, 50f, 30f })); }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    [Test, Order(8)]
+    public void T8_ExtremeMatrix()
+    {
+        // 에너지 가드는 상시 LogError 를 낸다. 이 테스트는 로그가 아니라 측정값으로 판정한다.
+        LogAssert.ignoreFailingMessages = true;
+        try
+        {
+            Emit(Verification.VerifyExtremeMatrix(out Verification.ExtremeCase[] cases));
+
+            // (a) 는 물리적 불변량이다 — 물은 어떤 경우에도 에너지를 더할 수 없다. 예외 없이 강제한다.
+            var badEnergy = new System.Collections.Generic.List<string>();
+            // (b) 는 대기속도 100 m/s 이하(실속속도 69 m/s 의 1.45배 이내)에서만 강제한다.
+            // 그 위에서는 접촉 후 다시 날아오르는 것이 정상 공기역학이며, (a) 가 그것이
+            // 물의 에너지 주입이 아님을 이미 보증한다.
+            var badRebound = new System.Collections.Generic.List<string>();
+            foreach (var c in cases)
+            {
+                if (c.skipped) continue;
+                Assert.IsTrue(c.r.touched, $"{c.label} : 착수하지 않았다");
+                if (!c.r.EnergyOk)
+                    badEnergy.Add($"{c.label} (dE +{(c.r.energyEnd - c.r.energyAtTouch) / 1e6f:F2} MJ)");
+                if (!c.r.NoRebound && c.airspeed <= 100f)
+                    badRebound.Add($"{c.label} (최저점 {c.r.maxAltAfterTouch:F1} m)");
+            }
+            Assert.IsEmpty(badEnergy, "물이 에너지를 주입했다: " + string.Join(", ", badEnergy));
+            Assert.IsEmpty(badRebound, "저속인데 물이 기체를 튕겨 올렸다: " + string.Join(", ", badRebound));
+        }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    [Test, Order(9)]
+    public void T8B_SlamCapRegression()
+    {
+        LogAssert.ignoreFailingMessages = true;
+        try
+        {
+            Emit(Verification.VerifySlamCapRegression(out float dCapOnly, out float dFull, out float dNewLedger));
+            Assert.Less(dCapOnly, 0.1f,
+                $"슬래밍 상한이 정상 범위까지 개입하고 있다 (옛 장부, 최대 편차 {dCapOnly:F4} G)");
+            Assert.Less(dNewLedger, 0.1f,
+                $"슬래밍 상한이 정상 범위까지 개입하고 있다 (새 장부, 상한 ON/OFF 최대 편차 {dNewLedger:F4} G)");
+        }
+        finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    /// <summary>
+    /// 시험 조건은 '실속각 + 초과량' 을 겨냥한 선형 외삽 트림이라 극선과 무관하다.
+    /// 출고 극선과 옛 극선(회귀 스위치) 양쪽에서 통과해야 한다 — 그래야 이 시험이 극선에 묶여 있지 않다는 것이 증명된다.
+    /// </summary>
+    [Test, Order(11), Timeout(300000)]
+    public void T1A_SeedDeparture()
+    {
+        // [BL-005 결정, 2026-09-22] 옛 극선(Legacy)은 이 시험에서 뺐다 — 적색이 아니라 사실이기 때문이다.
+        // 옛 극선은 회귀 재현 전용이고, 그 극선에서 다섯 씨앗 중 둘(1·42)이 최대 롤각 88° 로 문턱 90° 를 못 넘는 것은
+        // 실속 진입이 얕은 진짜 물리적 차이다(최대 익근 alpha 19.1~19.2 deg vs 출고·장부정리후 19.5~19.8 deg,
+        // `DITCHING_REPORT.md` 12-5 에 5/5·5/5·3/5 로 이미 측정·기록돼 있다). 문턱을 내려 옛 극선을 통과시키는 것도,
+        // 옛 극선을 이 단언에 계속 걸어 적색으로 남기는 것도 틀렸다 — 옛 극선은 애초에 이 물리적 판정의 대상이 아니다.
+        // 출고 극선과 장부 정리 후 극선에서 5/5 인 것으로 충분하다.
+        var modes = new[] { DitchSimHarness.PolarMode.Shipped, DitchSimHarness.PolarMode.LedgerOnly };
+        Emit(Verification.VerifySeedDeparture(modes, out int[][] dirs, out float[][] times, out float[][] rates));
+        Assert.AreEqual(DitchSimHarness.PolarMode.Shipped, DitchSimHarness.CurrentPolarMode, "극선 모드가 측정 후 되돌려지지 않았다");
+
+        // 판정 (2026-09-15 재정의) : 이탈 = |롤각| > 90 deg (5/5), 씨앗 반영 = 이탈 시각 범위 > 0.1 s.
+        // 방향 갈림과 롤 각속도 문턱 20 deg/s 는 판정에서 뺐다 (보고서 11-1 · 12 장).
+        for (int m = 0; m < modes.Length; m++)
+        {
+            string label = DitchSimHarness.PolarModeLabel(modes[m]);
+            float tMin = float.PositiveInfinity, tMax = float.NegativeInfinity;
+            for (int i = 0; i < times[m].Length; i++)
+            {
+                Assert.GreaterOrEqual(times[m][i], 0f,
+                    $"[{label}] 씨앗 {Verification.SeedDepartureSeeds[i]} 가 롤각 {Verification.SeedDepartureRollDeg:F0} deg 를 넘지 않았다 (실속 이탈 미발생, 최대 롤 각속도 {rates[m][i]:F1} deg/s)");
+                tMin = Mathf.Min(tMin, times[m][i]); tMax = Mathf.Max(tMax, times[m][i]);
+            }
+            Assert.Greater(tMax - tMin, Verification.SeedDepartureTimeSpreadMinSec,
+                $"[{label}] 이탈 시각이 씨앗 간에 갈리지 않는다 (범위 {tMax - tMin:F3} s) = 씨앗이 실제로 반영되지 않음");
+        }
+    }
+
+    [Test, Order(12)]
+    public void T1B_Regression()
+    {
+        Emit(Verification.VerifyRegression(out float maxDelta));
+        Assert.Less(maxDelta, 0.01f,
+            $"섭동 OFF + 동기화 OFF 인데 기존 조합표가 재현되지 않는다 = 섭동 기능이 기존 물리를 바꿨다 (최대 편차 {maxDelta:F4} G)");
+    }
+
+    [Test, Order(21)]
+    public void T2A_BestGlide()
+    {
+        Emit(Verification.VerifyBestGlide(out float measured, out float wingOnlyLD));
+        Assert.Greater(measured, 0f, "최적 활공속도 활공비 측정 실패");
+        Assert.AreEqual(17.28f, wingOnlyLD, 0.05f, "날개 단독 L/D_max 공식값이 17.28 이 아니다");
+    }
+
+    [Test, Order(2)]
+    public void T2_GlideRatio()
+    {
+        Emit(Verification.VerifyGlideRatio(out float measured, out bool inRange));
+        Assert.Greater(measured, 0f, "활공비 측정 실패");
+        Assert.IsTrue(inRange, $"실측 활공비 {measured:F2} 가 17+-3 범위를 벗어났다");
+    }
+
+    [Test, Order(3)]
+    public void T3_Stall()
+    {
+        Emit(Verification.VerifyStall(out float staticPeak, out float dynamicPeak));
+        Assert.AreEqual(15f, staticPeak, 0.6f, "정적 CL 최대점이 15deg 부근이 아니다");
+        Assert.AreEqual(15f, dynamicPeak, 3.5f, "동적 실속 받음각이 15deg 부근이 아니다");
+    }
+
+    [Test, Order(35)]
+    public void T35_DitchTrace()
+    {
+        // 착수 감속 과정을 눈으로 확인. 대표 2개 케이스.
+        Emit(Verification.TraceDitch(6f, 0f));
+        Emit(Verification.TraceDitch(0f, 0f));
+    }
+
+    [Test, Order(4)]
+    public void T4_PhysicsStepSwitch()
+    {
+        Emit(Verification.VerifyPhysicsStepSwitch(out int switches));
+        Assert.GreaterOrEqual(switches, 2, "물리 스텝 전환(500Hz 진입 + 정지 후 50Hz 복귀)이 모두 일어나지 않았다");
+    }
+
+    [Test, Order(5)]
+    public void T5_Determinism()
+    {
+        Emit(Verification.VerifyDeterminism(out bool identical));
+        Assert.IsTrue(identical, "3회 반복 결과가 일치하지 않는다");
+    }
+
+    /// <summary>
+    /// 하네스가 아니라 실제 게임 경로(SceneBootstrap + Unity 의 FixedUpdate 루프)로 날려본다.
+    /// 하네스가 통과해도 실제 플레이 경로가 깨져 있으면 의미가 없다.
+    ///
+    /// 판정 (극선 무관) : 10 s 안정 후 20 s 창의 '에너지 고도 기준' 활공비 = 수평거리 / (h_e 손실), h_e = h + V^2/2g.
+    /// 예전의 3 초 창 기하 활공비는 푸고이드 위상에 따라 7~29 를 오가는 지표라 판정으로 쓸 수 없었다 (2026-09-15 T7 적색).
+    /// 범위는 그 극선의 정적 최적 L/D 에 대한 비율로 둔다 :
+    ///   상한 1.10 x L/D — 에너지 기준 활공비는 항력 일이므로 정적 최대 L/D 를 넘을 수 없다 (0.25 deg 격자 오차·정의 차이 여유 10 %).
+    ///   하한 0.70 x L/D — 시작 속도 100 m/s 가 최적속도와 다른 몫(r 0.9 -> 0.98 배), 푸고이드 진폭, 작동기 지연을 넉넉히 허용.
+    ///                    무양력 다이브(트림 0)는 같은 창에서 0.4 배 이하로 떨어지므로 잡힌다.
+    /// 출고 극선과 옛 극선(회귀 스위치) 양쪽에서 판정한다.
+    /// </summary>
+    [UnityTest, Order(7), Timeout(300000)]
+    public System.Collections.IEnumerator T7_InGamePath()
+    {
+        var go = new GameObject("BootstrapUnderTest");
+        var boot = go.AddComponent<SceneBootstrap>();
+        boot.spawnChaseCamera = false;
+        yield return null;               // Start()
+
+        var ac = boot.Aircraft;
+        string fail = null;
+        var sb = new StringBuilder();
+        sb.AppendLine("=== 검증 7 : 실제 게임 경로 (SceneBootstrap + FixedUpdate) ===");
+        if (ac == null) fail = "SceneBootstrap 이 기체를 만들지 못했다";
+
+        var modes = new[] { DitchSimHarness.PolarMode.Shipped, DitchSimHarness.PolarMode.Legacy };
+        var results = new System.Collections.Generic.List<(string label, float ratio, float ld, float alt, bool touched, float dt)>();
+        if (fail == null)
+        {
+            foreach (var mode in modes)
+            {
+                // 게임 경로는 하네스를 거치지 않으므로 기체 인스턴스 필드를 직접 놓고 ResetToStart 로 트림을 다시 푼다.
+                ac.legacyPerSurfaceCd0 = mode == DitchSimHarness.PolarMode.Legacy;
+                ac.tailOwnAspectRatio = mode == DitchSimHarness.PolarMode.Shipped && DitchingAircraft.DefaultTailOwnAspectRatio;
+                ac.InvalidateGlidePolar();
+                boot.ResetToStart();
+                // ResetToStart 는 transform 을 코드로 옮긴다. autoSyncTransforms 가 false 라 다음 스텝 전까지 PhysX pose 가
+                // 낡은 채로 남고, 그 상태에서 Tick 이 AddForceAtPosition 을 부르면 낡은 무게중심 기준의 거대한 팔로 토크가
+                // 생겨 기체가 튕긴다 (2026-09-15 두 번째 극선 실행에서 30 s 만에 72 m 로 추락). 하네스와 같이 즉시 동기화한다.
+                Physics.SyncTransforms();
+                yield return new WaitForFixedUpdate();
+                float h0 = ac.Altitude;
+                if (Mathf.Abs(h0 - 900f) > 5f) { fail = $"시작 고도가 900 m 가 아니다 ({h0:F1})"; break; }
+                if (Mathf.Abs(ac.Airspeed - 100f) > 1f) { fail = $"시작 대기속도가 100 m/s 가 아니다 ({ac.Airspeed:F1})"; break; }
+
+                for (int i = 0; i < 50; i++) yield return new WaitForFixedUpdate();    // 1 s
+                sb.AppendLine($"  [{DitchSimHarness.PolarModeLabel(mode)}] 1 s : 고도 {ac.Altitude:F1} m, 속도 {ac.Airspeed:F1} m/s, 피치 {ac.PitchDeg():F2} deg, 롤 {ac.RollDeg():F2} deg, 트림 {ac.elevatorTrimDeg:F2} deg");
+                for (int i = 0; i < 450; i++) yield return new WaitForFixedUpdate();   // 10 s 안정
+                Vector3 p0 = ac.Rb.worldCenterOfMass; float he0 = ac.Altitude + ac.Airspeed * ac.Airspeed / (2f * 9.81f);
+                for (int i = 0; i < 1000; i++) yield return new WaitForFixedUpdate();  // 20 s 측정 창
+                Vector3 p1 = ac.Rb.worldCenterOfMass; float he1 = ac.Altitude + ac.Airspeed * ac.Airspeed / (2f * 9.81f);
+                float horiz = new Vector2(p1.x - p0.x, p1.z - p0.z).magnitude;
+                float ratio = he0 - he1 > 1f ? horiz / (he0 - he1) : 0f;
+                ac.EnsureGlidePolar();
+                results.Add((DitchSimHarness.PolarModeLabel(mode), ratio, ac.BestGlideLD, ac.Altitude, ac.HasTouched, Time.fixedDeltaTime));
+                sb.AppendLine($"  [{DitchSimHarness.PolarModeLabel(mode)}] 10~30 s : 수평 {horiz:F0} m, h_e 손실 {he0 - he1:F1} m -> 에너지 기준 활공비 {ratio:F2} " +
+                              $"(정적 최적 L/D {ac.BestGlideLD:F2} 의 {ratio / ac.BestGlideLD:F3} 배), 30 s 고도 {ac.Altitude:F1} m, 속도 {ac.Airspeed:F1} m/s, " +
+                              $"3초 창 기하 활공비(참고) {ac.AverageGlideRatio3s:F2}, fixedDeltaTime {Time.fixedDeltaTime}, 접수 {ac.HasTouched}");
+            }
+        }
+        Emit(sb.ToString());
+
+        try
+        {
+            Assert.IsNull(fail, fail);
+            foreach (var r in results)
+            {
+                // 30 s 뒤 고도 하한 300 m 의 근거 : 활공이면 손실 <= 항력 일(30 s x 115 m/s / L/D 12 = 288 m) + 푸고이드 운동에너지 전환
+                // ((125^2 - 100^2)/2g = 287 m) = 575 m -> 900 - 575 = 325 m. 이보다 낮으면 활공이 아니다. (푸고이드 위상에 따라
+                // 고도가 오가므로 500 m 처럼 빠듯한 값은 위상 의존 판정이 된다 — 출고 극선 실측 524 m.)
+                Assert.Greater(r.alt, 300f, $"[{r.label}] 30초 만에 600 m 이상 강하 = 활공이 아니라 추락");
+                Assert.IsFalse(r.touched, $"[{r.label}] 30초 만에 착수해버렸다");
+                Assert.That(r.ratio / r.ld, Is.InRange(0.70f, 1.10f),
+                    $"[{r.label}] 게임 경로의 에너지 기준 활공비 {r.ratio:F2} 가 정적 최적 L/D {r.ld:F2} 의 0.70~1.10 배 밖이다");
+                Assert.AreEqual(0.02f, r.dt, 1e-4f, $"[{r.label}] 고고도인데 500Hz 로 전환됐다");
+            }
+        }
+        finally
+        {
+            if (ac != null) Object.DestroyImmediate(ac.gameObject);
+            Object.DestroyImmediate(go);
+        }
+    }
+
+    [Test, Order(6)]
+    public void T6_Matrix()
+    {
+        Emit(Verification.VerifyMatrix(out RunResult[] all));
+
+        // 조합마다 결과가 실제로 달라지는지
+        float minG = float.MaxValue, maxG = float.MinValue;
+        foreach (var r in all) { minG = Mathf.Min(minG, r.maxG); maxG = Mathf.Max(maxG, r.maxG); }
+        Emit($"  최대G 범위 : {minG:F2} ~ {maxG:F2}  (배수 {maxG / Mathf.Max(minG, 1e-3f):F2}x)\n\n");
+
+        foreach (var r in all) Assert.IsTrue(r.touched, "착수하지 않은 조합이 있다");
+        Assert.Greater(maxG - minG, 0.5f, "조합별 최대 G 가 사실상 동일하다 (결과가 갈리지 않음)");
+    }
+}

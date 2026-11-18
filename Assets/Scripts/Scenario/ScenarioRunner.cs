@@ -1,0 +1,190 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Ditching.Scenario
+{
+    /// <summary>
+    /// 시나리오 데이터를 읽어 씬을 구성한다. 시나리오별 분기는 없다.
+    /// scenarioAsset 이 비어 있으면 기본으로 1549 데이터를 쓴다.
+    /// </summary>
+    public class ScenarioRunner : MonoBehaviour
+    {
+        [Tooltip("비워 두면 HudsonScenario.Create() 를 쓴다.")]
+        public ScenarioAsset scenarioAsset;
+
+        [Header("카메라")]
+        public float cameraDistance = 320f;
+        public float cameraHeight = 160f;
+        public float cameraLookAhead = 400f;
+
+        public ScenarioDefinition Definition { get; private set; }
+        public DitchingAircraft Aircraft { get; private set; }
+        public TerrainField Terrain { get; private set; }
+        public LandingJudge Judge { get; private set; }
+        public ChaseCamera Chase { get; private set; }
+        public DubinsMarginTracker Margins { get; private set; }
+        public AttitudeIndicator Attitude { get; private set; }
+
+        [Header("Dubins 여유 표시 (표시 전용, 판정 무관)")]
+        [Tooltip("전체 재계산 주기 [s]. 근거는 검증 T30 의 실측 비용에 있다.")]
+        public float dubinsUpdateIntervalSec = 0.5f;
+        [Tooltip("수면 후보의 목표점 격자 간격 [m]. 검증은 250 m 를 쓰고 실행 중에는 더 성기게 쓴다.")]
+        public float dubinsWaterGridStepM = 500f;
+
+        void Start()
+        {
+            Physics.gravity = new Vector3(0f, -9.81f, 0f);
+            Time.fixedDeltaTime = 0.02f;
+
+            Definition = scenarioAsset != null ? scenarioAsset.definition : HudsonScenario.Create();
+
+            BuildTerrain();
+            SpawnAircraft();
+            BuildCamera();
+            BuildLight();
+            LogGeometry();
+        }
+
+        void BuildTerrain()
+        {
+            var go = new GameObject("Terrain");
+            go.transform.SetParent(transform, false);
+            Terrain = go.AddComponent<TerrainField>();
+            Terrain.Build(Definition);
+        }
+
+        void BuildLight()
+        {
+            if (FindFirstObjectByType<Light>() != null) return;
+            var lgo = new GameObject("Sun");
+            var l = lgo.AddComponent<Light>();
+            l.type = LightType.Directional;
+            l.intensity = 1.1f;
+            lgo.transform.rotation = Quaternion.Euler(50f, 30f, 0f);
+        }
+
+        public void SpawnAircraft()
+        {
+            if (Aircraft != null) Destroy(Aircraft.gameObject);
+
+            var go = AircraftBuilder.Build("Aircraft", Definition.AircraftOrDefault);
+            Aircraft = go.AddComponent<DitchingAircraft>();
+            go.AddComponent<PilotInput>();
+            // 하단 조작키 안내는 ScenarioHud 가 이 씬의 실제 바인딩으로 그린다.
+            // DitchingHud 의 것은 T(자동테스트)를 포함하는데 이 씬에는 T 가 없다.
+            go.AddComponent<DitchingHud>().showKeyHints = false;
+
+            Judge = go.AddComponent<LandingJudge>();
+            Judge.terrain = Terrain;
+
+            var ringGo = new GameObject("GlideRing");
+            ringGo.AddComponent<LineRenderer>();
+            ringGo.AddComponent<GlideRing>().aircraft = Aircraft;
+
+            var markGo = new GameObject("GroundMarker");
+            var gm = markGo.AddComponent<GroundMarker>();
+            gm.aircraft = Aircraft; gm.terrain = Terrain;
+
+            var trackGo = new GameObject("DubinsMarginTracker");
+            Margins = trackGo.AddComponent<DubinsMarginTracker>();
+            Margins.aircraft = Aircraft; Margins.terrain = Terrain;
+            Margins.updateIntervalSec = dubinsUpdateIntervalSec;
+            Margins.waterGridStepM = dubinsWaterGridStepM;
+
+            var aiGo = new GameObject("AttitudeIndicator");
+            Attitude = aiGo.AddComponent<AttitudeIndicator>();
+            Attitude.aircraft = Aircraft;
+
+            var hudGo = new GameObject("ScenarioHud");
+            var shud = hudGo.AddComponent<ScenarioHud>();
+            shud.aircraft = Aircraft; shud.terrain = Terrain; shud.judge = Judge;
+            shud.margins = Margins;
+
+            ResetToStart();
+        }
+
+        public void ResetToStart()
+        {
+            var ac = Aircraft;
+            ac.EnsureBuilt();
+            ac.enabled = true;
+            ac.Rb.isKinematic = false;
+
+            ac.transform.SetPositionAndRotation(Definition.StartPositionWorld, Definition.StartRotation);
+            ac.Rb.linearVelocity = Definition.StartVelocityWorld;
+            ac.Rb.angularVelocity = Vector3.zero;
+            ac.turbulence.intensity = Definition.weather.turbulenceMps;
+            Physics.SyncTransforms();
+            ac.ResetRun();
+            Judge?.ResetJudge();
+            Time.fixedDeltaTime = 0.02f;
+
+            // 무동력 활공 트림
+            ac.EnsureGlidePolar();
+            ac.elevatorTrimDeg = ac.BestGlideTrimDeg;
+
+            Chase?.SnapToTarget();
+
+            Debug.Log($"[Scenario] {Definition.displayName}  시작 {Definition.startClockTime}  " +
+                      $"고도 {Definition.startAltitudeM} m, 속도 {Definition.startAirspeedMps} m/s, " +
+                      $"방위 {Definition.startHeadingDeg} deg");
+            foreach (var f in Definition.failures)
+                Debug.Log($"[Scenario] 고장 : {f.kind} @ t = {f.timeSeconds:F1} s (무추력 모델이므로 시작부터 적용)");
+        }
+
+        void BuildCamera()
+        {
+            var camGo = Camera.main != null ? Camera.main.gameObject : new GameObject("MainCamera");
+            camGo.tag = "MainCamera";
+            if (camGo.GetComponent<Camera>() == null) camGo.AddComponent<Camera>();
+            var c = camGo.GetComponent<Camera>();
+            c.clearFlags = CameraClearFlags.SolidColor;
+            c.backgroundColor = new Color(0.45f, 0.6f, 0.8f);
+
+            Chase = camGo.GetComponent<ChaseCamera>();
+            if (Chase == null) Chase = camGo.AddComponent<ChaseCamera>();
+            Chase.target = Aircraft.transform;
+            Chase.aircraft = Aircraft;
+            Chase.distance = cameraDistance;
+            Chase.height = cameraHeight;
+            Chase.lookAheadM = cameraLookAhead;
+            // farClip 은 시나리오 규모에 따라 다르므로 시나리오 데이터가 정한다 (허드슨 80 km, 김리 250 km).
+            Chase.farClip = Definition.palette.cameraFarClipM;
+            Chase.SnapToTarget();
+        }
+
+        /// <summary>시작 지점에서 각 후보지까지의 직선거리와 필요 활공비를 로그로 남긴다.</summary>
+        void LogGeometry()
+        {
+            Aircraft.EnsureGlidePolar();
+            float bestLD = Aircraft.BestGlideLD;
+            Vector3 start = Definition.StartPositionWorld;
+            float alt = Definition.startAltitudeM;
+
+            Debug.Log($"[Scenario] 최적 L/D {bestLD:F2}, 도달 가능 거리 {bestLD * alt / 1000f:F2} km");
+            foreach (var site in Definition.LandingSites)
+            {
+                float d = TerrainField.DistanceToSite(start, site);
+                float need = d / alt;
+                Debug.Log($"[Scenario]   {site.displayName,-16} 거리 {d / 1000f,6:F2} km, " +
+                          $"필요 L/D {need,6:F2}  -> {(need <= bestLD ? "도달 가능" : "도달 불가")}");
+            }
+        }
+
+        void LateUpdate()
+        {
+            // R 은 비행 중에도 결과 화면에서도 동작한다. 결과가 뜬 뒤에도 이 LateUpdate 는
+            // 계속 돌기 때문이다(시간을 멈추지 않는다 — 아래 판단 참조).
+            //
+            // 왜 결과 화면에서 화면을 멈추지 않는가 :
+            //   접수 순간에는 등급이 확정되지 않는다. 기체가 물 위에서 감속하는 동안
+            //   구간 하중이 계속 갱신되고, DitchingAircraft 는 5 m/s 미만이 되어야
+            //   HasStopped 를 세운다. Time.timeScale = 0 으로 멈추면 FixedUpdate 가 서서
+            //   기체가 영원히 감속을 끝내지 못하고 등급이 잠정 상태로 굳는다.
+            //   그래서 결과 패널을 띄운 채로 물리를 계속 돌리고,
+            //   패널이 '감속 중 / 정지 완료' 를 스스로 갱신하게 했다.
+            var kb = Keyboard.current;
+            if (kb != null && kb.rKey.wasPressedThisFrame) ResetToStart();
+        }
+    }
+}
