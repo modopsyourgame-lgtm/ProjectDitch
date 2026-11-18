@@ -474,6 +474,19 @@ namespace Ditching.Scenario
             => site != null && site.fafDistanceOverrideM > 0f
                ? site.fafDistanceOverrideM : finalApproachFixDistanceM;
 
+        /// <summary>검증 비행 예산. 계획과 최종 접근 거리, 또는 더 긴 활공 거리까지
+        /// 기체 제원의 접지 기준 속도로 비행할 시간을 준다.</summary>
+        public float ApproachTimeLimitSec(TerrainPolygon site, float planLengthM, bool endsAtFaf,
+                                         float referenceSpeedMps, float glideRangeM, float decisionDelaySec)
+        {
+            float finalLegM = endsAtFaf ? FafDistanceFor(site) : 0f;
+            float budgetDistanceM = Mathf.Max(planLengthM + finalLegM, glideRangeM);
+            // 속도 여유는 임의 배수가 아니라 기준 활공속도/접지 기준속도다.
+            // 접지 속도는 시간 예산에 쓰는 보수적 기준이며 실제 수평속도의 하한은 아니다.
+            float budgetSpeed = Mathf.Max(1f, Mathf.Min(referenceSpeedMps, AircraftOrDefault.touchdownSpeedMps));
+            return Mathf.Max(0f, decisionDelaySec) + budgetDistanceM / budgetSpeed;
+        }
+
         public Vector3 StartPositionWorld =>
             new Vector3(startPositionXZ.x, startAltitudeM, startPositionXZ.y);
 

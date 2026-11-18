@@ -505,6 +505,26 @@ public class VerificationTests
         finally { LogAssert.ignoreFailingMessages = false; }
     }
 
+    [Test, Order(125), Timeout(600000)]
+    public void T52_LongApproachContinuesToContact()
+    {
+        var def = GimliScenario.Create();
+        var site = System.Linq.Enumerable.First(def.LandingSites, p => p.displayName == "김리 32L");
+        using (DitchSimHarness.ScriptedPhysicsScope.Begin())
+        {
+            DitchSimHarness.SetPerturbation(1337, 0.05f, 0f);
+            try
+            {
+                var result = ScenarioVerification.FlyStraight(def, site, true, maxBankDeg: 35f);
+                string outcome = $"[T52] {site.displayName} t={result.flightTime:F3}s, " +
+                    $"접지={result.touched}, 목표 폴리곤 안={result.reached}, 목표까지={result.touchDistanceToSite:F1}m";
+                Emit(outcome);
+                Assert.IsTrue(result.touched, outcome);
+            }
+            finally { DitchSimHarness.SetPerturbation(1337, 0f, 0f); }
+        }
+    }
+
     /// <summary>[14-c] 진단 전용 — 판정하지 않는다. SteerAlongDubins 재계산 로그를 허드슨(대조군)과
     /// 라과디아(T50 실패 사례) 사이에서 비교해 "해 형식 불안정" 가설을 확인만 한다.</summary>
     [Test, Order(124), Timeout(300000)]

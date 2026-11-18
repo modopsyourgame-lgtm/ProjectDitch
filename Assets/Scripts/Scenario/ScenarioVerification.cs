@@ -62,6 +62,8 @@ namespace Ditching.Scenario
         // =====================================================================
         // 검증 3 / 4 : 자동조종 도달 시험
         // =====================================================================
+        public enum ApproachEndReason { Touchdown, TimeLimit, BelowSafetyAltitude }
+
         public struct ApproachResult
         {
             public string siteName;
@@ -95,6 +97,10 @@ namespace Ditching.Scenario
             // 14-11의 진단 값도 비교용으로 보존한다.
             public float flownPathLengthM, dubinsPathLengthM;
             public bool touched;
+            public ApproachEndReason endReason;
+            public float timeLimitSec;
+            public int flightSteps;
+            public bool postLandingTimeLimited;
             public float trackedFlightM, trackedPlanM, committedPlanM;
             public int measuredPlans, completedPlans;
         }
@@ -261,7 +267,19 @@ namespace Ditching.Scenario
             float flownLen = 0f;
             var tracking = measureDubinsTracking ? new DubinsTracking() : null;
 
-            while (!ac.HasTouched && ac.SimTime < 400f)
+            float planLengthM = goal.pathLengthM;
+            if (!haveGoal || useMaximumBankForTarget)
+            {
+                // 옛 최대뱅크 판정은 목표 선택에만 사용한다. 시간은 실제 계획뱅크 경로에서 잰다.
+                float radius = DubinsPath.TurnRadius(bestSpeedForGoal, GlideAutopilot.PlanningBankDeg(maxBankDeg));
+                var plan = DubinsPath.SolveCompass(fromXZ0, ap.CurrentHeadingDeg, targetXZ, goalHeadingDeg, radius);
+                planLengthM = plan.valid ? plan.TotalLength : Vector2.Distance(fromXZ0, targetXZ);
+            }
+            float glideRangeM = Mathf.Max(0f, heForGoal) * bestLDForGoal;
+            res.timeLimitSec = def.ApproachTimeLimitSec(site, planLengthM,
+                haveGoal && site.kind == TerrainKind.Runway, bestSpeedForGoal, glideRangeM, decisionDelaySec);
+            bool belowSafetyAltitude = false;
+            while (!ac.HasTouched && ac.SimTime < res.timeLimitSec)
             {
                 Vector3 p = ac.Rb.worldCenterOfMass;
 
@@ -394,7 +412,11 @@ namespace Ditching.Scenario
                         res.lateralOffsetAtTurnEnd = (rel - Vector3.Dot(rel, axis) * axis).magnitude;
                     }
                 }
-                if (ac.Altitude < -50f) break;   // 안전장치
+                if (ac.Altitude < -50f)
+                {
+                    belowSafetyAltitude = true;
+                    break;
+                }
             }
 
             Vector3 touch = ac.Rb.worldCenterOfMass;
@@ -408,6 +430,11 @@ namespace Ditching.Scenario
             res.travelledKm = Vector3.Distance(new Vector3(start.x, 0, start.z), new Vector3(touch.x, 0, touch.z)) / 1000f;
             res.flownPathLengthM = flownLen;
             res.touched = ac.HasTouched;
+            res.flightSteps = r.steps;
+            res.endReason = res.touched ? ApproachEndReason.Touchdown
+                : belowSafetyAltitude ? ApproachEndReason.BelowSafetyAltitude : ApproachEndReason.TimeLimit;
+            if (res.endReason == ApproachEndReason.TimeLimit)
+                Debug.Log($"[접근 종료] {site.displayName}: 시간 상한 도달 ({res.flightTime:F3}/{res.timeLimitSec:F3}s, {res.flightSteps} 스텝), 미접지");
             if (tracking != null)
             {
                 tracking.End();
@@ -428,19 +455,23 @@ namespace Ditching.Scenario
             res.impactSpeed = ac.ImpactAirspeed;
 
             // 접지 후 정지까지 돌려 등급 확정 (육지면 그대로 F)
-            if (res.touchKind != TerrainKind.Land)
+            if (res.touched && res.touchKind != TerrainKind.Land)
             {
                 ac.pitchInput = ac.rollInput = ac.yawInput = 0f;
                 float stopT = -1f;
-                while (ac.SimTime < 400f)
+                while (ac.SimTime < res.timeLimitSec)
                 {
                     DitchSimHarness.Step(ac, r);
                     if (ac.HasStopped) { if (stopT < 0f) stopT = ac.SimTime; if (ac.SimTime - stopT > 1f) break; }
                 }
+                res.postLandingTimeLimited = ac.SimTime >= res.timeLimitSec &&
+                    (stopT < 0f || ac.SimTime - stopT <= 1f);
+                if (res.postLandingTimeLimited)
+                    Debug.Log($"[접지 후 정산] {site.displayName}: 시간 상한 도달 ({ac.SimTime:F3}/{res.timeLimitSec:F3}s)");
             }
             DitchSimHarness.Collect(ac, r);
             res.maxG = r.maxG;
-            res.grade = res.touchKind == TerrainKind.Land ? "F (육지 충돌)" : r.grade;
+            res.grade = !res.touched ? "미접지" : res.touchKind == TerrainKind.Land ? "F (육지 충돌)" : r.grade;
             bool fafValid = site.kind != TerrainKind.Runway || res.fafStationPassed;
             res.fafMarginM = fafValid ? res.fafActualAltM - res.fafRequiredAltM : float.NaN;
 
@@ -577,6 +608,10 @@ namespace Ditching.Scenario
                                       $"{r.touchSiteName}, 목표까지 {r.touchDistanceToSite:F0} m, 등급 {r.grade} / " +
                                       $"추종 {ratio:F3} ({r.trackedFlightM:F1}/{r.trackedPlanM:F1} m), " +
                                       $"완주 계획 {r.completedPlans}/{r.measuredPlans}, 확정한 전체 길이 {r.committedPlanM:F1} m");
+                        string end = r.endReason == ApproachEndReason.TimeLimit ? "시간 상한 도달"
+                            : r.endReason == ApproachEndReason.BelowSafetyAltitude ? "고도 안전 중단" : "접지";
+                        sb.AppendLine($"    종료 {end}, {r.flightTime:F3}/{r.timeLimitSec:F3} s, {r.flightSteps} 스텝, " +
+                                      $"위치 ({r.touchXZ.x:F1}, {r.touchXZ.y:F1}) m");
                     }
                 }
                 DitchSimHarness.SetPerturbation(1337, 0f, 0f);
