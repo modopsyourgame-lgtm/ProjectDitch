@@ -143,6 +143,7 @@ namespace Ditching.Scenario
         DubinsPath.DubinsSegment[] committedPath;
         int committedSegIdx;
         bool pathCommitted;
+        bool committedPathComplete;
         DubinsType committedType = DubinsType.None;
         float committedFallbackHeadingDeg;
         bool committedIsFallback;
@@ -280,6 +281,12 @@ namespace Ditching.Scenario
             if (!pathCommitted)
                 CommitPath(p, CurrentHeadingDeg, goalXZ, goalHeadingDeg, radius, "최초확정");
 
+            if (committedPathComplete)
+            {
+                SteerToHeading(goalHeadingDeg);
+                return;
+            }
+
             if (committedIsFallback)
             {
                 SteerToHeading(committedFallbackHeadingDeg);
@@ -298,6 +305,14 @@ namespace Ditching.Scenario
             var seg = committedPath[committedSegIdx];
             Project(seg, p, out float alongM, out float crossTrackM, out float pathHeadingDeg, out float curvature);
 
+            // 끝난 구간의 편차는 더 이상 경로 이탈이 아니다. 마지막 구간이면 인계를 유지한다.
+            if (committedSegIdx == committedPath.Length - 1 && alongM >= seg.length)
+            {
+                committedPathComplete = true;
+                SteerToHeading(goalHeadingDeg);
+                return;
+            }
+
             float segRadiusForThreshold = seg.kind == 'S' ? 0f : seg.radius;
             float threshold = Mathf.Max(CrossTrackReplanFloorM, CrossTrackReplanFractionOfRadius * segRadiusForThreshold);
 
@@ -311,13 +326,6 @@ namespace Ditching.Scenario
                 }
                 seg = committedPath[committedSegIdx];   // CommitPath 안에서 0 으로 리셋됨
                 Project(seg, p, out alongM, out crossTrackM, out pathHeadingDeg, out curvature);
-            }
-
-            bool pastLastSegEnd = committedSegIdx == committedPath.Length - 1 && alongM >= seg.length;
-            if (pastLastSegEnd)
-            {
-                SteerToHeading(goalHeadingDeg);   // 확정 경로를 다 지남 -> 목표 기수로 마무리
-                return;
             }
 
             // 정착시간 GuidanceSettlingTimeSec, 임계감쇠 GuidanceDampingRatio 로 유도한 게인(위 주석 참고).

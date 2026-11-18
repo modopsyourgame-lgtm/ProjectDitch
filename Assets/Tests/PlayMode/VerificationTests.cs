@@ -525,6 +525,28 @@ public class VerificationTests
         }
     }
 
+    [Test, Order(126), Timeout(300000)]
+    public void T53_CompletedDubinsPlanDoesNotReplan()
+    {
+        var def = HudsonScenario.Create();
+        var site = System.Linq.Enumerable.First(def.LandingSites, p => p.displayName == "라과디아 04/22");
+        using (DitchSimHarness.ScriptedPhysicsScope.Begin())
+        {
+            // T50과 같은 극선 프로브와 50° 조종 상한으로 재현한다.
+            DubinsVerification.Probe(def, out _, out _);
+            var diagnostics = new StringBuilder();
+            var result = ScenarioVerification.FlyStraight(def, site, true, maxBankDeg: 50f,
+                diagnosticLog: line => diagnostics.AppendLine(line), measureDubinsTracking: true);
+            diagnostics.AppendLine($"[T53] 완료/측정 계획 {result.completedPlans}/{result.measuredPlans}, " +
+                $"t={result.flightTime:F3}s, 접지={result.touched}, 위치=({result.touchXZ.x:F1}, {result.touchXZ.y:F1}), " +
+                $"목표까지={result.touchDistanceToSite:F1}m");
+            Emit(diagnostics.ToString());
+            Assert.AreEqual(1, result.completedPlans, "초기 계획을 완주하는 조건을 재현해야 한다.");
+            Assert.AreEqual(result.completedPlans, result.measuredPlans,
+                "완주한 계획의 마지막 원호에서 벗어난 뒤에도 새 계획이 생겼다.\n" + diagnostics);
+        }
+    }
+
     /// <summary>[14-c] 진단 전용 — 판정하지 않는다. SteerAlongDubins 재계산 로그를 허드슨(대조군)과
     /// 라과디아(T50 실패 사례) 사이에서 비교해 "해 형식 불안정" 가설을 확인만 한다.</summary>
     [Test, Order(124), Timeout(300000)]
