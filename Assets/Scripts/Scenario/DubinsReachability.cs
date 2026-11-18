@@ -135,9 +135,11 @@ namespace Ditching.Scenario
         public static List<DubinsMargin> EvaluateSite(ScenarioDefinition def, TerrainPolygon site,
                                                       Vector2 fromXZ, float fromHeadingDeg,
                                                       float energyHeightM, float bestLD, float bestSpeed,
-                                                      float bankDeg, float fafDistanceOverride = -1f,
-                                                      float waterGridStepM = 250f)
+                                                      float maxBankDeg, float fafDistanceOverride = -1f,
+                                                      float waterGridStepM = 250f, bool useMaximumBank = false)
         {
+            // 최대뱅크 경로는 이전 판정의 재현에만 쓴다.
+            float bankDeg = useMaximumBank ? maxBankDeg : GlideAutopilot.PlanningBankDeg(maxBankDeg);
             var list = new List<DubinsMargin>();
             float fafD = fafDistanceOverride >= 0f ? fafDistanceOverride : def.FafDistanceFor(site);
 

@@ -250,6 +250,40 @@ namespace Ditching
             return s;
         }
 
+        /// <summary>같은 극선과 시나리오에서 계산 기준만 바꿔 기존 황금값과 대조한다.</summary>
+        public static string CompareDubinsBankBases()
+        {
+            var report = new StringBuilder("=== 황금값의 Dubins 항목 : 보존값 / 최대뱅크 판정 / 계획뱅크 판정 ===\n");
+            void Compare(DitchSimHarness.PolarMode mode, Snapshot gold)
+            {
+                using (DitchSimHarness.PolarModeScope.Begin(mode))
+                using (DitchSimHarness.ScriptedPhysicsScope.Begin())
+                {
+                    var def = HudsonScenario.Create();
+                    DubinsVerification.VerifyDubinsReachability(def, out var maximum, out _, useMaximumBank: true);
+                    DubinsVerification.VerifyDubinsReachability(def, out var planned, out _);
+                    var maximumDelay = DubinsVerification.ScanDecisionDelay(def, useMaximumBank: true);
+                    var plannedDelay = DubinsVerification.ScanDecisionDelay(def);
+                    float Crossing(DubinsVerification.DelayScan scan)
+                        => DubinsVerification.DelayScan.CrossSec(scan.Series(false)["라과디아"], scan.tN);
+
+                    report.AppendLine($"  {mode}");
+                    report.AppendLine($"    허드슨 여유[m] {gold.dubinsHudsonM:R} / {maximum["허드슨강"]:R} / {planned["허드슨강"]:R}");
+                    report.AppendLine($"    라과디아 여유[m] {gold.dubinsLgaM:R} / {maximum["라과디아"]:R} / {planned["라과디아"]:R}");
+                    report.AppendLine($"    라과디아 지연[s] {gold.lgaDelayCrossSec:R} / {Crossing(maximumDelay):R} / {Crossing(plannedDelay):R}");
+                    report.AppendLine($"    테터보로 여유[m] {gold.dubinsTebM:R} / {maximum["테터보로"]:R} / {planned["테터보로"]:R}");
+                }
+            }
+
+            using (RegressionInputs.HistoricalScope.Begin())
+            {
+                Compare(DitchSimHarness.PolarMode.Legacy, A320Legacy);
+                Compare(DitchSimHarness.PolarMode.LedgerOnly, A320LedgerOnly);
+            }
+            Compare(DitchSimHarness.PolarMode.Shipped, A320);
+            return report.ToString();
+        }
+
         // =====================================================================
         // 덤프 (상수를 채우기 위한 전정밀 출력)
         // =====================================================================

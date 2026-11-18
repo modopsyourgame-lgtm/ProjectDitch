@@ -34,8 +34,13 @@ namespace Ditching.Scenario
         /// 안 바뀌고 재계산도 2번뿐인데) 실비행경로가 Dubins 해의 2.47배였다 — 원인은 선회 구간에서
         /// 순뱅크가 이미 maxBankDeg 를 꽉 채워, 편차가 생겨도(예: 의도보다 넓게 돎) 더 조일 방향으로
         /// 뱅크를 더 줄 여지가 전혀 없었다(허드슨 t=19.1s, e=-307 m 로 재확정할 때까지 못 조였다).
-        /// 0.75 로 낮춰 25 % 를 되먹임에 남겼다 — 근거는 실측(T50 경로길이비)이지 임의값이 아니다.</summary>
-        public float planningBankFraction = 0.75f;
+        /// 0.75 는 당시 되먹임 여유를 둔 실험값이다. 최적값으로 검증된 값은 아니다.</summary>
+        public float planningBankFraction = DefaultPlanningBankFraction;
+
+        public const float DefaultPlanningBankFraction = 0.75f;
+
+        public static float PlanningBankDeg(float maxBankDeg, float fraction = DefaultPlanningBankFraction)
+            => maxBankDeg * Mathf.Clamp01(fraction);
 
         readonly DitchingAircraft ac;
         float pitchCmdDeg;
@@ -142,6 +147,36 @@ namespace Ditching.Scenario
         float committedFallbackHeadingDeg;
         bool committedIsFallback;
 
+        // 측정에서 재계획 전후를 구별한다. 조종 입력이나 전환 조건에는 쓰지 않는다.
+        internal int PlanRevision { get; private set; }
+        internal bool TrackingCommittedPlan { get; private set; }
+
+        internal bool TryMeasurePlan(Vector2 position, out float progressM, out float lengthM, out bool atEnd)
+        {
+            progressM = lengthM = 0f;
+            atEnd = false;
+            if (!pathCommitted || committedIsFallback) return false;
+
+            var segment = committedPath[committedSegIdx];
+            Project(segment, position, out float along, out _, out _, out _);
+            // 호를 시작하기 전의 각도가 360° 가까운 진행도로 접히는 경우에는 가까운 끝점을 쓴다.
+            if (segment.kind != 'S' && along > segment.length)
+                along = (position - segment.start).sqrMagnitude < (position - segment.end).sqrMagnitude
+                    ? 0f : segment.length;
+
+            progressM = Mathf.Clamp(along, 0f, segment.length);
+            for (int i = 0; i < committedPath.Length; i++)
+            {
+                lengthM += committedPath[i].length;
+                if (i < committedSegIdx) progressM += committedPath[i].length;
+            }
+            float heading = ToCompass(segment.headingEndRad) * Mathf.Deg2Rad;
+            var direction = new Vector2(Mathf.Sin(heading), Mathf.Cos(heading));
+            atEnd = committedSegIdx == committedPath.Length - 1 && along >= segment.length
+                    && Vector2.Dot(position - segment.end, direction) >= 0f;
+            return true;
+        }
+
         /// <summary>[14-c/14-d 진단] 비어 있지 않으면 매 재계산(최초 확정 + 임계 초과 재확정) 시점마다
         /// 한 줄씩 기록한다 — 형식·길이·상위 두 후보 길이차·재계산 사유·위치·기수.</summary>
         public System.Action<string> diagnosticLog;
@@ -228,16 +263,18 @@ namespace Ditching.Scenario
             if (committedIsFallback)
                 committedFallbackHeadingDeg = HeadingToward(new Vector3(fromXZ.x, 0f, fromXZ.y), new Vector3(goalXZ.x, 0f, goalXZ.y));
             pathCommitted = true;
+            PlanRevision++;
         }
 
         /// <summary>목표(goalXZ, goalHeadingDeg)까지 Dubins 경로를 한 번 확정하고, 그 고정 경로를
         /// 횡방향 편차·진행방향 오차로 추종한다. 편차가 임계를 넘을 때만 다시 확정한다.</summary>
         public void SteerAlongDubins(Vector2 goalXZ, float goalHeadingDeg)
         {
+            TrackingCommittedPlan = false;
             Vector3 p3 = ac.Rb.worldCenterOfMass;
             Vector2 p = new Vector2(p3.x, p3.z);
             float speedForRadius = radiusReferenceSpeedMps > 1f ? radiusReferenceSpeedMps : Mathf.Max(1f, ac.Airspeed);
-            float planningBankDeg = maxBankDeg * Mathf.Clamp01(planningBankFraction);
+            float planningBankDeg = PlanningBankDeg(maxBankDeg, planningBankFraction);
             float radius = DubinsPath.TurnRadius(speedForRadius, planningBankDeg);
 
             if (!pathCommitted)
@@ -292,6 +329,7 @@ namespace Ditching.Scenario
             float headingErrDeg = Mathf.DeltaAngle(CurrentHeadingDeg, pathHeadingDeg);   // 경로기수-현재기수
             float bankFbDeg = kxRadPerM * Mathf.Rad2Deg * crossTrackM + kPsi * headingErrDeg;
             float bankCmd = Mathf.Clamp(bankFfDeg + bankFbDeg, -maxBankDeg, maxBankDeg);
+            TrackingCommittedPlan = true;
             ApplyBankCommand(bankCmd);
         }
 

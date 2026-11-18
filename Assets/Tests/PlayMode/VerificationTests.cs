@@ -231,7 +231,11 @@ public class VerificationTests
     public void T25_DubinsDecisionDelay()
     {
         LogAssert.ignoreFailingMessages = true;
-        try { Emit(DubinsVerification.VerifyDubinsDecisionDelay()); }
+        try
+        {
+            Emit(DubinsVerification.VerifyDubinsDecisionDelay());
+            Emit(GoldenValues.CompareDubinsBankBases());
+        }
         finally { LogAssert.ignoreFailingMessages = false; }
     }
 
@@ -477,19 +481,26 @@ public class VerificationTests
         try
         {
             Emit(ScenarioVerification.VerifyAutopilotReachesPositiveDubins(out var rows));
+            int positive = 0;
+            var failures = new StringBuilder();
             foreach (var r in rows)
             {
-                Assert.IsTrue(r.reached,
-                    $"[{r.scenarioName}/{r.siteName}] Dubins 여유가 {r.dubinsMarginM:F0} m(뱅크 {r.bestBankDeg:F0} deg)로 양수인데 실제 비행은 " +
-                    $"폴리곤 밖에 접지했다({r.touchSiteName}, 목표까지 {r.touchDistanceToSiteM:F0} m, 등급 {r.grade}) — " +
-                    "자동조종이 판정과 다른 경로를 난다.");
-                // [14-d] 닿는 것만으로는 부족하다 — Dubins 해경로를 실제로 따라갔는지도 판정에 넣는다.
-                Assert.LessOrEqual(r.pathLengthRatio, ScenarioVerification.PathLengthRatioMax,
-                    $"[{r.scenarioName}/{r.siteName}] 접지는 했지만 실비행경로({r.flownPathLengthM:F0} m)가 " +
-                    $"Dubins 해경로({r.dubinsPathLengthM:F0} m)의 {r.pathLengthRatio:F2} 배다 " +
-                    $"(기준 {ScenarioVerification.PathLengthRatioMax:F2} 배) — 경로를 추종했다고 볼 수 없다.");
+                string site = $"[{r.scenarioName}/{r.siteName}]";
+                // 이전 양수 후보도 추종 측정에서 빠지지 않게 한다.
+                if (r.maximumBankMarginM > 0f || r.dubinsMarginM > 0f)
+                {
+                    if (!(r.pathLengthRatio <= ScenarioVerification.PathLengthRatioMax))
+                        failures.AppendLine($"{site} 추종 {r.pathLengthRatio:F3} ({r.trackedFlightM:F1}/{r.trackedPlanM:F1} m), " +
+                                            $"기준 {ScenarioVerification.PathLengthRatioMax:F2} 이하");
+                }
+                if (!(r.dubinsMarginM > 0f)) continue;
+                positive++;
+                if (!r.touched || !r.reached)
+                    failures.AppendLine($"{site} 계획뱅크 {r.planningBankDeg:F2}° 여유 {r.dubinsMarginM:F1} m, " +
+                                        $"접지 {r.touched}, 목표 폴리곤 안 {r.reached}, {r.touchSiteName}, 거리 {r.touchDistanceToSiteM:F0} m, 등급 {r.grade}");
             }
-            Assert.IsTrue(rows.Count > 0, "여유가 양수인 후보가 하나도 없다 — 시험이 아무것도 확인하지 못했다");
+            Assert.Greater(positive, 0, "계획뱅크 여유가 양수인 후보가 하나도 없다");
+            Assert.IsEmpty(failures.ToString(), "추종·도달성 불일치");
         }
         finally { LogAssert.ignoreFailingMessages = false; }
     }

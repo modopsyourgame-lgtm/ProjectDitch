@@ -51,13 +51,14 @@ namespace Ditching.Scenario
         /// bestPerDirection 은 착륙 방향별 최적 뱅크 결과 (표 2 의 행) — 다른 검증이 재해석에 쓴다.
         /// </summary>
         public static string VerifyDubinsReachability(ScenarioDefinition def, out Dictionary<string, float> groupBest,
-                                                      out List<DubinsMargin> bestPerDirection)
+                                                      out List<DubinsMargin> bestPerDirection, bool useMaximumBank = false)
         {
             var sb = new StringBuilder();
             groupBest = new Dictionary<string, float>();
             bestPerDirection = new List<DubinsMargin>();
 
             sb.AppendLine("=== Dubins 경로 기반 도달성 (기하학적 상한) ===");
+            sb.AppendLine(useMaximumBank ? "  최대뱅크 판정 (과거 기준)" : "  계획뱅크 판정 (현재 기준)");
             sb.AppendLine($"  시나리오 : {def.displayName}  /  기체 : {def.AircraftOrDefault.displayName}");
 
             using (DitchSimHarness.ScriptedPhysicsScope.Begin())
@@ -85,18 +86,23 @@ namespace Ditching.Scenario
                 sb.AppendLine("    phi = 0 -> n = 1 -> 배율 1 로 정확히 수렴한다.");
                 sb.AppendLine();
                 sb.Append("    뱅크별 : ");
-                foreach (float b in Banks)
-                    sb.Append($"{b:F0}deg n={1f / Mathf.Cos(b * Mathf.Deg2Rad):F3} x{DubinsPath.TurnSinkMultiplier(b):F3}  ");
+                float EffectiveBank(float cap) => useMaximumBank ? cap : GlideAutopilot.PlanningBankDeg(cap);
+                foreach (float cap in Banks)
+                {
+                    float b = EffectiveBank(cap);
+                    sb.Append($"{b:F2}deg n={1f / Mathf.Cos(b * Mathf.Deg2Rad):F3} x{DubinsPath.TurnSinkMultiplier(b):F3}  ");
+                }
                 sb.AppendLine();
                 sb.Append("    선회반경 R = V^2/(g tan phi) : ");
-                foreach (float b in Banks) sb.Append($"{b:F0}deg {DubinsPath.TurnRadius(bestSpeed, b):F0}m  ");
+                foreach (float cap in Banks)
+                    sb.Append($"{EffectiveBank(cap):F2}deg {DubinsPath.TurnRadius(bestSpeed, EffectiveBank(cap)):F0}m  ");
                 sb.AppendLine();
                 sb.AppendLine();
 
                 // ---- 표 1 : 뱅크별 여유 ----
                 sb.AppendLine("  [표 1] 착륙 방향별 고도 여유 [m] (양수 = 기하학적으로 도달 가능)");
                 sb.Append(string.Format("  {0,-16} {1,-8}", "후보지", "방향"));
-                foreach (float b in Banks) sb.Append(string.Format(" {0,8}", $"{b:F0}deg"));
+                foreach (float cap in Banks) sb.Append(string.Format(" {0,8}", $"{EffectiveBank(cap):F2}°"));
                 sb.AppendLine(string.Format(" {0,8} {1,8}", "최적뱅크", "최대여유"));
                 sb.AppendLine("  " + new string('-', 16 + 9 + Banks.Length * 9 + 18));
 
@@ -106,7 +112,7 @@ namespace Ditching.Scenario
                 {
                     // 방향 개수를 먼저 확인하려고 첫 뱅크로 한 번 돌린다.
                     var probe0 = DubinsReachability.EvaluateSite(def, site, def.startPositionXZ,
-                        def.startHeadingDeg, he, bestLD, bestSpeed, Banks[0]);
+                        def.startHeadingDeg, he, bestLD, bestSpeed, Banks[0], useMaximumBank: useMaximumBank);
 
                     for (int dir = 0; dir < probe0.Count; dir++)
                     {
@@ -114,7 +120,7 @@ namespace Ditching.Scenario
                         foreach (float b in Banks)
                         {
                             var all = DubinsReachability.EvaluateSite(def, site, def.startPositionXZ,
-                                def.startHeadingDeg, he, bestLD, bestSpeed, b);
+                                def.startHeadingDeg, he, bestLD, bestSpeed, b, useMaximumBank: useMaximumBank);
                             row.Add(dir < all.Count ? all[dir] : new DubinsMargin { marginM = float.NaN });
                         }
 
@@ -126,7 +132,7 @@ namespace Ditching.Scenario
                         foreach (var m in row)
                             sb.Append(string.Format(" {0,8}", m.valid ? $"{m.marginM:+0;-0}" : "  --"));
                         sb.AppendLine(string.Format(" {0,8} {1,8}",
-                            $"{Banks[bi]:F0}deg", row[bi].valid ? $"{row[bi].marginM:+0;-0}" : "--"));
+                            $"{EffectiveBank(Banks[bi]):F2}°", row[bi].valid ? $"{row[bi].marginM:+0;-0}" : "--"));
 
                         bestPerCandidate.Add(row[bi]);
                     }
@@ -223,7 +229,7 @@ namespace Ditching.Scenario
         /// <summary>착륙 방향별로 뱅크를 훑어 최선 여유를 고른다 (모든 후보지, 표시 순서). fafOverride : -1 = 시나리오 FAF, 0 = 느슨한 기준.</summary>
         static void BestPerDirection(ScenarioDefinition def, List<TerrainPolygon> sites, Vector2 xz, float track,
                                      float he, float bestLD, float bestSpeed, float fafOverride,
-                                     float[] mrow, float[] brow, DubinsType[] trow)
+                                     float[] mrow, float[] brow, DubinsType[] trow, bool useMaximumBank = false)
         {
             int col = 0;
             foreach (var s in sites)
@@ -231,7 +237,8 @@ namespace Ditching.Scenario
                 var bestPer = new List<DubinsMargin>();
                 foreach (float b in Banks)
                 {
-                    var all = DubinsReachability.EvaluateSite(def, s, xz, track, he, bestLD, bestSpeed, b, fafOverride);
+                    var all = DubinsReachability.EvaluateSite(def, s, xz, track, he, bestLD, bestSpeed, b, fafOverride,
+                        useMaximumBank: useMaximumBank);
                     for (int i = 0; i < all.Count; i++)
                     {
                         while (bestPer.Count <= i)
@@ -255,7 +262,7 @@ namespace Ditching.Scenario
         /// 물리는 한 번만 돌린다 (지연 구간 궤적은 N 과 무관). 시나리오의 시작 상태(고도·속도·피치·기수)를 그대로 쓴다.
         /// 종료 : FAF 기준·느슨한 기준 모두 세 공항 대표값이 음수가 된 뒤 5 초를 더 보고 끝낸다 (최대 maxN 초).
         /// </summary>
-        public static DelayScan ScanDecisionDelay(ScenarioDefinition def, int maxN = 70)
+        public static DelayScan ScanDecisionDelay(ScenarioDefinition def, int maxN = 70, bool useMaximumBank = false)
         {
             var res = new DelayScan();
             DitchSimHarness.SetPerturbation(1337, 0.05f, 0f);
@@ -272,7 +279,7 @@ namespace Ditching.Scenario
             var sites = new List<TerrainPolygon>(def.LandingSites);
             foreach (var s in sites)
                 foreach (var m in DubinsReachability.EvaluateSite(def, s, def.startPositionXZ,
-                         def.startHeadingDeg, 988f, res.bestLD, res.bestSpeed, 25f))
+                         def.startHeadingDeg, 988f, res.bestLD, res.bestSpeed, 25f, useMaximumBank: useMaximumBank))
                 { res.labels.Add($"{m.siteName} {m.dirLabel}"); res.groups.Add(m.group); }
             foreach (var g in res.groups) if (!res.groupNames.Contains(g)) res.groupNames.Add(g);
 
@@ -292,9 +299,9 @@ namespace Ditching.Scenario
 
                     int n = res.labels.Count;
                     var mrow = new float[n]; var brow = new float[n]; var trow = new DubinsType[n];
-                    BestPerDirection(def, sites, xz, track, he, res.bestLD, res.bestSpeed, -1f, mrow, brow, trow);
+                    BestPerDirection(def, sites, xz, track, he, res.bestLD, res.bestSpeed, -1f, mrow, brow, trow, useMaximumBank);
                     var lrow = new float[n]; var lbrow = new float[n];
-                    BestPerDirection(def, sites, xz, track, he, res.bestLD, res.bestSpeed, 0f, lrow, lbrow, null);
+                    BestPerDirection(def, sites, xz, track, he, res.bestLD, res.bestSpeed, 0f, lrow, lbrow, null, useMaximumBank);
 
                     res.tN.Add(next); res.tPos.Add(xz); res.tTrack.Add(track); res.tNose.Add(nose);
                     res.tAlt.Add(alt); res.tSpd.Add(spd); res.tHe.Add(he);
@@ -331,7 +338,7 @@ namespace Ditching.Scenario
             sb.AppendLine("=== Dubins 기준 결정 지연 허용치 ===");
             sb.AppendLine("  엔진 정지 후 N 초간 조종 입력 없음(최적활공 트림만 유지, 직진 활공)");
             sb.AppendLine("  -> N 초 시점의 자세를 시작점으로 Dubins 최단 경로 계산");
-            sb.AppendLine("  각 시점·각 착륙 방향마다 뱅크 20~50deg 를 훑어 최선을 취한다.");
+            sb.AppendLine("  각 시점·착륙 방향에서 조종 상한 20~50°에 대응하는 계획뱅크를 훑는다.");
             sb.AppendLine();
 
             using (DitchSimHarness.ScriptedPhysicsScope.Begin())

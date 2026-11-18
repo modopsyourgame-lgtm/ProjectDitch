@@ -92,8 +92,57 @@ namespace Ditching.Scenario
             public float captureMarginM;       // 중심선 포착 시점의 고도 여유 = alt - along/LD
             public float startAlongM, startCrossM, interceptNeedM;
             public bool interceptFeasible;     // along >= D + |cross|/tan(theta) 인가
-            // [14-c] Dubins 추종 진단 : 실제로 난 경로 길이 vs 애초에 Dubins 가 푼 경로 길이. 1.0 에 가까울수록 잘 따라간 것.
+            // 14-11의 진단 값도 비교용으로 보존한다.
             public float flownPathLengthM, dubinsPathLengthM;
+            public bool touched;
+            public float trackedFlightM, trackedPlanM, committedPlanM;
+            public int measuredPlans, completedPlans;
+        }
+
+        // 한 계획을 확정한 위치부터 그 계획이 끝나거나 교체·중단된 스텝까지 잰다.
+        // 교체·중단이면 같은 끝 위치를 활성 세그먼트에 투영해 계획 쪽도 그 지점까지만 센다.
+        sealed class DubinsTracking
+        {
+            int revision;
+            bool measuring;
+            Vector2 previous;
+            float progress;
+            public float FlightM { get; private set; }
+            public float PlanM { get; private set; }
+            public float CommittedM { get; private set; }
+            public int Plans { get; private set; }
+            public int Completed { get; private set; }
+
+            public void BeginIfNew(GlideAutopilot ap, Vector2 position)
+            {
+                if (ap.PlanRevision == revision) return;
+                End();
+                revision = ap.PlanRevision;
+                if (!ap.TryMeasurePlan(position, out _, out float length, out _)) return;
+                measuring = true;
+                previous = position;
+                CommittedM += length;
+                Plans++;
+            }
+
+            public void Sample(GlideAutopilot ap, Vector2 position)
+            {
+                if (!measuring || ap.PlanRevision != revision) return;
+                FlightM += Vector2.Distance(previous, position);
+                previous = position;
+                ap.TryMeasurePlan(position, out progress, out _, out bool atEnd);
+                if (!atEnd) return;
+                Completed++;
+                End();
+            }
+
+            public void End()
+            {
+                if (!measuring) return;
+                PlanM += progress;
+                progress = 0f;
+                measuring = false;
+            }
         }
 
         /// <summary>
@@ -106,7 +155,8 @@ namespace Ditching.Scenario
         public static ApproachResult FlyStraight(ScenarioDefinition def, TerrainPolygon site,
                                                  bool flareAtEnd, float flareAltitude = 30f,
                                                  bool measureTurn = false, float decisionDelaySec = 0f,
-                                                 float maxBankDeg = 25f, System.Action<string> diagnosticLog = null)
+                                                 float maxBankDeg = 25f, System.Action<string> diagnosticLog = null,
+                                                 bool measureDubinsTracking = false, bool useMaximumBankForTarget = false)
         {
             var res = new ApproachResult { siteName = site.displayName };
 
@@ -133,8 +183,10 @@ namespace Ditching.Scenario
             // 선회 중 속도가 흔들릴 때마다 반경이 같이 흔들려 매 재계산마다 경로 형식이 바뀐다.
             ap.radiusReferenceSpeedMps = bestSpeedForGoal;
             float heForGoal = DubinsReachability.EnergyHeight(def.startAltitudeM, def.startAirspeedMps, bestSpeedForGoal);
-            var goalCandidates = DubinsReachability.EvaluateSite(def, site, def.startPositionXZ, def.startHeadingDeg,
-                heForGoal, bestLDForGoal, bestSpeedForGoal, maxBankDeg);
+            Vector2 goalStartXZ = useMaximumBankForTarget ? def.startPositionXZ : fromXZ0;
+            float goalStartHeading = useMaximumBankForTarget ? def.startHeadingDeg : ap.CurrentHeadingDeg;
+            var goalCandidates = DubinsReachability.EvaluateSite(def, site, goalStartXZ, goalStartHeading,
+                heForGoal, bestLDForGoal, bestSpeedForGoal, maxBankDeg, useMaximumBank: useMaximumBankForTarget);
             DubinsMargin goal = default; bool haveGoal = false;
             foreach (var c in goalCandidates)
                 if (c.valid && (!haveGoal || c.marginM > goal.marginM)) { goal = c; haveGoal = true; }
@@ -207,6 +259,7 @@ namespace Ditching.Scenario
             res.minAltitudeDuringTurn = startAlt;
             Vector3 prevP = start;
             float flownLen = 0f;
+            var tracking = measureDubinsTracking ? new DubinsTracking() : null;
 
             while (!ac.HasTouched && ac.SimTime < 400f)
             {
@@ -254,6 +307,7 @@ namespace Ditching.Scenario
                 // [14-b] 폴리곤 밖에서는 Dubins 경로를 따른다(도달성 판정과 같은 기하) — 시작 방위
                 // 고정이나 단순 점 조준이 아니다. 폴리곤 안에 들어오면(위에서) 방위를 고정해 남은
                 // 고도를 소진한다 — 그 지점부터는 이미 목표(FAF/진입 축)에 도달했다고 본다.
+                bool usingDubins = false;
                 if (ac.SimTime < decisionDelaySec)
                 {
                     // 판단 지연 : 조종 입력 없음. 트림만 유지된다.
@@ -315,11 +369,16 @@ namespace Ditching.Scenario
                         }
                     }
                     ap.SteerAlongDubins(targetXZ, goalHeadingDeg);
+                    usingDubins = ap.TrackingCommittedPlan;
                 }
 
+                if (usingDubins) tracking?.BeginIfNew(ap, new Vector2(p.x, p.z));
+                else tracking?.End();
                 DitchSimHarness.Step(ac, r);
-                flownLen += Vector3.Distance(prevP, ac.Rb.worldCenterOfMass);
-                prevP = ac.Rb.worldCenterOfMass;
+                Vector3 next = ac.Rb.worldCenterOfMass;
+                flownLen += Vector3.Distance(prevP, next);
+                prevP = next;
+                if (usingDubins) tracking?.Sample(ap, new Vector2(next.x, next.z));
 
                 if (measureTurn && !turnDone)
                 {
@@ -348,6 +407,16 @@ namespace Ditching.Scenario
             res.flightTime = ac.SimTime;
             res.travelledKm = Vector3.Distance(new Vector3(start.x, 0, start.z), new Vector3(touch.x, 0, touch.z)) / 1000f;
             res.flownPathLengthM = flownLen;
+            res.touched = ac.HasTouched;
+            if (tracking != null)
+            {
+                tracking.End();
+                res.trackedFlightM = tracking.FlightM;
+                res.trackedPlanM = tracking.PlanM;
+                res.committedPlanM = tracking.CommittedM;
+                res.measuredPlans = tracking.Plans;
+                res.completedPlans = tracking.Completed;
+            }
             if (res.overflewSite)
             {
                 res.distanceInsideKm = Vector2.Distance(res.enterXZ, res.touchXZ) / 1000f;
@@ -431,20 +500,17 @@ namespace Ditching.Scenario
         // 보여준 대로 닿아도 Dubins 해경로보다 훨씬 헤매며 닿을 수 있다(여유가 그 방황을 버텨준
         // 것뿐). 실비행경로 ÷ Dubins 해경로 비율을 같이 재고, PathLengthRatioMax 를 판정에 넣는다.
         //
-        // 후보지(폴리곤)마다 20~50 deg 뱅크를 훑어 그 폴리곤의 대표(최선) 여유·뱅크를 구하고,
-        // 여유가 양수인 것만 그 뱅크로 실제로 날려 접지가 폴리곤 안인지·경로길이비를 본다. 음수인
-        // 후보지는 대상이 아니다(상한 자체가 불가능하다는 뜻이므로 못 가는 것이 오히려 옳다).
-        // 허드슨(수면) 뿐 아니라 김리([9]) 시나리오 후보도 포함한다.
+        // 모든 후보를 비행해 추종 품질을 기록하고, 계획뱅크 여유가 양수인 후보에는 실제 접지를 요구한다.
         // =====================================================================
         public struct DubinsVsFlownRow
         {
             public string scenarioName, siteName;
-            public float bestBankDeg, dubinsMarginM;
-            public bool reached;
+            public float maximumBankMarginM, planningBankDeg, dubinsMarginM;
+            public bool reached, touched;
             public string touchSiteName;
             public float touchDistanceToSiteM;
             public string grade;
-            public float flownPathLengthM, dubinsPathLengthM, pathLengthRatio;
+            public float trackedFlightM, trackedPlanM, pathLengthRatio;
         }
 
         /// <summary>실비행경로가 Dubins 해경로의 이 배수를 넘으면 "경로를 추종했다"고 볼 수 없다.
@@ -456,10 +522,10 @@ namespace Ditching.Scenario
         {
             var sb = new StringBuilder();
             rows = new System.Collections.Generic.List<DubinsVsFlownRow>();
-            sb.AppendLine("=== [14-b/14-d] Dubins 여유 양수 대표 후보 vs 실제 비행(경로길이비 포함) ===");
-            sb.AppendLine("  후보지(폴리곤)마다 20~50 deg 뱅크를 훑어 대표 여유·최적 뱅크를 구한다. 여유가 양수인 것만");
-            sb.AppendLine("  그 뱅크로 실제로 날려 접지가 폴리곤 안인지, 실비행/Dubins 해 경로길이비가 " +
-                          $"{PathLengthRatioMax:F2} 이하인지 확인한다.");
+            sb.AppendLine("=== T50 계획뱅크 도달성 및 확정 경로 추종 품질 ===");
+            sb.AppendLine($"  각 후보에서 최대뱅크 판정과 계획뱅크 판정을 나란히 잰다. 최대뱅크 후보 20~50°의 {GlideAutopilot.DefaultPlanningBankFraction:P0}로 계획한다.");
+            sb.AppendLine("  확정부터 종료·교체·추종 중단까지 수평 비행거리 / 같은 구간의 확정 경로 길이. 부분 계획은 종료점 투영까지.");
+            sb.AppendLine($"  전체 후보 추종 품질을 표시한다. 계획 여유 양수 후보에는 목표 접지와 길이비 ≤ {PathLengthRatioMax:F2}를 요구한다.");
             sb.AppendLine();
 
             var scenarios = new (string name, ScenarioDefinition def)[]
@@ -483,28 +549,34 @@ namespace Ditching.Scenario
                     foreach (var site in def.LandingSites)
                     {
                         float bestMargin = float.NegativeInfinity;
+                        float maximumMargin = float.NegativeInfinity;
                         float bestBank = DubinsVerification.Banks[0];
+                        float maximumBestBank = bestBank;
                         foreach (float bank in DubinsVerification.Banks)
+                        {
                             foreach (var m in DubinsReachability.EvaluateSite(def, site, def.startPositionXZ, def.startHeadingDeg, he, bestLD, bestSpeed, bank))
                                 if (m.valid && m.marginM > bestMargin) { bestMargin = m.marginM; bestBank = bank; }
+                            foreach (var m in DubinsReachability.EvaluateSite(def, site, def.startPositionXZ, def.startHeadingDeg, he, bestLD, bestSpeed, bank, useMaximumBank: true))
+                                if (m.valid && m.marginM > maximumMargin) { maximumMargin = m.marginM; maximumBestBank = bank; }
+                        }
 
-                        sb.AppendLine($"  {site.displayName,-18} 대표 여유 {bestMargin:+0;-0} m  최적뱅크 {bestBank:F0} deg");
-                        if (bestMargin <= 0f) { sb.AppendLine("    -> 상한이 음수/0 이라 대상 아님(비행 생략)."); continue; }
-
-                        var r = FlyStraight(def, site, true, 30f, false, 0f, bestBank);
-                        float ratio = (!float.IsNaN(r.dubinsPathLengthM) && r.dubinsPathLengthM > 0f)
-                            ? r.flownPathLengthM / r.dubinsPathLengthM : float.NaN;
+                        float plannedBank = GlideAutopilot.PlanningBankDeg(bestBank);
+                        sb.AppendLine($"  {site.displayName,-18} 최대뱅크 판정 {maximumMargin:F3} m @ {maximumBestBank:F2}° / " +
+                                      $"계획뱅크 판정 {bestMargin:F3} m @ {plannedBank:F2}° (조종 상한 {bestBank:F0}°)");
+                        var r = FlyStraight(def, site, true, maxBankDeg: bestBank, measureDubinsTracking: true);
+                        float ratio = r.trackedPlanM > 0f ? r.trackedFlightM / r.trackedPlanM : float.NaN;
                         rows.Add(new DubinsVsFlownRow
                         {
                             scenarioName = scenarioName, siteName = site.displayName,
-                            bestBankDeg = bestBank, dubinsMarginM = bestMargin,
-                            reached = r.reached, touchSiteName = r.touchSiteName, touchDistanceToSiteM = r.touchDistanceToSite,
+                            maximumBankMarginM = maximumMargin, planningBankDeg = plannedBank, dubinsMarginM = bestMargin,
+                            reached = r.reached, touched = r.touched, touchSiteName = r.touchSiteName, touchDistanceToSiteM = r.touchDistanceToSite,
                             grade = r.grade,
-                            flownPathLengthM = r.flownPathLengthM, dubinsPathLengthM = r.dubinsPathLengthM, pathLengthRatio = ratio
+                            trackedFlightM = r.trackedFlightM, trackedPlanM = r.trackedPlanM, pathLengthRatio = ratio
                         });
-                        sb.AppendLine($"    -> 실제 비행({bestBank:F0} deg 뱅크) : {(r.reached ? "폴리곤 안(도달, 일치)" : "폴리곤 밖(불일치!)")}, " +
-                                      $"접지 판정 {r.touchSiteName}, 목표까지 {r.touchDistanceToSite:F0} m, 등급 {r.grade}, " +
-                                      $"경로길이비 {ratio:F2}({r.flownPathLengthM:F0}/{r.dubinsPathLengthM:F0}m)");
+                        sb.AppendLine($"    -> {(r.touched ? "접지" : "미접지")} / 목표 폴리곤 {(r.reached ? "안" : "밖")}, " +
+                                      $"{r.touchSiteName}, 목표까지 {r.touchDistanceToSite:F0} m, 등급 {r.grade} / " +
+                                      $"추종 {ratio:F3} ({r.trackedFlightM:F1}/{r.trackedPlanM:F1} m), " +
+                                      $"완주 계획 {r.completedPlans}/{r.measuredPlans}, 확정한 전체 길이 {r.committedPlanM:F1} m");
                     }
                 }
                 DitchSimHarness.SetPerturbation(1337, 0f, 0f);
@@ -679,8 +751,9 @@ namespace Ditching.Scenario
             using (DitchSimHarness.ScriptedPhysicsScope.Begin())
             {
                 DitchSimHarness.SetPerturbation(1337, 0.05f, 0f);
-                var r = FlyStraight(def, hudson, true, flareAlt, false, 0f);
-                success = r.reached;
+                // T14와 완주 황금값은 14-11과 같은 목표 선택 조건에서 회귀를 검사한다.
+                var r = FlyStraight(def, hudson, true, flareAlt, useMaximumBankForTarget: true);
+                success = r.touched && r.reached;
                 result = r;
 
                 sb.AppendLine($"플레어 개시 고도 : {flareAlt} m");
