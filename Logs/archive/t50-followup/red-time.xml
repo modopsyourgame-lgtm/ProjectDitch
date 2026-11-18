@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Failed(Child)" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-18 08:59:18Z" end-time="2026-11-18 08:59:21Z" duration="2.629849">
+  <test-suite type="TestSuite" id="1067" name="ProjectDitch" fullname="ProjectDitch" runstate="Runnable" testcasecount="61" result="Failed" site="Child" start-time="2026-11-18 08:59:18Z" end-time="2026-11-18 08:59:21Z" duration="2.629849" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1063" name="Ditching.Tests.dll" fullname="C:/Unity/ProjectDitch/Library/ScriptAssemblies/Ditching.Tests.dll" runstate="Runnable" testcasecount="61" result="Failed" site="Child" start-time="2026-11-18 08:59:18Z" end-time="2026-11-18 08:59:21Z" duration="2.603895" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="400" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestFixture" id="1001" name="VerificationTests" fullname="VerificationTests" classname="VerificationTests" runstate="Runnable" testcasecount="61" result="Failed" site="Child" start-time="2026-11-18 08:59:18Z" end-time="2026-11-18 08:59:21Z" duration="2.598539" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1033" name="T52_LongApproachContinuesToContact" fullname="VerificationTests.T52_LongApproachContinuesToContact" methodname="T52_LongApproachContinuesToContact" classname="VerificationTests" runstate="Runnable" seed="50469197" result="Failed" start-time="2026-11-18 08:59:18Z" end-time="2026-11-18 08:59:21Z" duration="2.545008" asserts="0">
+          <properties>
+            <property name="Order" value="125" />
+            <property name="Timeout" value="600000" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <failure>
+            <message><![CDATA[  [T52] 김리 32L t=400.019s, 접지=False, 목표 폴리곤 안=False, 목표까지=26667.9m
+  Expected: True
+  But was:  False
+]]></message>
+            <stack-trace><![CDATA[at VerificationTests.T52_LongApproachContinuesToContact () [0x000c0] in C:\Unity\ProjectDitch\Assets\Tests\PlayMode\VerificationTests.cs:522
+]]></stack-trace>
+          </failure>
+          <output><![CDATA[[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.02E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.83E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.96E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.12E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.28E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.03E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.25E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.48E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.86E+005, -2.15E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[T52] 김리 32L t=400.019s, 접지=False, 목표 폴리곤 안=False, 목표까지=26667.9m
+[Report] C:\Unity\ProjectDitch\verification_report.txt
+Saving results to: C:/Users/jongh/AppData/LocalLow/DefaultCompany/ProjectDitch\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
