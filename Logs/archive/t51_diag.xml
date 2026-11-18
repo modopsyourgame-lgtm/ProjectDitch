@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-09-22 15:12:29Z" end-time="2026-09-22 15:12:34Z" duration="4.3699762">
+  <test-suite type="TestSuite" id="1066" name="ProjectDitch" fullname="ProjectDitch" runstate="Runnable" testcasecount="60" result="Passed" start-time="2026-09-22 15:12:29Z" end-time="2026-09-22 15:12:34Z" duration="4.369976" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1062" name="Ditching.Tests.dll" fullname="C:/Unity/ProjectDitch/Library/ScriptAssemblies/Ditching.Tests.dll" runstate="Runnable" testcasecount="60" result="Passed" start-time="2026-09-22 15:12:29Z" end-time="2026-09-22 15:12:34Z" duration="4.361186" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="1884" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestFixture" id="1001" name="VerificationTests" fullname="VerificationTests" classname="VerificationTests" runstate="Runnable" testcasecount="60" result="Passed" start-time="2026-09-22 15:12:29Z" end-time="2026-09-22 15:12:34Z" duration="4.358083" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1033" name="T51_DubinsFollowDiagnostic" fullname="VerificationTests.T51_DubinsFollowDiagnostic" methodname="T51_DubinsFollowDiagnostic" classname="VerificationTests" runstate="Runnable" seed="1442977411" result="Passed" start-time="2026-09-22 15:12:29Z" end-time="2026-09-22 15:12:34Z" duration="4.334918" asserts="0">
+          <properties>
+            <property name="Order" value="124" />
+            <property name="Timeout" value="300000" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[
+IgnoreFailingMessages:true
+[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.50E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.88E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.02E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.17E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.33E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.04E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.26E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.49E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.87E+005, -2.16E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.89E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.85E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.01E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.17E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.14E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.35E+005, -1.61E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.57E+005, -1.66E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.80E+005, -1.71E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.02E+005, -1.76E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.24E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.47E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.70E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.93E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.15E+005, -2.00E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.39E+005, -2.05E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.62E+005, -2.10E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.85E+005, -2.15E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.09E+005, -2.20E+006). 경계값 사용.
+[TOUCH] t=167.766s  피치=8.71deg 롤=0.00deg 강하율=2.52m/s 대기속도=80.05m/s
+[STOP] t=192.087s  속도 5.00 m/s < 5 m/s.  최대감속 7.18 G
+[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.89E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.85E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.01E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.17E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.14E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.35E+005, -1.61E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.57E+005, -1.66E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.80E+005, -1.71E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.02E+005, -1.76E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.24E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.47E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.70E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.93E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.15E+005, -2.00E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.39E+005, -2.05E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.62E+005, -2.10E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.85E+005, -2.15E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.09E+005, -2.20E+006). 경계값 사용.
+[TOUCH] t=110.446s  피치=16.89deg 롤=22.20deg 강하율=1.99m/s 대기속도=95.94m/s
+=== [14-c 진단] Dubins 재계산 로그 — 허드슨(대조군) vs 라과디아(실패 사례) ===
+
+--- 허드슨강(대조군) : 대표 여유 +396 m, 뱅크 40 deg ---
+  재계산 횟수 35, 형식 바뀐 횟수 9, 최소 2위와의 길이차 10 m
+  첫 변경 : t=26.1s type=RSL len=4937m 2위와차이=3797m 방향=R 위치=(-1705,9469) 기수=-101.6 <<< 형식 바뀜
+  결과 : 접지 폴리곤 안(도달), 허드슨강, 목표까지 0 m, 등급 B
+  실제 비행경로 17969 m / Dubins 해 경로 7650 m = 비율 2.35
+  [원본 로그]
+    t=0.0s type=LSL len=7650m 2위와차이=8643m 방향=L 위치=(137,7581) 기수=0.5 
+    t=2.0s type=LSL len=7546m 2위와차이=8693m 방향=L 위치=(137,7819) 기수=-3.6 
+    t=4.0s type=LSL len=7330m 2위와차이=8905m 방향=L 위치=(119,8055) 기수=-12.1 
+    t=6.1s type=LSL len=7134m 2위와차이=9063m 방향=L 위치=(71,8285) 기수=-19.8 
+    t=8.1s type=LSL len=6923m 2위와차이=9145m 방향=L 위치=(-9,8507) 기수=-28.1 
+    t=10.1s type=LSL len=6714m 2위와차이=9152m 방향=L 위치=(-118,8713) 기수=-36.2 
+    t=12.1s type=LSL len=6502m 2위와차이=9159m 방향=L 위치=(-254,8901) 기수=-44.4 
+    t=14.1s type=LSL len=6286m 2위와차이=9166m 방향=L 위치=(-416,9068) 기수=-52.5 
+    t=16.1s type=LSL len=6068m 2위와차이=9172m 방향=L 위치=(-600,9210) 기수=-60.7 
+    t=18.1s type=LSL len=5847m 2위와차이=9179m 방향=L 위치=(-802,9325) 기수=-68.9 
+    t=20.1s type=LSL len=5623m 2위와차이=9186m 방향=L 위치=(-1018,9409) 기수=-77.0 
+    t=22.1s type=LSL len=5397m 2위와차이=9192m 방향=L 위치=(-1243,9462) 기수=-85.2 
+    t=24.1s type=LSL len=5168m 2위와차이=9199m 방향=L 위치=(-1474,9482) 기수=-93.4 
+    t=26.1s type=RSL len=4937m 2위와차이=3797m 방향=R 위치=(-1705,9469) 기수=-101.6 <<< 형식 바뀜
+    t=28.1s type=RSL len=4707m 2위와차이=5121m 방향=R 위치=(-1932,9428) 기수=-101.5 
+    t=30.1s type=LSL len=4477m 2위와차이=4708m 방향=L 위치=(-2159,9392) 기수=-89.4 <<< 형식 바뀜
+    t=32.1s type=LSL len=4248m 2위와차이=5832m 방향=L 위치=(-2389,9385) 기수=-91.2 
+    t=34.1s type=RSL len=4019m 2위와차이=7438m 방향=R 위치=(-2617,9373) 기수=-102.1 <<< 형식 바뀜
+    t=36.1s type=RSL len=3792m 2위와차이=7982m 방향=R 위치=(-2842,9332) 기수=-101.0 
+    t=38.1s type=LSL len=3565m 2위와차이=7784m 방향=L 위치=(-3067,9297) 기수=-89.6 <<< 형식 바뀜
+    t=40.1s type=LSL len=3338m 2위와차이=8447m 방향=L 위치=(-3294,9290) 기수=-90.9 
+    t=42.1s type=RSL len=3112m 2위와차이=9338m 방향=R 위치=(-3520,9278) 기수=-102.2 <<< 형식 바뀜
+    t=44.1s type=RSL len=2887m 2위와차이=9360m 방향=R 위치=(-3742,9238) 기수=-101.1 
+    t=46.1s type=LSL len=2662m 2위와차이=9437m 방향=L 위치=(-3965,9203) 기수=-89.7 <<< 형식 바뀜
+    t=48.1s type=LSL len=2438m 2위와차이=9486m 방향=L 위치=(-4189,9197) 기수=-90.7 
+    t=50.1s type=RSL len=2214m 2위와차이=9476m 방향=R 위치=(-4413,9185) 기수=-102.2 <<< 형식 바뀜
+    t=52.1s type=LSR len=11514m 2위와차이=128m 방향=L 위치=(-4633,9146) 기수=-101.2 <<< 형식 바뀜
+    t=54.1s type=LSR len=11383m 2위와차이=40m 방향=L 위치=(-4853,9107) 기수=-97.7 
+    t=56.1s type=LSR len=11128m 2위와차이=65m 방향=L 위치=(-5071,9065) 기수=-111.6 
+    t=58.1s type=LSR len=10929m 2위와차이=41m 방향=L 위치=(-5280,8989) 기수=-116.7 
+    t=60.1s type=LSR len=10708m 2위와차이=34m 방향=L 위치=(-5477,8887) 기수=-127.4 
+    t=62.1s type=LSR len=10494m 2위와차이=24m 방향=L 위치=(-5655,8755) 기수=-134.7 
+    t=64.1s type=LSR len=10275m 2위와차이=16m 방향=L 위치=(-5812,8599) 기수=-144.0 
+    t=66.1s type=RSR len=10053m 2위와차이=10m 방향=R 위치=(-5946,8418) 기수=-152.2 <<< 형식 바뀜
+    t=68.1s type=RSR len=9829m 2위와차이=78m 방향=R 위치=(-6054,8222) 기수=-154.3 
+
+--- 라과디아 04/22(실패 사례) : 대표 여유 +111 m, 뱅크 45 deg ---
+  재계산 횟수 51, 형식 바뀐 횟수 9, 최소 2위와의 길이차 123 m
+  첫 변경 : t=34.1s type=LSR len=3187m 2위와차이=7085m 방향=L 위치=(2750,8407) 기수=161.1 <<< 형식 바뀜
+  결과 : 접지 폴리곤 밖(불일치), 브롱크스, 목표까지 6965 m, 등급 F (육지 충돌)
+  실제 비행경로 12393 m / Dubins 해 경로 6471 m = 비율 1.92
+  [원본 로그]
+    t=0.0s type=RSR len=6470m 2위와차이=6003m 방향=R 위치=(137,7581) 기수=0.5 
+    t=2.0s type=RSR len=6495m 2위와차이=5972m 방향=R 위치=(141,7819) 기수=4.8 
+    t=4.0s type=RSR len=6277m 2위와차이=6283m 방향=R 위치=(165,8054) 기수=15.1 
+    t=6.1s type=RSR len=6111m 2위와차이=6513m 방향=R 위치=(225,8282) 기수=24.1 
+    t=8.1s type=RSR len=5909m 2위와차이=6778m 방향=R 위치=(321,8497) 기수=34.2 
+    t=10.1s type=RSR len=5719m 2위와차이=7005m 방향=R 위치=(450,8690) 기수=43.7 
+    t=12.1s type=RSR len=5522m 2위와차이=7217m 방향=R 위치=(610,8859) 기수=53.5 
+    t=14.1s type=RSR len=5325m 2위와차이=7404m 방향=R 위치=(796,8998) 기수=63.2 
+    t=16.1s type=RSR len=5126m 2위와차이=7569m 방향=R 위치=(1002,9104) 기수=73.0 
+    t=18.1s type=RSR len=4923m 2위와차이=7709m 방향=R 위치=(1224,9173) 기수=82.7 
+    t=20.1s type=RSR len=4718m 2위와차이=7826m 방향=R 위치=(1453,9204) 기수=92.5 
+    t=22.1s type=RSR len=4510m 2위와차이=7854m 방향=R 위치=(1684,9195) 기수=102.3 
+    t=24.1s type=RSR len=4298m 2위와차이=7860m 방향=R 위치=(1911,9147) 기수=112.1 
+    t=26.1s type=RSR len=4083m 2위와차이=7867m 방향=R 위치=(2125,9061) 기수=121.9 
+    t=28.1s type=RSR len=3864m 2위와차이=7873m 방향=R 위치=(2322,8940) 기수=131.7 
+    t=30.1s type=RSR len=3641m 2위와차이=4307m 방향=R 위치=(2495,8788) 기수=141.5 
+    t=32.1s type=RSR len=3416m 2위와차이=5837m 방향=R 위치=(2639,8609) 기수=151.3 
+    t=34.1s type=LSR len=3187m 2위와차이=7085m 방향=L 위치=(2750,8407) 기수=161.1 <<< 형식 바뀜
+    t=36.1s type=LSR len=2957m 2위와차이=7725m 방향=L 위치=(2830,8192) 기수=162.1 
+    t=38.1s type=RSR len=2729m 2위와차이=7572m 방향=R 위치=(2910,7977) 기수=149.0 <<< 형식 바뀜
+    t=40.1s type=RSR len=2502m 2위와차이=7950m 방향=R 위치=(3021,7777) 기수=149.4 
+    t=42.1s type=LSR len=2276m 2위와차이=7951m 방향=L 위치=(3129,7577) 기수=161.3 <<< 형식 바뀜
+    t=44.1s type=LSR len=2051m 2위와차이=7956m 방향=L 위치=(3204,7363) 기수=169.8 
+    t=46.1s type=RSL len=9785m 2위와차이=137m 방향=R 위치=(3248,7141) 기수=171.7 <<< 형식 바뀜
+    t=48.1s type=RSL len=9566m 2위와차이=138m 방향=R 위치=(3288,6919) 기수=168.3 
+    t=50.1s type=LSL len=9342m 2위와차이=123m 방향=L 위치=(3320,6696) 기수=-175.9 <<< 형식 바뀜
+    t=52.1s type=LSL len=9118m 2위와차이=139m 방향=L 위치=(3313,6472) 기수=-173.3 
+    t=54.1s type=LSL len=8894m 2위와차이=196m 방향=L 위치=(3287,6250) 기수=-173.2 
+    t=56.1s type=RSL len=8673m 2위와차이=740m 방향=R 위치=(3272,6027) 기수=171.7 <<< 형식 바뀜
+    t=58.1s type=RSL len=8455m 2위와차이=1083m 방향=R 위치=(3294,5806) 기수=172.5 
+    t=60.1s type=RSL len=8235m 2위와차이=998m 방향=R 위치=(3314,5585) 기수=-175.8 
+    t=62.1s type=LSL len=8015m 2위와차이=1017m 방향=L 위치=(3300,5364) 기수=-166.6 <<< 형식 바뀜
+    t=64.1s type=LSL len=7799m 2위와차이=1257m 방향=L 위치=(3252,5148) 기수=-162.3 
+    t=66.1s type=LSL len=7763m 2위와차이=1729m 방향=L 위치=(3190,4933) 기수=-167.2 
+    t=68.1s type=LSL len=7420m 2위와차이=2885m 방향=L 위치=(3147,4714) 기수=179.5 
+    t=70.1s type=LSL len=7258m 2위와차이=3632m 방향=L 위치=(3145,4491) 기수=171.0 
+    t=72.2s type=LSL len=7019m 2위와차이=4569m 방향=L 위치=(3181,4272) 기수=159.5 
+    t=74.2s type=LSL len=6820m 2위와차이=5376m 방향=L 위치=(3257,4062) 기수=149.8 
+    t=76.2s type=LSL len=6606m 2위와차이=6215m 방향=L 위치=(3369,3870) 기수=139.1 
+    t=78.2s type=LSL len=6398m 2위와차이=7002m 방향=L 위치=(3514,3700) 기수=128.9 
+    t=80.2s type=LSL len=6186m 2위와차이=7708m 방향=L 위치=(3687,3560) 기수=118.4 
+    t=82.3s type=LSL len=5975m 2위와차이=7667m 방향=L 위치=(3882,3453) 기수=108.1 
+    t=84.3s type=LSL len=5761m 2위와차이=7626m 방향=L 위치=(4094,3383) 기수=97.7 
+    t=86.3s type=LSL len=5546m 2위와차이=7590m 방향=L 위치=(4314,3353) 기수=87.4 
+    t=88.3s type=LSL len=5329m 2위와차이=7557m 방향=L 위치=(4537,3362) 기수=77.0 
+    t=90.3s type=LSL len=5112m 2위와차이=7529m 방향=L 위치=(4752,3411) 기수=66.7 
+    t=92.3s type=RSL len=4893m 2위와차이=7505m 방향=R 위치=(4955,3498) 기수=56.4 <<< 형식 바뀜
+    t=94.3s type=RSL len=4673m 2위와차이=7862m 방향=R 위치=(5142,3616) 기수=54.6 
+    t=96.3s type=LSL len=5245m 2위와차이=7306m 방향=L 위치=(5328,3734) 기수=67.7 <<< 형식 바뀜
+    t=98.3s type=LSL len=5501m 2위와차이=6834m 방향=L 위치=(5528,3823) 기수=68.5 
+    t=101.8s type=LSL len=5497m 2위와차이=6536m 방향=L 위치=(5866,3992) 기수=60.0 
+
+
+IgnoreFailingMessages:false
+[Report] C:\Unity\ProjectDitch\verification_report.txt
+Saving results to: C:/Users/jongh/AppData/LocalLow/DefaultCompany/ProjectDitch\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

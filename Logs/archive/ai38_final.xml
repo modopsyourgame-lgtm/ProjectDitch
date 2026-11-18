@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Passed" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-09-15 05:51:38Z" end-time="2026-09-15 05:51:40Z" duration="2.3912005">
+  <test-suite type="TestSuite" id="1062" name="ProjectDitch" fullname="ProjectDitch" runstate="Runnable" testcasecount="56" result="Passed" start-time="2026-09-15 05:51:38Z" end-time="2026-09-15 05:51:40Z" duration="2.391201" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1058" name="Ditching.Tests.dll" fullname="C:/Unity/ProjectDitch/Library/ScriptAssemblies/Ditching.Tests.dll" runstate="Runnable" testcasecount="56" result="Passed" start-time="2026-09-15 05:51:38Z" end-time="2026-09-15 05:51:40Z" duration="2.378091" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="12984" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestFixture" id="1001" name="VerificationTests" fullname="VerificationTests" classname="VerificationTests" runstate="Runnable" testcasecount="56" result="Passed" start-time="2026-09-15 05:51:38Z" end-time="2026-09-15 05:51:40Z" duration="2.373079" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1032" name="T36_AttitudeIndicatorGeometry" fullname="VerificationTests.T36_AttitudeIndicatorGeometry" methodname="T36_AttitudeIndicatorGeometry" classname="VerificationTests" runstate="Runnable" seed="916325798" result="Passed" start-time="2026-09-15 05:51:38Z" end-time="2026-09-15 05:51:38Z" duration="0.025133" asserts="0">
+          <properties>
+            <property name="Order" value="160" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[=== 자세계 기하 검산 (기대값을 삼각함수로 직접 계산) ===
+  계기 중심 (640, 500), 반지름 110 px, 3.20 px/deg
+
+       피치       롤     회전각[deg]              수평선중점(기대)              수평선중점(구현)     오차[px]
+  ----------------------------------------------------------------------------------------
+        0       0          0.0       (640.00, 500.00)       (640.00, 500.00)     0.0000
+        0      30        -30.0       (640.00, 500.00)       (640.00, 500.00)     0.0000
+        0     -30         30.0       (640.00, 500.00)       (640.00, 500.00)     0.0000
+        0      90        -90.0       (640.00, 500.00)       (640.00, 500.00)     0.0000
+        0     -90         90.0       (640.00, 500.00)       (640.00, 500.00)     0.0000
+        0     180       -180.0       (640.00, 500.00)       (640.00, 500.00)     0.0000
+       10       0          0.0       (640.00, 532.00)       (640.00, 532.00)     0.0000
+       10      30        -30.0       (656.00, 527.71)       (656.00, 527.71)     0.0000
+       10     -30         30.0       (624.00, 527.71)       (624.00, 527.71)     0.0000
+       10      90        -90.0       (672.00, 500.00)       (672.00, 500.00)     0.0000
+       10     -90         90.0       (608.00, 500.00)       (608.00, 500.00)     0.0000
+       10     180       -180.0       (640.00, 468.00)       (640.00, 468.00)     0.0000
+      -10       0          0.0       (640.00, 468.00)       (640.00, 468.00)     0.0000
+      -10      30        -30.0       (624.00, 472.29)       (624.00, 472.29)     0.0000
+      -10     -30         30.0       (656.00, 472.29)       (656.00, 472.29)     0.0000
+      -10      90        -90.0       (608.00, 500.00)       (608.00, 500.00)     0.0000
+      -10     -90         90.0       (672.00, 500.00)       (672.00, 500.00)     0.0000
+      -10     180       -180.0       (640.00, 532.00)       (640.00, 532.00)     0.0000
+       30       0          0.0       (640.00, 596.00)       (640.00, 596.00)     0.0000
+       30      30        -30.0       (688.00, 583.14)       (688.00, 583.14)     0.0000
+       30     -30         30.0       (592.00, 583.14)       (592.00, 583.14)     0.0000
+       30      90        -90.0       (736.00, 500.00)       (736.00, 500.00)     0.0000
+       30     -90         90.0       (544.00, 500.00)       (544.00, 500.00)     0.0000
+       30     180       -180.0       (640.00, 404.00)       (640.00, 404.00)     0.0000
+      -30       0          0.0       (640.00, 404.00)       (640.00, 404.00)     0.0000
+      -30      30        -30.0       (592.00, 416.86)       (592.00, 416.86)     0.0000
+      -30     -30         30.0       (688.00, 416.86)       (688.00, 416.86)     0.0000
+      -30      90        -90.0       (544.00, 500.00)       (544.00, 500.00)     0.0000
+      -30     -90         90.0       (736.00, 500.00)       (736.00, 500.00)     0.0000
+      -30     180       -180.0       (640.00, 596.00)       (640.00, 596.00)     0.0000
+
+  최대 오차 : 수평선 중점 0.00E+000 px, 회전각 0.00E+000 deg, 방향벡터 0.00E+000
+
+  [부호 방향]
+    수평 : 수평선 y = 500.00 (중심 500)
+    기수 +10deg : y = 532.00  (아래로 32.00 px)
+    기수 -10deg : y = 468.00  (위로 32.00 px)
+    우측 뱅크 30deg : 수평선 오른쪽 끝 y = 445.00 (중심 500) -> 올라감 (정상)
+
+  [피치 사다리] 피치 0deg, 롤 0deg 에서
+      10deg : 기대 y = 468.00, 구현 y = 468.00
+      20deg : 기대 y = 436.00, 구현 y = 436.00
+     -10deg : 기대 y = 532.00, 구현 y = 532.00
+     -20deg : 기대 y = 564.00, 구현 y = 564.00
+    롤 45deg 에서 10deg 눈금 : 기대 (617.37,477.37), 구현 (617.37,477.37)
+
+  [롤 포인터] 반지름 비율 0.86
+       0deg : 기대 (640.00,405.40), 구현 (640.00,405.40)
+      30deg : 기대 (687.30,418.07), 구현 (687.30,418.07)
+     -30deg : 기대 (592.70,418.07), 구현 (592.70,418.07)
+      60deg : 기대 (721.93,452.70), 구현 (721.93,452.70)
+    롤 눈금 5 개 : 롤과 무관하게 고정 확인
+
+]]></output>
+        </test-case>
+        <test-case id="1033" name="T37_AttitudeIndicatorPixelAudit" fullname="VerificationTests.T37_AttitudeIndicatorPixelAudit" methodname="T37_AttitudeIndicatorPixelAudit" classname="VerificationTests" runstate="Runnable" seed="1772574595" result="Passed" start-time="2026-09-15 05:51:38Z" end-time="2026-09-15 05:51:40Z" duration="1.779253" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="Order" value="161" />
+            <property name="Timeout" value="300000" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.48E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.87E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.01E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.17E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.33E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.04E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.26E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.49E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.87E+005, -2.16E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[Scenario] US Airways 1549 — 허드슨강  시작 15:27:11  고도 850 m, 속도 113 m/s, 방위 315 deg
+[Scenario] 고장 : BothEnginesOut @ t = 0.0 s (무추력 모델이므로 시작부터 적용)
+[Scenario] 최적 L/D 17.49, 도달 가능 거리 14.87 km
+[Scenario]   허드슨강             거리   6.17 km, 필요 L/D   7.26  -> 도달 가능
+[Scenario]   라과디아 04/22       거리   6.20 km, 필요 L/D   7.30  -> 도달 가능
+[Scenario]   라과디아 13/31       거리   6.32 km, 필요 L/D   7.43  -> 도달 가능
+[Scenario]   테터보로 06/24       거리  15.03 km, 필요 L/D  17.69  -> 도달 불가
+[Scenario]   테터보로 01/19       거리  15.59 km, 필요 L/D  18.35  -> 도달 불가
+=== 자세계 렌더 픽셀 검증 ===
+  화면 : 1112 x 497
+  계기 중심 (1008, 393), 반지름 80 px
+  계기 원 넓이 / 화면 = 3.64 %  <- 하늘+땅 합계의 상한
+  현재 자세 : 피치 0.01 deg, 롤 0.00 deg
+
+  요소         색(RGB)                     끔[%]       켬[%]         증가
+  ----------------------------------------------------------------
+  계기 하늘      (0.20,0.48,0.80)          0.000      1.639      1.639
+  계기 땅       (0.45,0.30,0.13)          0.000      1.688      1.688
+  기체 심볼      (1.00,0.85,0.10)          0.000      0.059      0.059
+  베젤         (0.08,0.09,0.11)          3.288      4.290      1.002
+
+  진단 : OnGUI Repaint 그리기 4 회
+  PNG(끔) : C:\Unity\ProjectDitch\Logs\attitude_off.png
+  PNG(켬) : C:\Unity\ProjectDitch\Logs\attitude_on.png
+
+  >>> 계기 하늘+땅 합계 = 3.33 %  (이론 상한 3.64 %)
+
+]]></output>
+        </test-case>
+        <test-case id="1034" name="T38_AttitudeIndicatorNoOverlap" fullname="VerificationTests.T38_AttitudeIndicatorNoOverlap" methodname="T38_AttitudeIndicatorNoOverlap" classname="VerificationTests" runstate="Runnable" seed="1882570893" result="Passed" start-time="2026-09-15 05:51:40Z" end-time="2026-09-15 05:51:40Z" duration="0.542244" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="Order" value="162" />
+            <property name="Timeout" value="300000" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.48E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.87E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.01E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.17E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.33E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.04E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.26E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.49E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.87E+005, -2.16E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[Scenario] US Airways 1549 — 허드슨강  시작 15:27:11  고도 850 m, 속도 113 m/s, 방위 315 deg
+[Scenario] 고장 : BothEnginesOut @ t = 0.0 s (무추력 모델이므로 시작부터 적용)
+[Scenario] 최적 L/D 17.49, 도달 가능 거리 14.87 km
+[Scenario]   허드슨강             거리   6.17 km, 필요 L/D   7.26  -> 도달 가능
+[Scenario]   라과디아 04/22       거리   6.20 km, 필요 L/D   7.30  -> 도달 가능
+[Scenario]   라과디아 13/31       거리   6.32 km, 필요 L/D   7.43  -> 도달 가능
+[Scenario]   테터보로 06/24       거리  15.03 km, 필요 L/D  17.69  -> 도달 불가
+[Scenario]   테터보로 01/19       거리  15.59 km, 필요 L/D  18.35  -> 도달 불가
+=== 자세계 겹침 검증 ===
+  화면 1112 x 497,  계기 중심 (1008, 393), 반지름 80 px
+  겹침 판정 : 계기 원(베젤 포함 85 px) 안에서 'B 가 A 와 다른' 픽셀의 비율
+
+  계기 원 안쪽 픽셀                        22573
+  화면 전체 HUD 픽셀                     268792
+  그중 계기 원 안 (겹침)                       30     0.13 %
+  계기가 실제로 덮은 픽셀                     21851    96.80 %
+
+  PNG : C:\Unity\ProjectDitch\Logs\overlap_a_scene.png
+        C:\Unity\ProjectDitch\Logs\overlap_b_hud.png
+        C:\Unity\ProjectDitch\Logs\overlap_c_all.png
+
+  >>> 겹침 0.13 %  (기준 1.00 % 미만)
+
+[Report] C:\Unity\ProjectDitch\verification_report.txt
+Saving results to: C:/Users/jongh/AppData/LocalLow/DefaultCompany/ProjectDitch\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

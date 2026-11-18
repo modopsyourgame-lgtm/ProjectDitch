@@ -1,0 +1,455 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="5" result="Skipped:Ignored" total="5" passed="3" failed="0" inconclusive="0" skipped="2" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-09-22 14:59:15Z" end-time="2026-09-22 14:59:17Z" duration="1.5560654">
+  <test-suite type="TestSuite" id="1065" name="ProjectDitch" fullname="ProjectDitch" runstate="Runnable" testcasecount="59" result="Skipped" label="Ignored" start-time="2026-09-22 14:59:15Z" end-time="2026-09-22 14:59:17Z" duration="1.556065" total="5" passed="3" failed="0" inconclusive="0" skipped="2" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <reason>
+      <message><![CDATA[One or more child tests were ignored]]></message>
+    </reason>
+    <test-suite type="Assembly" id="1061" name="Ditching.Tests.dll" fullname="C:/Unity/ProjectDitch/Library/ScriptAssemblies/Ditching.Tests.dll" runstate="Runnable" testcasecount="59" result="Skipped" label="Ignored" start-time="2026-09-22 14:59:15Z" end-time="2026-09-22 14:59:17Z" duration="1.547194" total="5" passed="3" failed="0" inconclusive="0" skipped="2" asserts="0">
+      <properties>
+        <property name="_PID" value="24448" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <reason>
+        <message><![CDATA[One or more child tests were ignored]]></message>
+      </reason>
+      <test-suite type="TestFixture" id="1001" name="VerificationTests" fullname="VerificationTests" classname="VerificationTests" runstate="Runnable" testcasecount="59" result="Skipped" label="Ignored" start-time="2026-09-22 14:59:15Z" end-time="2026-09-22 14:59:17Z" duration="1.544430" total="5" passed="3" failed="0" inconclusive="0" skipped="2" asserts="0">
+        <properties />
+        <reason>
+          <message><![CDATA[One or more child tests were ignored]]></message>
+        </reason>
+        <test-case id="1026" name="T29_HudsonSceneLoadsFromDisk" fullname="VerificationTests.T29_HudsonSceneLoadsFromDisk" methodname="T29_HudsonSceneLoadsFromDisk" classname="VerificationTests" runstate="Runnable" seed="1956868939" result="Passed" start-time="2026-09-22 14:59:15Z" end-time="2026-09-22 14:59:15Z" duration="0.355746" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="Order" value="130" />
+            <property name="Timeout" value="300000" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.50E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.88E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.02E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.17E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.33E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.04E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.26E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.49E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.87E+005, -2.16E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[Scenario] US Airways 1549 — 허드슨강  시작 15:27:10  고도 845.3 m, 속도 118.6231 m/s, 방위 0.5 deg
+[Scenario] 고장 : BothEnginesOut @ t = 0.0 s (무추력 모델이므로 시작부터 적용)
+[Scenario] 최적 L/D 17.49, 도달 가능 거리 14.79 km
+[Scenario]   허드슨강             거리   6.23 km, 필요 L/D   7.37  -> 도달 가능
+[Scenario]   라과디아 04/22       거리   6.68 km, 필요 L/D   7.90  -> 도달 가능
+[Scenario]   라과디아 13/31       거리   7.01 km, 필요 L/D   8.29  -> 도달 가능
+[Scenario]   테터보로 06/24       거리  15.08 km, 필요 L/D  17.84  -> 도달 불가
+[Scenario]   테터보로 01/19       거리  15.47 km, 필요 L/D  18.30  -> 도달 불가
+=== 시나리오 씬 자산 검증 (디스크 로드) ===
+  파일 경로 : C:\Unity\ProjectDitch\Assets\Scenes\Hudson1549.unity
+  존재 여부 : 있음,  크기 : 9910 bytes
+  빌드 설정 등록 : 예 (index 0)
+
+  로드 후 구성 요소 :
+    ScenarioRunner      : 있음
+    TerrainField        : 있음
+    ChaseCamera         : 있음
+    ScenarioHud         : 있음
+    DitchingAircraft    : 있음
+    GroundMarker        : 있음
+    DubinsMarginTracker : 있음
+    지형 폴리곤 : 육지 4, 수면 1, 활주로 4
+    육지 압출 높이 : 60 m, 격자 1000 m
+    지형 콜라이더 : 0 개 (0 이어야 한다)
+    기체 시작 고도 : 846 m, 속도 118.6 m/s
+
+]]></output>
+        </test-case>
+        <test-case id="1033" name="T33_TerrainMeshDiagnostics" fullname="VerificationTests.T33_TerrainMeshDiagnostics" methodname="T33_TerrainMeshDiagnostics" classname="VerificationTests" runstate="Runnable" seed="1202606161" result="Passed" start-time="2026-09-22 14:59:15Z" end-time="2026-09-22 14:59:16Z" duration="0.271518" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="Order" value="140" />
+            <property name="Timeout" value="300000" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.50E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.88E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.02E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.17E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.33E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.04E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.26E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.49E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.87E+005, -2.16E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[Scenario] US Airways 1549 — 허드슨강  시작 15:27:10  고도 845.3 m, 속도 118.6231 m/s, 방위 0.5 deg
+[Scenario] 고장 : BothEnginesOut @ t = 0.0 s (무추력 모델이므로 시작부터 적용)
+[Scenario] 최적 L/D 17.49, 도달 가능 거리 14.79 km
+[Scenario]   허드슨강             거리   6.23 km, 필요 L/D   7.37  -> 도달 가능
+[Scenario]   라과디아 04/22       거리   6.68 km, 필요 L/D   7.90  -> 도달 가능
+[Scenario]   라과디아 13/31       거리   7.01 km, 필요 L/D   8.29  -> 도달 가능
+[Scenario]   테터보로 06/24       거리  15.08 km, 필요 L/D  17.84  -> 도달 불가
+[Scenario]   테터보로 01/19       거리  15.47 km, 필요 L/D  18.30  -> 도달 불가
+=== 지형 메시 진단 ===
+  현재 렌더 파이프라인 : UniversalRenderPipelineAsset
+  Shader.Find("Universal Render Pipeline/Unlit") = Universal Render Pipeline/Unlit, isSupported=True
+  Shader.Find("Sprites/Default")               = Sprites/Default, isSupported=True
+
+  MeshFilter 18 개, LineRenderer 9 개
+
+  [대조군] LineRenderer 머티리얼
+    Outline_브롱크스                 mat=Universal Render Pipeline/Unlit shader=Universal Render Pipeline/Unlit enabled=True active=True
+    Outline_퀸즈/브루클린              mat=Universal Render Pipeline/Unlit shader=Universal Render Pipeline/Unlit enabled=True active=True
+    Outline_뉴저지                  mat=Universal Render Pipeline/Unlit shader=Universal Render Pipeline/Unlit enabled=True active=True
+
+  [진단 대상] MeshFilter / MeshRenderer
+  --- Terrain_열린수면 ---
+    active=True  MeshRenderer=enabled=True
+    transform pos=(0.00, -1.00, 0.00)  scale=(1.00, 1.00, 1.00)
+    정점 4 개, 삼각형 2 개
+    bounds center=(-1449.25, 0.00, 2550.00) size=(56298.49, 0.00, 50700.00)
+    머티리얼 = Universal Render Pipeline/Unlit, shader = Universal Render Pipeline/Unlit, isSupported=True
+    color = RGBA(0.100, 0.160, 0.260, 1.000)  (_BaseColor 있음=True, _Color 있음=True)
+    tri[0] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    tri[1] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    mesh.normals[0] = (0.00, 1.00, 0.00)
+  --- Terrain_브롱크스_top ---
+    active=True  MeshRenderer=enabled=True
+    transform pos=(0.00, 60.05, 0.00)  scale=(1.00, 1.00, 1.00)
+    정점 4 개, 삼각형 2 개
+    bounds center=(2450.00, 0.00, 9250.00) size=(14300.00, 0.00, 13300.00)
+    머티리얼 = Universal Render Pipeline/Unlit, shader = Universal Render Pipeline/Unlit, isSupported=True
+    color = RGBA(0.240, 0.300, 0.200, 1.000)  (_BaseColor 있음=True, _Color 있음=True)
+    tri[0] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    tri[1] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    mesh.normals[0] = (0.00, 1.00, 0.00)
+  --- Terrain_브롱크스_side ---
+    active=True  MeshRenderer=enabled=True
+    transform pos=(0.00, 0.00, 0.00)  scale=(1.00, 1.00, 1.00)
+    정점 16 개, 삼각형 16 개
+    bounds center=(2450.00, 30.03, 9250.00) size=(14300.00, 60.05, 13300.00)
+    머티리얼 = Universal Render Pipeline/Unlit, shader = Universal Render Pipeline/Unlit, isSupported=True
+    color = RGBA(0.130, 0.170, 0.110, 1.000)  (_BaseColor 있음=True, _Color 있음=True)
+    tri[0] 법선 = (0.00, 0.00, -1.00)  수평
+    tri[1] 법선 = (0.00, 0.00, -1.00)  수평
+    tri[2] 법선 = (0.00, 0.00, 1.00)  수평
+    mesh.normals[0] = (0.00, 0.00, 0.00)
+  --- Terrain_퀸즈/브루클린_top ---
+    active=True  MeshRenderer=enabled=True
+    transform pos=(0.00, 60.05, 0.00)  scale=(1.00, 1.00, 1.00)
+    정점 4 개, 삼각형 2 개
+    bounds center=(5850.00, 0.00, -4100.00) size=(17700.00, 0.00, 13400.00)
+    머티리얼 = Universal Render Pipeline/Unlit, shader = Universal Render Pipeline/Unlit, isSupported=True
+    color = RGBA(0.240, 0.300, 0.200, 1.000)  (_BaseColor 있음=True, _Color 있음=True)
+    tri[0] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    tri[1] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    mesh.normals[0] = (0.00, 1.00, 0.00)
+  --- Terrain_퀸즈/브루클린_side ---
+    active=True  MeshRenderer=enabled=True
+    transform pos=(0.00, 0.00, 0.00)  scale=(1.00, 1.00, 1.00)
+    정점 16 개, 삼각형 16 개
+    bounds center=(5850.00, 30.03, -4100.00) size=(17700.00, 60.05, 13400.00)
+    머티리얼 = Universal Render Pipeline/Unlit, shader = Universal Render Pipeline/Unlit, isSupported=True
+    color = RGBA(0.130, 0.170, 0.110, 1.000)  (_BaseColor 있음=True, _Color 있음=True)
+    tri[0] 법선 = (0.00, 0.00, -1.00)  수평
+    tri[1] 법선 = (0.00, 0.00, -1.00)  수평
+    tri[2] 법선 = (0.00, 0.00, 1.00)  수평
+    mesh.normals[0] = (0.00, 0.00, 0.00)
+  --- Terrain_뉴저지_top ---
+    active=True  MeshRenderer=enabled=True
+    transform pos=(0.00, 60.10, 0.00)  scale=(1.00, 1.00, 1.00)
+    정점 8 개, 삼각형 6 개
+    bounds center=(-12402.65, 0.00, 882.71) size=(10391.68, 0.00, 18298.17)
+    머티리얼 = Universal Render Pipeline/Unlit, shader = Universal Render Pipeline/Unlit, isSupported=True
+    color = RGBA(0.240, 0.300, 0.200, 1.000)  (_BaseColor 있음=True, _Color 있음=True)
+    tri[0] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    tri[1] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    tri[2] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    mesh.normals[0] = (0.00, 1.00, 0.00)
+  --- Terrain_뉴저지_side ---
+    active=True  MeshRenderer=enabled=True
+    transform pos=(0.00, 0.00, 0.00)  scale=(1.00, 1.00, 1.00)
+    정점 32 개, 삼각형 32 개
+    bounds center=(-12402.65, 30.05, 882.71) size=(10391.68, 60.10, 18298.17)
+    머티리얼 = Universal Render Pipeline/Unlit, shader = Universal Render Pipeline/Unlit, isSupported=True
+    color = RGBA(0.130, 0.170, 0.110, 1.000)  (_BaseColor 있음=True, _Color 있음=True)
+    tri[0] 법선 = (-0.95, 0.00, 0.30)  수평
+    tri[1] 법선 = (-0.95, 0.00, 0.30)  수평
+    tri[2] 법선 = (0.95, 0.00, -0.30)  수평
+    mesh.normals[0] = (0.00, 0.00, 0.00)
+  --- Terrain_맨해튼_top ---
+    active=True  MeshRenderer=enabled=True
+    transform pos=(0.00, 60.10, 0.00)  scale=(1.00, 1.00, 1.00)
+    정점 8 개, 삼각형 6 개
+    bounds center=(-7529.88, 0.00, -339.21) size=(7676.40, 0.00, 16893.85)
+    머티리얼 = Universal Render Pipeline/Unlit, shader = Universal Render Pipeline/Unlit, isSupported=True
+    color = RGBA(0.240, 0.300, 0.200, 1.000)  (_BaseColor 있음=True, _Color 있음=True)
+    tri[0] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    tri[1] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    tri[2] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    mesh.normals[0] = (0.00, 1.00, 0.00)
+  --- Terrain_맨해튼_side ---
+    active=True  MeshRenderer=enabled=True
+    transform pos=(0.00, 0.00, 0.00)  scale=(1.00, 1.00, 1.00)
+    정점 32 개, 삼각형 32 개
+    bounds center=(-7529.88, 30.05, -339.21) size=(7676.40, 60.10, 16893.85)
+    머티리얼 = Universal Render Pipeline/Unlit, shader = Universal Render Pipeline/Unlit, isSupported=True
+    color = RGBA(0.130, 0.170, 0.110, 1.000)  (_BaseColor 있음=True, _Color 있음=True)
+    tri[0] 법선 = (-0.95, 0.00, 0.31)  수평
+    tri[1] 법선 = (-0.95, 0.00, 0.31)  수평
+    tri[2] 법선 = (0.95, 0.00, -0.31)  수평
+    mesh.normals[0] = (0.00, 0.00, 0.00)
+  --- Terrain_허드슨강 ---
+    active=True  MeshRenderer=enabled=True
+    transform pos=(0.00, 0.20, 0.00)  scale=(1.00, 1.00, 1.00)
+    정점 8 개, 삼각형 6 개
+    bounds center=(-9361.39, 0.00, 38.77) size=(6584.47, 0.00, 16931.97)
+    머티리얼 = Universal Render Pipeline/Unlit, shader = Universal Render Pipeline/Unlit, isSupported=True
+    color = RGBA(0.070, 0.280, 0.500, 1.000)  (_BaseColor 있음=True, _Color 있음=True)
+    tri[0] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    tri[1] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    tri[2] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    mesh.normals[0] = (0.00, 1.00, 0.00)
+  --- Terrain_라과디아 04/22 ---
+    active=True  MeshRenderer=enabled=True
+    transform pos=(0.00, 61.80, 0.00)  scale=(1.00, 1.00, 1.00)
+    정점 4 개, 삼각형 2 개
+    bounds center=(0.00, 0.00, 0.00) size=(1172.13, 0.00, 1831.67)
+    머티리얼 = Universal Render Pipeline/Unlit, shader = Universal Render Pipeline/Unlit, isSupported=True
+    color = RGBA(0.780, 0.790, 0.820, 1.000)  (_BaseColor 있음=True, _Color 있음=True)
+    tri[0] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    tri[1] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    mesh.normals[0] = (0.00, 1.00, 0.00)
+  --- Terrain_라과디아 13/31 ---
+    active=True  MeshRenderer=enabled=True
+    transform pos=(0.00, 61.81, 0.00)  scale=(1.00, 1.00, 1.00)
+    정점 4 개, 삼각형 2 개
+    bounds center=(809.10, 0.00, -11.30) size=(1830.29, 0.00, 1176.08)
+    머티리얼 = Universal Render Pipeline/Unlit, shader = Universal Render Pipeline/Unlit, isSupported=True
+    color = RGBA(0.780, 0.790, 0.820, 1.000)  (_BaseColor 있음=True, _Color 있음=True)
+    tri[0] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    tri[1] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    mesh.normals[0] = (0.00, 1.00, 0.00)
+  --- Terrain_테터보로 06/24 ---
+    active=True  MeshRenderer=enabled=True
+    transform pos=(0.00, 61.80, 0.00)  scale=(1.00, 1.00, 1.00)
+    정점 4 개, 삼각형 2 개
+    bounds center=(-15578.10, 0.00, 8342.40) size=(1395.04, 0.00, 1258.38)
+    머티리얼 = Universal Render Pipeline/Unlit, shader = Universal Render Pipeline/Unlit, isSupported=True
+    color = RGBA(0.780, 0.790, 0.820, 1.000)  (_BaseColor 있음=True, _Color 있음=True)
+    tri[0] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    tri[1] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    mesh.normals[0] = (0.00, 1.00, 0.00)
+  --- Terrain_테터보로 01/19 ---
+    active=True  MeshRenderer=enabled=True
+    transform pos=(0.00, 61.81, 0.00)  scale=(1.00, 1.00, 1.00)
+    정점 4 개, 삼각형 2 개
+    bounds center=(-15364.90, 0.00, 7901.20) size=(164.99, 0.00, 2132.24)
+    머티리얼 = Universal Render Pipeline/Unlit, shader = Universal Render Pipeline/Unlit, isSupported=True
+    color = RGBA(0.780, 0.790, 0.820, 1.000)  (_BaseColor 있음=True, _Color 있음=True)
+    tri[0] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    tri[1] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    mesh.normals[0] = (0.00, 1.00, 0.00)
+  --- Grid_해면_minor ---
+    active=True  MeshRenderer=enabled=True
+    transform pos=(0.00, 0.60, 0.00)  scale=(1.00, 1.00, 1.00)
+    정점 240 개, 삼각형 120 개
+    bounds center=(-1500.00, 0.00, 2500.00) size=(39003.00, 0.00, 33003.00)
+    머티리얼 = Universal Render Pipeline/Unlit, shader = Universal Render Pipeline/Unlit, isSupported=True
+    color = RGBA(0.550, 0.700, 0.800, 1.000)  (_BaseColor 있음=True, _Color 있음=True)
+    tri[0] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    tri[1] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    tri[2] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    mesh.normals[0] = (0.00, 1.00, 0.00)
+  --- Grid_해면_major ---
+    active=True  MeshRenderer=enabled=True
+    transform pos=(0.00, 0.70, 0.00)  scale=(1.00, 1.00, 1.00)
+    정점 56 개, 삼각형 28 개
+    bounds center=(-1449.25, 0.00, 2550.00) size=(38298.49, 0.00, 32700.00)
+    머티리얼 = Universal Render Pipeline/Unlit, shader = Universal Render Pipeline/Unlit, isSupported=True
+    color = RGBA(0.850, 0.930, 1.000, 1.000)  (_BaseColor 있음=True, _Color 있음=True)
+    tri[0] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    tri[1] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    tri[2] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    mesh.normals[0] = (0.00, 1.00, 0.00)
+  --- Grid_육지_minor ---
+    active=True  MeshRenderer=enabled=True
+    transform pos=(0.00, 60.90, 0.00)  scale=(1.00, 1.00, 1.00)
+    정점 240 개, 삼각형 120 개
+    bounds center=(-1500.00, 0.00, 2500.00) size=(39003.00, 0.00, 33003.00)
+    머티리얼 = Universal Render Pipeline/Unlit, shader = Universal Render Pipeline/Unlit, isSupported=True
+    color = RGBA(0.303, 0.385, 0.440, 0.550)  (_BaseColor 있음=True, _Color 있음=True)
+    tri[0] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    tri[1] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    tri[2] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    mesh.normals[0] = (0.00, 1.00, 0.00)
+  --- Grid_육지_major ---
+    active=True  MeshRenderer=enabled=True
+    transform pos=(0.00, 61.00, 0.00)  scale=(1.00, 1.00, 1.00)
+    정점 56 개, 삼각형 28 개
+    bounds center=(-1449.25, 0.00, 2550.00) size=(38298.49, 0.00, 32700.00)
+    머티리얼 = Universal Render Pipeline/Unlit, shader = Universal Render Pipeline/Unlit, isSupported=True
+    color = RGBA(0.468, 0.511, 0.550, 0.550)  (_BaseColor 있음=True, _Color 있음=True)
+    tri[0] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    tri[1] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    tri[2] 법선 = (0.00, 1.00, 0.00)  +Y (위)
+    mesh.normals[0] = (0.00, 1.00, 0.00)
+
+  [회귀 가드] 감기 역방향 0 개, 빈 메시 0 개, 머티리얼 null 0 개
+
+]]></output>
+        </test-case>
+        <test-case id="1034" name="T34_TerrainRenderPixelAudit" fullname="VerificationTests.T34_TerrainRenderPixelAudit" methodname="T34_TerrainRenderPixelAudit" classname="VerificationTests" runstate="Runnable" seed="209959386" result="Passed" start-time="2026-09-22 14:59:16Z" end-time="2026-09-22 14:59:17Z" duration="0.884834" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="Order" value="150" />
+            <property name="Timeout" value="300000" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.50E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.88E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.02E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.17E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.33E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.04E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.26E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.49E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.87E+005, -2.16E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[Scenario] US Airways 1549 — 허드슨강  시작 15:27:10  고도 845.3 m, 속도 118.6231 m/s, 방위 0.5 deg
+[Scenario] 고장 : BothEnginesOut @ t = 0.0 s (무추력 모델이므로 시작부터 적용)
+[Scenario] 최적 L/D 17.49, 도달 가능 거리 14.79 km
+[Scenario]   허드슨강             거리   6.23 km, 필요 L/D   7.37  -> 도달 가능
+[Scenario]   라과디아 04/22       거리   6.68 km, 필요 L/D   7.90  -> 도달 가능
+[Scenario]   라과디아 13/31       거리   7.01 km, 필요 L/D   8.29  -> 도달 가능
+[Scenario]   테터보로 06/24       거리  15.08 km, 필요 L/D  17.84  -> 도달 불가
+[Scenario]   테터보로 01/19       거리  15.47 km, 필요 L/D  18.30  -> 도달 불가
+=== 지형 렌더 픽셀 검증 ===
+  분류 허용 오차 : RGB 거리 0.10
+  그래픽 장치 : Direct3D11 / Intel(R) Iris(R) Xe Graphics
+
+  --- 상공 개관 (직교, 세로 18 km) (640x360, 230400 px) ---
+    PNG : C:\Unity\ProjectDitch\Logs\render_overhead.png
+    분류           기대 색(RGB)                     픽셀수        비율
+    --------------------------------------------------------
+    육지 윗면        (0.24,0.30,0.20)           148870    64.61%
+    육지 옆면        (0.13,0.17,0.11)                0     0.00%
+    강(수면)        (0.07,0.28,0.50)             7470     3.24%
+    활주로          (0.78,0.79,0.82)              103     0.04%
+    열린 수면        (0.10,0.16,0.26)            73347    31.83%
+    테두리          (0.95,0.95,0.85)                0     0.00%
+    격자 굵은선       (0.85,0.93,1.00)                0     0.00%
+    격자 가는선       (0.55,0.70,0.80)                0     0.00%
+    카메라 배경       (0.45,0.60,0.80)                0     0.00%
+    미분류          -                             610     0.26%
+    실제 화면 상위 색 (5비트 양자화):
+      #384830  (0.22,0.28,0.19)    148870 px   64.61%
+      #182840  (0.09,0.16,0.25)     73347 px   31.83%
+      #104880  (0.06,0.28,0.50)      7470 px    3.24%
+      #F8F8F8  (0.97,0.97,0.97)       584 px    0.25%
+      #C0C0C8  (0.75,0.75,0.78)       103 px    0.04%
+      #187030  (0.09,0.44,0.19)        26 px    0.01%
+
+  --- 추적 카메라 (실제 플레이 화면) (640x360, 230400 px) ---
+    PNG : C:\Unity\ProjectDitch\Logs\render_chase.png
+    분류           기대 색(RGB)                     픽셀수        비율
+    --------------------------------------------------------
+    육지 윗면        (0.24,0.30,0.20)           136705    59.33%
+    육지 옆면        (0.13,0.17,0.11)                0     0.00%
+    강(수면)        (0.07,0.28,0.50)                0     0.00%
+    활주로          (0.78,0.79,0.82)                0     0.00%
+    열린 수면        (0.10,0.16,0.26)            14569     6.32%
+    테두리          (0.95,0.95,0.85)                0     0.00%
+    격자 굵은선       (0.85,0.93,1.00)                7     0.00%
+    격자 가는선       (0.55,0.70,0.80)               36     0.02%
+    카메라 배경       (0.45,0.60,0.80)            77440    33.61%
+    미분류          -                            1643     0.71%
+    실제 화면 상위 색 (5비트 양자화):
+      #384830  (0.22,0.28,0.19)    136705 px   59.33%
+      #7098C8  (0.44,0.60,0.78)     77440 px   33.61%
+      #182840  (0.09,0.16,0.25)     14569 px    6.32%
+      #486070  (0.28,0.38,0.44)       615 px    0.27%
+      #708088  (0.44,0.50,0.53)       568 px    0.25%
+      #F8F8F8  (0.97,0.97,0.97)       209 px    0.09%
+      #808090  (0.50,0.50,0.56)       138 px    0.06%
+      #187030  (0.09,0.44,0.19)        65 px    0.03%
+      #707078  (0.44,0.44,0.47)        48 px    0.02%
+      #88B0C8  (0.53,0.69,0.78)        36 px    0.02%
+      #D0E8F8  (0.82,0.91,0.97)         7 px    0.00%
+
+  >>> 상공 개관 육지 윗면 비율 = 64.61 %  (기준 1.00 % 이상)
+  >>> 추적 카메라 육지 윗면 비율 = 59.33 %
+
+]]></output>
+        </test-case>
+        <test-case id="1036" name="T37_AttitudeIndicatorPixelAudit" fullname="VerificationTests.T37_AttitudeIndicatorPixelAudit" methodname="T37_AttitudeIndicatorPixelAudit" classname="VerificationTests" runstate="Runnable" seed="1709544124" result="Skipped" label="Ignored" start-time="2026-09-22 14:59:17Z" end-time="2026-09-22 14:59:17Z" duration="0.006763" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="Order" value="161" />
+            <property name="Timeout" value="300000" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <reason>
+            <message><![CDATA[batchmode 에서는 IMGUI 캡처가 불가능하다. -batchmode 없이 실행할 것.]]></message>
+          </reason>
+          <output><![CDATA[=== 자세계 렌더 픽셀 검증 ===
+  batchmode 에서는 IMGUI 백버퍼를 읽을 수 없어 건너뛴다.
+  -batchmode 없이 실행해야 한다.
+
+]]></output>
+        </test-case>
+        <test-case id="1037" name="T38_AttitudeIndicatorNoOverlap" fullname="VerificationTests.T38_AttitudeIndicatorNoOverlap" methodname="T38_AttitudeIndicatorNoOverlap" classname="VerificationTests" runstate="Runnable" seed="1954277522" result="Skipped" label="Ignored" start-time="2026-09-22 14:59:17Z" end-time="2026-09-22 14:59:17Z" duration="0.001994" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="Order" value="162" />
+            <property name="Timeout" value="300000" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <reason>
+            <message><![CDATA[batchmode 에서는 IMGUI 캡처가 불가능하다. -batchmode 없이 실행할 것.]]></message>
+          </reason>
+          <output><![CDATA[=== 자세계 겹침 검증 ===
+  batchmode 에서는 IMGUI 를 읽을 수 없어 건너뛴다.
+
+[Report] C:\Unity\ProjectDitch\verification_report.txt
+Saving results to: C:/Users/jongh/AppData/LocalLow/DefaultCompany/ProjectDitch\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
