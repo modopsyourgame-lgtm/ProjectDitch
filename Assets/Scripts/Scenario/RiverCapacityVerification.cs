@@ -64,7 +64,8 @@ namespace Ditching.Scenario
             using (DitchSimHarness.ScriptedPhysicsScope.Begin())
             {
                 DitchSimHarness.SetPerturbation(1337, 0.05f, 0f);
-                var probe = DitchSimHarness.Create(new Vector3(0, 3000, 0), Quaternion.identity, Vector3.zero);
+                var probe = DitchSimHarness.Create(new Vector3(0, 3000, 0), Quaternion.identity, Vector3.zero,
+                                                  def.AircraftOrDefault);
                 probe.EnsureGlidePolar();
                 float bestLD = probe.BestGlideLD;
                 float bestSpeed = probe.BestGlideSpeed();
@@ -127,7 +128,7 @@ namespace Ditching.Scenario
             var pos = new Vector3(entryXZ.x, altM, entryXZ.y);
             var vel = (rot * Vector3.forward).normalized * speedMps;
 
-            var ac = DitchSimHarness.Create(pos, rot, vel);
+            var ac = DitchSimHarness.Create(pos, rot, vel, def.AircraftOrDefault);
             ac.EnsureGlidePolar();
             ac.elevatorTrimDeg = ac.BestGlideTrimDeg;
             Physics.SyncTransforms();
@@ -216,7 +217,8 @@ namespace Ditching.Scenario
             using (DitchSimHarness.ScriptedPhysicsScope.Begin())
             {
                 DitchSimHarness.SetPerturbation(1337, 0.05f, 0f);
-                var probe = DitchSimHarness.Create(new Vector3(0, 3000, 0), Quaternion.identity, Vector3.zero);
+                var probe = DitchSimHarness.Create(new Vector3(0, 3000, 0), Quaternion.identity, Vector3.zero,
+                                                  def.AircraftOrDefault);
                 probe.EnsureGlidePolar();
                 float bestLD = probe.BestGlideLD;
                 float bestSpeed = probe.BestGlideSpeed();
@@ -320,7 +322,8 @@ namespace Ditching.Scenario
             using (DitchSimHarness.ScriptedPhysicsScope.Begin())
             {
                 DitchSimHarness.SetPerturbation(1337, 0.05f, 0f);
-                var ac = DitchSimHarness.Create(def.StartPositionWorld, def.StartRotation, def.StartVelocityWorld);
+                var ac = DitchSimHarness.Create(def.StartPositionWorld, def.StartRotation, def.StartVelocityWorld,
+                                                def.AircraftOrDefault);
                 ac.EnsureGlidePolar();
                 float bestLD = ac.BestGlideLD, bestSpeed = ac.BestGlideSpeed();
                 float he = DubinsReachability.EnergyHeight(def.startAltitudeM, def.startAirspeedMps, bestSpeed);

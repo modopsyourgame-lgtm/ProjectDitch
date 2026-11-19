@@ -268,7 +268,8 @@ namespace Ditching.Scenario
             var res = new DelayScan();
             DitchSimHarness.SetPerturbation(1337, 0.05f, 0f);
 
-            var ac = DitchSimHarness.Create(def.StartPositionWorld, def.StartRotation, def.StartVelocityWorld);
+            var ac = DitchSimHarness.Create(def.StartPositionWorld, def.StartRotation, def.StartVelocityWorld,
+                                            def.AircraftOrDefault);
             res.aircraftSpec = ac.Spec;
             ac.EnsureGlidePolar();
             res.bestLD = ac.BestGlideLD;
@@ -565,7 +566,8 @@ namespace Ditching.Scenario
             using (DitchSimHarness.ScriptedPhysicsScope.Begin())
             {
                 DitchSimHarness.SetPerturbation(1337, 0.05f, 0f);
-                var ac = DitchSimHarness.Create(def.StartPositionWorld, def.StartRotation, def.StartVelocityWorld);
+                var ac = DitchSimHarness.Create(def.StartPositionWorld, def.StartRotation, def.StartVelocityWorld,
+                                                def.AircraftOrDefault);
                 ac.EnsureGlidePolar();
                 float bestLD = ac.BestGlideLD, bestSpeed = ac.BestGlideSpeed();
                 ac.elevatorTrimDeg = ac.BestGlideTrimDeg;

@@ -31,7 +31,8 @@ namespace Ditching.Scenario
             using (DitchSimHarness.ScriptedPhysicsScope.Begin())
             {
                 DitchSimHarness.SetPerturbation(1337, 0.05f, 0f);
-                var probe = DitchSimHarness.Create(def.StartPositionWorld, def.StartRotation, def.StartVelocityWorld);
+                var probe = DitchSimHarness.Create(def.StartPositionWorld, def.StartRotation, def.StartVelocityWorld,
+                                                  def.AircraftOrDefault);
                 probe.EnsureGlidePolar();
                 bestLD = probe.BestGlideLD;
                 DitchSimHarness.Destroy(probe);
@@ -103,7 +104,44 @@ namespace Ditching.Scenario
             public int flightSteps;
             public bool postLandingTimeLimited;
             public float trackedFlightM, trackedPlanM, committedPlanM;
-            public int measuredPlans, completedPlans;
+            public int measuredPlans, completedPlans, replans;
+            public FlightEnvelope envelope;
+        }
+
+        public struct FlightEnvelope
+        {
+            public float peakSinkMps, peakSinkTimeSec, bodyAlphaDeg, minWingAlphaDeg, maxWingAlphaDeg;
+            public float maxAbsRollDeg;
+            public int stalledWingPanelsAtPeak, maxStalledWingPanels, wingPanels;
+
+            internal void Sample(DitchingAircraft ac)
+            {
+                maxAbsRollDeg = Mathf.Max(maxAbsRollDeg, Mathf.Abs(ac.RollDeg()));
+                float sink = -ac.Rb.linearVelocity.y;
+                bool newPeak = sink > peakSinkMps;
+                float minAlpha = float.PositiveInfinity, maxAlpha = float.NegativeInfinity;
+                int stalled = 0, panels = 0;
+                foreach (var surface in ac.Surfaces)
+                {
+                    if (surface.section != Section.LeftWing && surface.section != Section.RightWing) continue;
+                    panels++;
+                    float alpha = surface.lastAlphaDeg;
+                    if (AirfoilModel.IsStalled(alpha * Mathf.Deg2Rad)) stalled++;
+                    minAlpha = Mathf.Min(minAlpha, alpha);
+                    maxAlpha = Mathf.Max(maxAlpha, alpha);
+                }
+                maxStalledWingPanels = Mathf.Max(maxStalledWingPanels, stalled);
+                if (!newPeak) return;
+
+                Vector3 velocityBody = ac.transform.InverseTransformDirection(ac.Rb.linearVelocity);
+                peakSinkMps = sink;
+                peakSinkTimeSec = ac.SimTime;
+                bodyAlphaDeg = Mathf.Atan2(-velocityBody.y, velocityBody.z) * Mathf.Rad2Deg;
+                minWingAlphaDeg = minAlpha;
+                maxWingAlphaDeg = maxAlpha;
+                stalledWingPanelsAtPeak = stalled;
+                wingPanels = panels;
+            }
         }
 
         // 한 계획을 확정한 위치부터 그 계획이 끝나거나 교체·중단된 스텝까지 잰다.
@@ -167,7 +205,8 @@ namespace Ditching.Scenario
         {
             var res = new ApproachResult { siteName = site.displayName };
 
-            var ac = DitchSimHarness.Create(def.StartPositionWorld, def.StartRotation, def.StartVelocityWorld);
+            var ac = DitchSimHarness.Create(def.StartPositionWorld, def.StartRotation, def.StartVelocityWorld,
+                                            def.AircraftOrDefault);
             res.aircraftSpec = ac.Spec;
             ac.EnsureGlidePolar();
             ac.elevatorTrimDeg = ac.BestGlideTrimDeg;
@@ -395,6 +434,8 @@ namespace Ditching.Scenario
                 if (usingDubins) tracking?.BeginIfNew(ap, new Vector2(p.x, p.z));
                 else tracking?.End();
                 DitchSimHarness.Step(ac, r);
+                if (tracking != null && !ac.HasTouched)
+                    res.envelope.Sample(ac);
                 Vector3 next = ac.Rb.worldCenterOfMass;
                 flownLen += Vector3.Distance(prevP, next);
                 prevP = next;
@@ -445,6 +486,7 @@ namespace Ditching.Scenario
                 res.committedPlanM = tracking.CommittedM;
                 res.measuredPlans = tracking.Plans;
                 res.completedPlans = tracking.Completed;
+                res.replans = Mathf.Max(0, ap.PlanRevision - 1);
             }
             if (res.overflewSite)
             {
@@ -614,6 +656,12 @@ namespace Ditching.Scenario
                             : r.endReason == ApproachEndReason.BelowSafetyAltitude ? "고도 안전 중단" : "접지";
                         sb.AppendLine($"    종료 {end}, {r.flightTime:F3}/{r.timeLimitSec:F3} s, {r.flightSteps} 스텝, " +
                                       $"위치 ({r.touchXZ.x:F1}, {r.touchXZ.y:F1}) m");
+                        var peak = r.envelope;
+                        sb.AppendLine($"    실비행 기체 {r.aircraftSpec.displayName}, {r.aircraftSpec.massKg:F0} kg / " +
+                                      $"최대 강하 {peak.peakSinkMps:F5} m/s @ {peak.peakSinkTimeSec:F5} s, " +
+                                      $"받음각 동체 {peak.bodyAlphaDeg:F4}°, 날개 {peak.minWingAlphaDeg:F4}~{peak.maxWingAlphaDeg:F4}°, " +
+                                      $"실속 패널 {peak.stalledWingPanelsAtPeak}/{peak.wingPanels} (비행 중 최대 {peak.maxStalledWingPanels}), " +
+                                      $"최대 절대 롤 {peak.maxAbsRollDeg:F3}°, 재계획 {r.replans}");
                     }
                 }
                 DitchSimHarness.SetPerturbation(1337, 0f, 0f);
@@ -853,7 +901,8 @@ namespace Ditching.Scenario
             using (DitchSimHarness.ScriptedPhysicsScope.Begin())
             {
                 DitchSimHarness.SetPerturbation(1337, 0.05f, 0f);
-                var ac = DitchSimHarness.Create(def.StartPositionWorld, def.StartRotation, def.StartVelocityWorld);
+                var ac = DitchSimHarness.Create(def.StartPositionWorld, def.StartRotation, def.StartVelocityWorld,
+                                                def.AircraftOrDefault);
                 ac.EnsureGlidePolar();
                 ac.elevatorTrimDeg = ac.BestGlideTrimDeg;
                 Physics.SyncTransforms();
