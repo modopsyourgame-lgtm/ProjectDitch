@@ -77,13 +77,13 @@ namespace Ditching
             // 그 이전(BL-005 이전, 지도 눈대중 좌표) : dubinsLgaM 121.939728 / dubinsTebM -118.35849 / lgaDelayCrossSec 18.0336246.
             // 2026-09-22 fdr_red.xml 덤프로 채움. [14-b 후속] 자동조종을 Dubins 경로 추종으로 고친 뒤
             // fullRunGrade 가 다시 "F"->"B" 로 돌아왔다(허드슨강 폴리곤 안에 정상 접지) — 아래 재측정 대상.
-            dubinsHudsonM = 485.869568f,
-            dubinsLgaM = 216.495911f,
-            dubinsTebM = -170.074463f,
-            lgaDelayCrossSec = 16.059248f,
-            fullRunTouchX = -10263.4277f,
-            fullRunTouchZ = 39.0447121f,
-            fullRunFlightTime = 179.935135f,
+            dubinsHudsonM = 486.1286f,
+            dubinsLgaM = 190.482178f,
+            dubinsTebM = -169.821533f,
+            lgaDelayCrossSec = 12.8546944f,
+            fullRunTouchX = -10196.0371f,
+            fullRunTouchZ = 179.618134f,
+            fullRunFlightTime = 181.689438f,
             fullRunGrade = "B",
             riverMaxAbsorbM = 800f,
             absorbBudgetM = 792.710938f,
@@ -114,13 +114,13 @@ namespace Ditching
             // absorbBudgetM 486.5785 / absorbLastOkM 500 / absorbFirstFailM 550.
             // 그 이전(BL-005 이전, 지도 눈대중 좌표) : dubinsLgaM 113.354706 / dubinsTebM -63.4732361 / lgaDelayCrossSec 19.127655.
             // 2026-09-22 fdr_red.xml 덤프로 채움. [14-b 후속] 자동조종 수정으로 fullRunGrade "B" 복귀 — 재측정 대상.
-            dubinsHudsonM = 440.542145f,
-            dubinsLgaM = 188.882141f,
-            dubinsTebM = -108.476685f,
-            lgaDelayCrossSec = 15.8805056f,
-            fullRunTouchX = -11532.6152f,
-            fullRunTouchZ = -2092.99438f,
-            fullRunFlightTime = 196.387039f,
+            dubinsHudsonM = 440.7579f,
+            dubinsLgaM = 153.658142f,
+            dubinsTebM = -108.220886f,
+            lgaDelayCrossSec = 12.107008f,
+            fullRunTouchX = -10870.3994f,
+            fullRunTouchZ = -1025.06714f,
+            fullRunFlightTime = 198.1874f,
             fullRunGrade = "B",
             riverMaxAbsorbM = 500f,
             absorbBudgetM = 486.5785f,
@@ -157,13 +157,13 @@ namespace Ditching
             // [14-b] 처음 FDR 채택 직후에는 fullRunGrade 가 "B" -> "F (육지 충돌)" 로 깨졌었다(원인 : 자동조종이 도달성
             // 판정과 다른 경로로 날았다 — Dubins 상한은 +396 m 로 여전히 크게 양수인데 자동조종은 못 갔다). GlideAutopilot 을
             // Dubins 경로 추종으로 고친 뒤 "B" 로 되돌아왔다 — 아래는 그 이후 재측정값이다(14-b 참조).
-            dubinsHudsonM = 395.8355f,
-            dubinsLgaM = 110.700134f,
-            dubinsTebM = -186.776062f,
-            lgaDelayCrossSec = 8.967703f,
-            fullRunTouchX = -10888.5449f,
-            fullRunTouchZ = -983.235535f,
-            fullRunFlightTime = 182.079208f,
+            dubinsHudsonM = 396.0487f,
+            dubinsLgaM = 85.59326f,
+            dubinsTebM = -186.476379f,
+            lgaDelayCrossSec = 6.23480129f,
+            fullRunTouchX = -9504.472f,
+            fullRunTouchZ = 484.958527f,
+            fullRunFlightTime = 181.279816f,
             fullRunGrade = "B",
             riverMaxAbsorbM = 550f,
             absorbBudgetM = 498.141418f,

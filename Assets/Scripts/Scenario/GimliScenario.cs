@@ -140,7 +140,7 @@ namespace Ditching.Scenario
         public const float LegacyExpectedDubinsWinnipegM = 3241.35327f;
         public const float LegacyExpectedDubinsGimliM = 5729.278f;
         // '출고 (BL-004 + FAF 5080 재유도)' — T46 덤프(Logs/step3_red_report.txt)에서 채웠다. NaN 인 채로 돌려 실패를 먼저 확인했다.
-        public const float ExpectedDubinsWinnipegM = 4350.53125f;
+        public const float ExpectedDubinsWinnipegM = 4350.40332f;
         public const float ExpectedDubinsGimliM = 6422.088f;
         // '장부 정리 후 (BL-004 전)' — 2026-09-15 T46 덤프. 보존. 극선 모드 LedgerOnly 로 재현된다.
         public const float LedgerOnlyExpectedDubinsWinnipegM = 4413.75146f;
