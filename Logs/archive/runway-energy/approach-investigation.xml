@@ -1,0 +1,442 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Failed(Child)" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-19 04:07:39Z" end-time="2026-11-19 04:08:17Z" duration="37.4959542">
+  <test-suite type="TestSuite" id="1071" name="ProjectDitch" fullname="ProjectDitch" runstate="Runnable" testcasecount="64" result="Failed" site="Child" start-time="2026-11-19 04:07:39Z" end-time="2026-11-19 04:08:17Z" duration="37.495954" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1067" name="Ditching.Tests.dll" fullname="C:/Unity/ProjectDitch/Logs/codex-t50-exit/project/Library/ScriptAssemblies/Ditching.Tests.dll" runstate="Runnable" testcasecount="64" result="Failed" site="Child" start-time="2026-11-19 04:07:39Z" end-time="2026-11-19 04:08:17Z" duration="37.487871" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="28524" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestFixture" id="1001" name="VerificationTests" fullname="VerificationTests" classname="VerificationTests" runstate="Runnable" testcasecount="64" result="Failed" site="Child" start-time="2026-11-19 04:07:39Z" end-time="2026-11-19 04:08:17Z" duration="37.485951" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1012" name="T14_FullRun" fullname="VerificationTests.T14_FullRun" methodname="T14_FullRun" classname="VerificationTests" runstate="Runnable" seed="1856600321" result="Failed" start-time="2026-11-19 04:07:39Z" end-time="2026-11-19 04:07:44Z" duration="4.872614" asserts="0">
+          <properties>
+            <property name="Order" value="103" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <failure>
+            <message><![CDATA[  허드슨 완주 — 접지 (-6645, 9385), 목표 폴리곤 안: False, 지명: 열린 수면, 등급 B (기준 B)
+  Expected: True
+  But was:  False
+]]></message>
+            <stack-trace><![CDATA[at VerificationTests.T14_FullRun () [0x0001f] in C:\Unity\ProjectDitch\Logs\codex-t50-exit\project\Assets\Tests\PlayMode\VerificationTests.cs:137
+]]></stack-trace>
+          </failure>
+          <output><![CDATA[
+IgnoreFailingMessages:true
+[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.50E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.88E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.02E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.17E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.33E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.04E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.26E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.49E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.87E+005, -2.16E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[AP-PROBE] 허드슨강 [T14] INIT bank=25.000 ld=17.494900 vref=112.2552 vtd=80.0000 faf=(-6153.628,8072.786) thr=(-6153.628,8072.786) dir=198.0000 rwLen=17700.010 fafD=5330.000 goalRequired=0.000 goalMargin=368.323 goalBudget=695.658 haveGoal=True
+[TOUCH] t=169.451s  피치=8.64deg 롤=-0.02deg 강하율=3.02m/s 대기속도=78.90m/s
+[AP-PROBE] 허드슨강 [T14] FAF planeCount=0 none
+[AP-PROBE] 허드슨강 [T14] NEAREST_FAF distance=1401.4280 t=169.4489 X=-6645.153 Z=9385.189 alt=4.478 v=78.905 course=183.989 cross=873.023 range=1096.280
+[AP-PROBE] 허드슨강 [T14] THRESHOLD planeCount=0 none
+[AP-PROBE] 허드슨강 [T14] TOUCH t=169.4509 X=-6645.164 Z=9385.032 alt=4.472 v=78.904 course=-176.065 cross=872.985 range=1096.127 visits=0 minSite=1011.846 completedAlt=0.000 completedOffset=0.000
+[STOP] t=193.662s  속도 5.00 m/s < 5 m/s.  최대감속 7.23 G
+[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.50E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.88E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.02E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.17E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.33E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.04E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.26E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.49E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.87E+005, -2.16E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[AP-PROBE] 허드슨강 [PLANNED-TARGET] INIT bank=25.000 ld=17.494900 vref=112.2552 vtd=80.0000 faf=(-7653.628,7072.786) thr=(-7653.628,7072.786) dir=198.0000 rwLen=16286.710 fafD=5330.000 goalRequired=0.000 goalMargin=168.327 goalBudget=614.874 haveGoal=True
+[AP-PROBE] 허드슨강 [PLANNED-TARGET] ENTER visit=1 t=107.6339 X=-7563.415 Z=7411.756 alt=199.942 v=109.926 course=191.973 cross=18.950 range=350.257 waterRoom=16636.980 roomH=950.962 touchdownEnergy=489.630 axis=198.000 currentHdg=-166.499
+[TOUCH] t=181.280s  피치=8.62deg 롤=-0.02deg 강하율=3.09m/s 대기속도=78.76m/s
+[AP-PROBE] 허드슨강 [PLANNED-TARGET] FAF planeCount=0 none
+[AP-PROBE] 허드슨강 [PLANNED-TARGET] NEAREST_FAF distance=22.7626 t=110.8134 X=-7631.068 Z=7069.753 alt=180.605 v=109.711 course=189.645 cross=-22.393 range=4.087
+[AP-PROBE] 허드슨강 [PLANNED-TARGET] THRESHOLD planeCount=0 none
+[AP-PROBE] 허드슨강 [PLANNED-TARGET] TOUCH t=181.2798 X=-9504.472 Z=484.959 alt=4.468 v=78.762 course=-156.882 cross=-275.494 range=-6837.339 visits=1 minSite=0.000 completedAlt=0.000 completedOffset=0.000
+[접지 후 정산] 허드슨강: 시간 상한 도달 (201.243/201.243s)
+[AP-PROBE] T14-COUNTERFACTUAL touched=True reached=True grade=B
+=== 시나리오 검증 2 : 허드슨강 완주 (승리 조건 작동 확인) ===
+플레어 개시 고도 : 30 m
+  선택 근거 : 검증 10-C 에서 측정한 P10 조건 달성 창은 8~62 m 였다.
+  30 m 는 그 창의 중앙 부근이면서, 개시 고도별 표에서 접수 강하율 3.77 m/s ·
+  속도 76.2 m/s 로 조합표 P10/R0 기준(2.76 m/s, 79.6 m/s)에 가장 가깝다.
+  20 m 가 강하율은 더 가깝지만 창 하한(8 m)에 붙어 여유가 적다.
+
+강 진입 좌표      : (0, 0)  진입 고도 0 m, t = 0.0 s
+접지 좌표         : (-6645, 9385)
+폴리곤 판정       : 폴리곤 밖 (실패)
+결과 화면 지명    : 열린 수면 (Water)
+
+강 위에서 소진    : 고도 0 m,  시간 0.0 s,  이동 0.00 km
+접수 조건         : 피치 8.64 deg, 롤 -0.02 deg, 강하율 3.02 m/s, 속도 78.9 m/s
+최대 G            : 7.23
+등급              : B
+총 비행시간       : 169.5 s
+
+
+IgnoreFailingMessages:false
+]]></output>
+        </test-case>
+        <test-case id="1032" name="T50_AutopilotReachesPositiveDubins" fullname="VerificationTests.T50_AutopilotReachesPositiveDubins" methodname="T50_AutopilotReachesPositiveDubins" classname="VerificationTests" runstate="Runnable" seed="1816223357" result="Failed" start-time="2026-11-19 04:07:44Z" end-time="2026-11-19 04:08:17Z" duration="32.592344" asserts="0">
+          <properties>
+            <property name="Order" value="123" />
+            <property name="Timeout" value="600000" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <failure>
+            <message><![CDATA[  추종·도달성 불일치
+  Expected: <empty>
+  But was:  "[허드슨/라과디아 04/22] 계획뱅크 37.50° 여유 85.6 m, 접지 True, 목표 폴리곤 안 False, 퀸즈/브루클린, 거리 15 m, 등급 F (육지 충돌)
+[김리/김리 32L] 계획뱅크 26.25° 여유 6407.1 m, 접지 True, 목표 폴리곤 안 False, 매니토바, 거리 85191 m, 등급 F (육지 충돌)
+[김리/김리 32R] 계획뱅크 26.25° 여유 6422.6 m, 접지 True, 목표 폴리곤 안 False, 매니토바, 거리 85561 m, 등급 F (육지 충돌)
+[김리/위니펙 13/31] 계획뱅크 37.50° 여유 3919.6 m, 접지 True, 목표 폴리곤 안 False, 매니토바, 거리 28609 m, 등급 F (육지 충돌)
+[김리/위니펙 18/36] 계획뱅크 26.25° 여유 4350.4 m, 접지 True, 목표 폴리곤 안 False, 열린 수면, 거리 36621 m, 등급 B
+"
+]]></message>
+            <stack-trace><![CDATA[at VerificationTests.T50_AutopilotReachesPositiveDubins () [0x001cc] in C:\Unity\ProjectDitch\Logs\codex-t50-exit\project\Assets\Tests\PlayMode\VerificationTests.cs:503
+]]></stack-trace>
+          </failure>
+          <output><![CDATA[
+IgnoreFailingMessages:true
+[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.50E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.88E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.02E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.17E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.33E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.04E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.26E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.49E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.87E+005, -2.16E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.89E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.85E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.01E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.17E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.14E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.35E+005, -1.61E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.57E+005, -1.66E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.80E+005, -1.71E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.02E+005, -1.76E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.24E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.47E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.70E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.93E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.15E+005, -2.00E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.39E+005, -2.05E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.62E+005, -2.10E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.85E+005, -2.15E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.09E+005, -2.20E+006). 경계값 사용.
+[AP-PROBE] 허드슨강 [PLANNED-TARGET] INIT bank=50.000 ld=17.495170 vref=112.4464 vtd=80.0000 faf=(-6153.628,8072.786) thr=(-6153.628,8072.786) dir=198.0000 rwLen=17700.010 fafD=5330.000 goalRequired=0.000 goalMargin=393.305 goalBudget=693.452 haveGoal=True
+[AP-PROBE] 허드슨강 [PLANNED-TARGET] ENTER visit=1 t=71.6200 X=-6185.411 Z=8171.048 alt=255.223 v=103.413 course=203.135 cross=60.592 range=83.631 waterRoom=17783.710 roomH=1016.492 touchdownEnergy=474.088 axis=198.000 currentHdg=-161.191
+[TOUCH] t=143.630s  피치=8.67deg 롤=0.00deg 강하율=2.78m/s 대기속도=79.50m/s
+[AP-PROBE] 허드슨강 [PLANNED-TARGET] FAF planeCount=0 none
+[AP-PROBE] 허드슨강 [PLANNED-TARGET] NEAREST_FAF distance=64.9831 t=72.4199 X=-6214.916 Z=8094.388 alt=244.467 v=103.619 course=198.680 cross=64.963 range=1.605
+[AP-PROBE] 허드슨강 [PLANNED-TARGET] THRESHOLD planeCount=0 none
+[AP-PROBE] 허드슨강 [PLANNED-TARGET] TOUCH t=143.6299 X=-9078.622 Z=1914.817 alt=4.478 v=79.500 course=-153.985 cross=878.918 range=-6760.449 visits=1 minSite=0.000 completedAlt=0.000 completedOffset=0.000
+[STOP] t=167.891s  속도 5.00 m/s < 5 m/s.  최대감속 7.24 G
+[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.89E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.85E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.01E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.17E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.14E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.35E+005, -1.61E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.57E+005, -1.66E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.80E+005, -1.71E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.02E+005, -1.76E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.24E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.47E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.70E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.93E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.15E+005, -2.00E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.39E+005, -2.05E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.62E+005, -2.10E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.85E+005, -2.15E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.09E+005, -2.20E+006). 경계값 사용.
+[AP-PROBE] 라과디아 04/22 [PLANNED-TARGET] INIT bank=50.000 ld=17.495170 vref=112.4464 vtd=80.0000 faf=(3399.356,5419.039) thr=(567.002,903.879) dir=212.1000 rwLen=2134.000 fafD=5330.000 goalRequired=304.656 goalMargin=82.144 goalBudget=0.000 haveGoal=True
+[TOUCH] t=139.913s  피치=8.67deg 롤=0.00deg 강하율=2.75m/s 대기속도=79.57m/s
+[AP-PROBE] 라과디아 04/22 [PLANNED-TARGET] FAF planeCount=1 t=70.4518 X=3445.838 Z=5389.881 alt=238.943 v=102.567 course=210.712 cross=-54.870 range=5330.000
+[AP-PROBE] 라과디아 04/22 [PLANNED-TARGET] NEAREST_FAF distance=54.8545 t=70.4402 X=3446.445 Z=5390.902 alt=239.051 v=102.565 course=210.683 cross=-54.842 range=5331.187
+[AP-PROBE] 라과디아 04/22 [PLANNED-TARGET] THRESHOLD planeCount=1 t=124.0733 X=538.216 Z=921.937 alt=25.772 v=86.748 course=212.266 cross=33.982 range=0.000
+[AP-PROBE] 라과디아 04/22 [PLANNED-TARGET] TOUCH t=139.9127 X=-161.545 Z=-186.443 alt=4.485 v=79.566 course=-147.734 cross=37.773 range=-1310.784 visits=0 minSite=11.482 completedAlt=238.864 completedOffset=54.898
+[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.89E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.85E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.01E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.17E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.14E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.35E+005, -1.61E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.57E+005, -1.66E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.80E+005, -1.71E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.02E+005, -1.76E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.24E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.47E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.70E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.93E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.15E+005, -2.00E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.39E+005, -2.05E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.62E+005, -2.10E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.85E+005, -2.15E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.09E+005, -2.20E+006). 경계값 사용.
+[AP-PROBE] 라과디아 13/31 [PLANNED-TARGET] INIT bank=50.000 ld=17.495170 vref=112.4464 vtd=80.0000 faf=(-4603.998,3397.509) thr=(-93.788,557.279) dir=122.2000 rwLen=2134.000 fafD=5330.000 goalRequired=304.656 goalMargin=-104.786 goalBudget=0.000 haveGoal=True
+[TOUCH] t=96.582s  피치=12.85deg 롤=-61.05deg 강하율=3.34m/s 대기속도=98.18m/s
+[AP-PROBE] 라과디아 13/31 [PLANNED-TARGET] FAF planeCount=0 none
+[AP-PROBE] 라과디아 13/31 [PLANNED-TARGET] NEAREST_FAF distance=385.9417 t=96.5798 X=-4936.612 Z=3593.262 alt=15.199 v=98.180 course=132.603 cross=11.597 range=5715.768
+[AP-PROBE] 라과디아 13/31 [PLANNED-TARGET] THRESHOLD planeCount=0 none
+[AP-PROBE] 라과디아 13/31 [PLANNED-TARGET] TOUCH t=96.5818 X=-4936.467 Z=3593.129 alt=15.192 v=98.175 course=125.365 cross=11.633 range=5715.575 visits=0 minSite=5715.768 completedAlt=0.000 completedOffset=0.000
+[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.89E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.85E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.01E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.17E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.14E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.35E+005, -1.61E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.57E+005, -1.66E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.80E+005, -1.71E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.02E+005, -1.76E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.24E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.47E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.70E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.93E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.15E+005, -2.00E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.39E+005, -2.05E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.62E+005, -2.10E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.85E+005, -2.15E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.09E+005, -2.20E+006). 경계값 사용.
+[AP-PROBE] 테터보로 06/24 [PLANNED-TARGET] INIT bank=45.000 ld=17.495170 vref=112.4464 vtd=80.0000 faf=(-10928.760,12514.020) thr=(-14895.940,8954.469) dir=228.1000 rwLen=1833.000 fafD=5330.000 goalRequired=304.656 goalMargin=-189.037 goalBudget=0.000 haveGoal=True
+[TOUCH] t=134.939s  피치=8.67deg 롤=0.01deg 강하율=2.74m/s 대기속도=79.58m/s
+[AP-PROBE] 테터보로 06/24 [PLANNED-TARGET] FAF planeCount=1 t=131.2580 X=-11641.910 Z=13308.840 alt=13.585 v=80.811 course=275.315 cross=1067.861 range=5330.000
+[AP-PROBE] 테터보로 06/24 [PLANNED-TARGET] NEAREST_FAF distance=725.5928 t=121.8097 X=-10862.370 Z=13236.570 alt=25.658 v=85.197 course=275.313 cross=493.461 range=5861.959
+[AP-PROBE] 테터보로 06/24 [PLANNED-TARGET] THRESHOLD planeCount=0 none
+[AP-PROBE] 테터보로 06/24 [PLANNED-TARGET] TOUCH t=134.9385 X=-11935.740 Z=13335.810 alt=4.483 v=79.581 course=-84.670 cross=1284.167 range=5129.310 visits=0 minSite=5282.156 completedAlt=0.000 completedOffset=0.000
+[STOP] t=159.209s  속도 5.00 m/s < 5 m/s.  최대감속 7.21 G
+[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.89E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.85E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.01E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.17E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.14E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.35E+005, -1.61E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.57E+005, -1.66E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.80E+005, -1.71E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.02E+005, -1.76E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.24E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.47E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.70E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.93E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.15E+005, -2.00E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.39E+005, -2.05E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.62E+005, -2.10E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.85E+005, -2.15E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.09E+005, -2.20E+006). 경계값 사용.
+[AP-PROBE] 테터보로 01/19 [PLANNED-TARGET] INIT bank=50.000 ld=17.495170 vref=112.4464 vtd=80.0000 faf=(-15020.890,14054.310) thr=(-15318.420,8732.620) dir=183.2000 rwLen=2133.000 fafD=5330.000 goalRequired=304.656 goalMargin=-537.590 goalBudget=0.000 haveGoal=True
+[TOUCH] t=131.592s  피치=8.71deg 롤=0.00deg 강하율=2.56m/s 대기속도=79.96m/s
+[AP-PROBE] 테터보로 01/19 [PLANNED-TARGET] FAF planeCount=0 none
+[AP-PROBE] 테터보로 01/19 [PLANNED-TARGET] NEAREST_FAF distance=4033.1970 t=131.5897 X=-11044.440 Z=14728.520 alt=4.499 v=79.965 course=302.491 cross=-3932.611 range=6225.126
+[AP-PROBE] 테터보로 01/19 [PLANNED-TARGET] THRESHOLD planeCount=0 none
+[AP-PROBE] 테터보로 01/19 [PLANNED-TARGET] TOUCH t=131.5917 X=-11044.580 Z=14728.600 alt=4.494 v=79.964 course=-57.512 cross=-3932.472 range=6225.205 visits=0 minSite=7154.109 completedAlt=0.000 completedOffset=0.000
+[STOP] t=155.904s  속도 5.00 m/s < 5 m/s.  최대감속 7.29 G
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-8.02E+004, -8.50E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.77E+005, -8.75E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.75E+005, -9.00E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.73E+005, -9.25E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.72E+005, -9.50E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.70E+005, -9.75E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-6.70E+005, -9.99E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.69E+005, -1.02E+007). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-8.69E+005, -1.05E+007). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.70E+005, -1.07E+007). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.07E+006, -1.10E+007). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.17E+006, -1.12E+007). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.22E+004, -8.47E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.69E+005, -8.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.67E+005, -8.97E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.65E+005, -9.22E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.63E+005, -9.47E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.62E+005, -9.72E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-6.62E+005, -9.97E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.61E+005, -1.02E+007). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-8.61E+005, -1.05E+007). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.62E+005, -1.07E+007). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.06E+006, -1.10E+007). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.16E+006, -1.12E+007). 경계값 사용.
+[AP-PROBE] 김리 32L [PLANNED-TARGET] INIT bank=35.000 ld=16.672390 vref=160.9066 vtd=63.6000 faf=(3030.473,-5312.984) thr=(513.543,-900.337) dir=330.3000 rwLen=2073.000 fafD=5080.000 goalRequired=304.695 goalMargin=6401.556 goalBudget=0.000 haveGoal=True
+[TOUCH] t=1515.975s  피치=8.51deg 롤=0.00deg 강하율=2.06m/s 대기속도=63.29m/s
+[AP-PROBE] 김리 32L [PLANNED-TARGET] FAF planeCount=1 t=587.2906 X=3012.645 Z=-5323.154 alt=5143.060 v=113.048 course=329.402 cross=-20.525 range=5080.000
+[AP-PROBE] 김리 32L [PLANNED-TARGET] NEAREST_FAF distance=20.5245 t=587.2906 X=3012.646 Z=-5323.156 alt=5143.060 v=113.048 course=329.409 cross=-20.525 range=5080.003
+[AP-PROBE] 김리 32L [PLANNED-TARGET] THRESHOLD planeCount=1 t=632.0831 X=490.025 Z=-913.751 alt=4817.833 v=114.159 course=330.298 cross=-27.075 range=0.000
+[AP-PROBE] 김리 32L [PLANNED-TARGET] TOUCH t=1515.9750 X=-42753.730 Z=74882.070 alt=5.790 v=63.293 course=-29.701 cross=-36.261 range=-87264.130 visits=0 minSite=4.075 completedAlt=5142.899 completedOffset=20.683
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.22E+004, -8.47E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.69E+005, -8.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.67E+005, -8.97E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.65E+005, -9.22E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.63E+005, -9.47E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.62E+005, -9.72E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-6.62E+005, -9.97E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.61E+005, -1.02E+007). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-8.61E+005, -1.05E+007). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.62E+005, -1.07E+007). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.06E+006, -1.10E+007). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.16E+006, -1.12E+007). 경계값 사용.
+[AP-PROBE] 김리 32R [PLANNED-TARGET] INIT bank=35.000 ld=16.672390 vref=160.9066 vtd=63.6000 faf=(3291.473,-5163.984) thr=(774.543,-751.337) dir=330.3000 rwLen=2073.000 fafD=5080.000 goalRequired=304.695 goalMargin=6417.066 goalBudget=0.000 haveGoal=True
+[TOUCH] t=1516.789s  피치=8.51deg 롤=0.00deg 강하율=2.06m/s 대기속도=63.29m/s
+[AP-PROBE] 김리 32R [PLANNED-TARGET] FAF planeCount=1 t=584.9068 X=3268.169 Z=-5177.277 alt=5163.635 v=113.408 course=332.299 cross=-26.829 range=5080.000
+[AP-PROBE] 김리 32R [PLANNED-TARGET] NEAREST_FAF distance=26.8231 t=584.9083 X=3268.091 Z=-5177.128 alt=5163.622 v=113.407 course=332.299 cross=-26.823 range=5079.833
+[AP-PROBE] 김리 32R [PLANNED-TARGET] THRESHOLD planeCount=1 t=629.6823 X=808.794 Z=-731.800 alt=4838.937 v=114.251 course=330.335 cross=39.431 range=0.000
+[AP-PROBE] 김리 32R [PLANNED-TARGET] TOUCH t=1516.7890 X=-42617.200 Z=75385.770 alt=5.791 v=63.290 course=-29.701 cross=31.363 range=-87633.910 visits=0 minSite=16.432 completedAlt=5163.622 completedOffset=26.823
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.22E+004, -8.47E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.69E+005, -8.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.67E+005, -8.97E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.65E+005, -9.22E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.63E+005, -9.47E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.62E+005, -9.72E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-6.62E+005, -9.97E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.61E+005, -1.02E+007). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-8.61E+005, -1.05E+007). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.62E+005, -1.07E+007). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.06E+006, -1.10E+007). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.16E+006, -1.12E+007). 경계값 사용.
+[AP-PROBE] 위니펙 13/31 [PLANNED-TARGET] INIT bank=50.000 ld=16.672390 vref=160.9066 vtd=63.6000 faf=(-9328.796,-85114.320) thr=(-12793.350,-81399.050) dir=317.0000 rwLen=2650.009 fafD=5080.000 goalRequired=304.695 goalMargin=3913.952 goalBudget=0.000 haveGoal=True
+[AP-PROBE] 위니펙 13/31 [PLANNED-TARGET] ENTER visit=1 t=1044.7570 X=-12787.340 Z=-81391.030 alt=1656.459 v=95.291 course=316.997 cross=9.858 range=-1.768
+[AP-PROBE] 위니펙 13/31 [PLANNED-TARGET] EXIT visit=1 t=1072.7040 X=-14593.790 Z=-79453.950 alt=1503.070 v=94.721 course=316.998 cross=9.798 range=-2650.453
+[TOUCH] t=1394.475s  피치=8.51deg 롤=0.01deg 강하율=2.06m/s 대기속도=63.28m/s
+[AP-PROBE] 위니펙 13/31 [PLANNED-TARGET] FAF planeCount=1 t=991.2997 X=-9313.747 Z=-85100.290 alt=1965.833 v=95.162 course=315.147 cross=20.579 range=5080.000
+[AP-PROBE] 위니펙 13/31 [PLANNED-TARGET] NEAREST_FAF distance=20.5642 t=991.3047 X=-9314.083 Z=-85099.950 alt=1965.802 v=95.161 course=315.147 cross=20.563 range=5079.525
+[AP-PROBE] 위니펙 13/31 [PLANNED-TARGET] THRESHOLD planeCount=1 t=1044.7380 X=-12786.140 Z=-81392.320 alt=1656.563 v=95.291 course=316.997 cross=9.861 range=-0.002
+[AP-PROBE] 위니펙 13/31 [PLANNED-TARGET] TOUCH t=1394.4750 X=-34099.420 Z=-58526.300 alt=5.789 v=63.275 course=-43.003 cross=16.894 range=-31258.770 visits=1 minSite=0.000 completedAlt=1965.802 completedOffset=20.564
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.22E+004, -8.47E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.69E+005, -8.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.67E+005, -8.97E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.65E+005, -9.22E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.63E+005, -9.47E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.62E+005, -9.72E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-6.62E+005, -9.97E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.61E+005, -1.02E+007). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-8.61E+005, -1.05E+007). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.62E+005, -1.07E+007). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.06E+006, -1.10E+007). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.16E+006, -1.12E+007). 경계값 사용.
+[AP-PROBE] 위니펙 18/36 [PLANNED-TARGET] INIT bank=35.000 ld=16.672390 vref=160.9066 vtd=63.6000 faf=(-12481.370,-73051.790) thr=(-13302.310,-78065.020) dir=189.3000 rwLen=3350.004 fafD=5080.000 goalRequired=304.695 goalMargin=4345.329 goalBudget=0.000 haveGoal=True
+[TOUCH] t=1415.912s  피치=8.52deg 롤=0.00deg 강하율=2.04m/s 대기속도=63.32m/s
+[AP-PROBE] 위니펙 18/36 [PLANNED-TARGET] FAF planeCount=1 t=924.0329 X=-12483.170 Z=-73051.490 alt=2471.301 v=97.749 course=191.286 cross=1.829 range=5080.000
+[AP-PROBE] 위니펙 18/36 [PLANNED-TARGET] NEAREST_FAF distance=1.9466 t=924.0391 X=-12483.290 Z=-73052.090 alt=2471.250 v=97.750 course=191.286 cross=1.850 range=5079.396
+[AP-PROBE] 위니펙 18/36 [PLANNED-TARGET] THRESHOLD planeCount=1 t=976.1205 X=-13237.920 Z=-78075.560 alt=2154.051 v=97.983 course=189.290 cross=-65.250 range=-0.002
+[AP-PROBE] 위니펙 18/36 [PLANNED-TARGET] TOUCH t=1415.9120 X=-19694.000 Z=-117521.400 alt=5.793 v=63.316 course=-170.710 cross=-68.622 range=-39970.700 visits=0 minSite=34.750 completedAlt=2471.250 completedOffset=1.947
+[STOP] t=1437.076s  속도 5.00 m/s < 5 m/s.  최대감속 6.20 G
+=== T50 계획뱅크 도달성 및 확정 경로 추종 품질 ===
+  각 후보에서 최대뱅크 판정과 계획뱅크 판정을 나란히 잰다. 최대뱅크 후보 20~50°의 75 %로 계획한다.
+  확정부터 종료·교체·추종 중단까지 수평 비행거리 / 같은 구간의 확정 경로 길이. 부분 계획은 종료점 투영까지.
+  전체 후보 추종 품질을 표시한다. 계획 여유 양수 후보에는 목표 접지와 길이비 ≤ 1.15를 요구한다.
+
+--- 허드슨 ---
+  허드슨강               최대뱅크 판정 395.836 m @ 40.00° / 계획뱅크 판정 396.049 m @ 37.50° (조종 상한 50°)
+    -> 접지 / 목표 폴리곤 안, 허드슨강, 목표까지 0 m, 등급 B / 추종 1.020 (7854.9/7697.3 m), 완주 계획 0/1, 확정한 전체 길이 7777.9 m
+    종료 접지, 143.630/200.767 s, 30755 스텝, 위치 (-9078.6, 1914.8) m
+    실비행 기체 A320급 근사 (박스 프리미티브), 60000 kg / 최대 강하 13.93916 m/s @ 63.30126 s, 받음각 동체 10.3163°, 날개 5.3234~14.7994°, 실속 패널 0/12 (비행 중 최대 2), 최대 절대 롤 50.484°, 재계획 1
+  라과디아 04/22         최대뱅크 판정 110.700 m @ 45.00° / 계획뱅크 판정 85.593 m @ 37.50° (조종 상한 50°)
+    -> 접지 / 목표 폴리곤 밖, 퀸즈/브루클린, 목표까지 15 m, 등급 F (육지 충돌) / 추종 1.030 (7690.0/7467.9 m), 완주 계획 1/1, 확정한 전체 길이 7467.9 m
+    종료 접지, 139.913/200.767 s, 30399 스텝, 위치 (-161.5, -186.4) m
+    실비행 기체 A320급 근사 (박스 프리미티브), 60000 kg / 최대 강하 14.16727 m/s @ 67.34071 s, 받음각 동체 11.2541°, 날개 7.5861~14.5090°, 실속 패널 0/12 (비행 중 최대 2), 최대 절대 롤 50.249°, 재계획 0
+    활주로 최근접 11.5 m @ 고도 25.8 m / FAF부터 진입단까지 5330 m, 활주로 길이 2134 m
+    마지막 계획 완료 고도 238.9 m, FAF에서 54.9 m, FAF 필요 고도 304.7 m
+  라과디아 13/31         최대뱅크 판정 -80.217 m @ 50.00° / 계획뱅크 판정 -101.407 m @ 37.50° (조종 상한 50°)
+    -> 접지 / 목표 폴리곤 밖, 맨해튼, 목표까지 5716 m, 등급 F (육지 충돌) / 추종 1.022 (10051.5/9834.2 m), 완주 계획 0/1, 확정한 전체 길이 10507.9 m
+    종료 접지, 96.582/200.767 s, 9505 스텝, 위치 (-4936.5, 3593.1) m
+    실비행 기체 A320급 근사 (박스 프리미티브), 60000 kg / 최대 강하 14.14520 m/s @ 81.03841 s, 받음각 동체 11.3775°, 날개 6.7668~15.5513°, 실속 패널 2/12 (비행 중 최대 10), 최대 절대 롤 61.029°, 재계획 1
+    활주로 최근접 5715.8 m @ 고도 15.2 m / FAF부터 진입단까지 5330 m, 활주로 길이 2134 m
+  테터보로 06/24         최대뱅크 판정 -186.776 m @ 35.00° / 계획뱅크 판정 -186.476 m @ 33.75° (조종 상한 45°)
+    -> 접지 / 목표 폴리곤 밖, 열린 수면, 목표까지 5282 m, 등급 B / 추종 1.005 (11277.1/11222.2 m), 완주 계획 0/1, 확정한 전체 길이 13043.5 m
+    종료 접지, 134.939/229.669 s, 24300 스텝, 위치 (-11935.7, 13335.8) m
+    실비행 기체 A320급 근사 (박스 프리미티브), 60000 kg / 최대 강하 11.01152 m/s @ 112.48280 s, 받음각 동체 9.1859°, 날개 6.0754~11.9985°, 실속 패널 0/12 (비행 중 최대 10), 최대 절대 롤 45.230°, 재계획 0
+    활주로 최근접 5282.2 m @ 고도 4.5 m / FAF부터 진입단까지 5330 m, 활주로 길이 1833 m
+  테터보로 01/19         최대뱅크 판정 -532.193 m @ 40.00° / 계획뱅크 판정 -534.683 m @ 37.50° (조종 상한 50°)
+    -> 접지 / 목표 폴리곤 밖, 열린 수면, 목표까지 7154 m, 등급 B / 추종 1.005 (11021.9/10965.7 m), 완주 계획 0/1, 확정한 전체 길이 18606.3 m
+    종료 접지, 131.592/299.204 s, 23373 스텝, 위치 (-11044.6, 14728.6) m
+    실비행 기체 A320급 근사 (박스 프리미티브), 60000 kg / 최대 강하 11.61549 m/s @ 16.78019 s, 받음각 동체 8.1054°, 날개 4.0160~11.7321°, 실속 패널 0/12 (비행 중 최대 11), 최대 절대 롤 50.249°, 재계획 1
+    활주로 최근접 7154.1 m @ 고도 4.5 m / FAF부터 진입단까지 5330 m, 활주로 길이 2133 m
+--- 김리 ---
+  김리 32L             최대뱅크 판정 6406.566 m @ 25.00° / 계획뱅크 판정 6407.075 m @ 26.25° (조종 상한 35°)
+    -> 접지 / 목표 폴리곤 밖, 매니토바, 목표까지 85191 m, 등급 F (육지 충돌) / 추종 1.002 (81292.9/81140.4 m), 완주 계획 1/2, 확정한 전체 길이 158784.0 m
+    종료 접지, 1515.975/3051.128 s, 99805 스텝, 위치 (-42753.7, 74882.1) m
+    실비행 기체 B767-200급 근사 (박스 프리미티브), 88000 kg / 최대 강하 12.54007 m/s @ 193.00440 s, 받음각 동체 7.5007°, 날개 1.6331~13.1232°, 실속 패널 0/16 (비행 중 최대 0), 최대 절대 롤 35.311°, 재계획 1
+    활주로 최근접 4.1 m @ 고도 4817.8 m / FAF부터 진입단까지 5080 m, 활주로 길이 2073 m
+    마지막 계획 완료 고도 5142.9 m, FAF에서 20.7 m, FAF 필요 고도 304.7 m
+  김리 32R             최대뱅크 판정 6422.088 m @ 25.00° / 계획뱅크 판정 6422.585 m @ 26.25° (조종 상한 35°)
+    -> 접지 / 목표 폴리곤 밖, 매니토바, 목표까지 85561 m, 등급 F (육지 충돌) / 추종 1.002 (81033.0/80881.9 m), 완주 계획 1/2, 확정한 전체 길이 158255.4 m
+    종료 접지, 1516.789/3051.128 s, 99852 스텝, 위치 (-42617.2, 75385.8) m
+    실비행 기체 B767-200급 근사 (박스 프리미티브), 88000 kg / 최대 강하 12.65917 m/s @ 199.84590 s, 받음각 동체 7.5518°, 날개 1.6801~13.1731°, 실속 패널 0/16 (비행 중 최대 0), 최대 절대 롤 35.311°, 재계획 1
+    활주로 최근접 16.4 m @ 고도 4838.9 m / FAF부터 진입단까지 5080 m, 활주로 길이 2073 m
+    마지막 계획 완료 고도 5163.6 m, FAF에서 26.8 m, FAF 필요 고도 304.7 m
+  위니펙 13/31          최대뱅크 판정 3920.254 m @ 40.00° / 계획뱅크 판정 3919.598 m @ 37.50° (조종 상한 50°)
+    -> 접지 / 목표 폴리곤 밖, 매니토바, 목표까지 28609 m, 등급 F (육지 충돌) / 추종 1.000 (122124.0/122067.1 m), 완주 계획 1/1, 확정한 전체 길이 122067.1 m
+    종료 접지, 1394.475/3051.128 s, 93763 스텝, 위치 (-34099.4, -58526.3) m
+    실비행 기체 B767-200급 근사 (박스 프리미티브), 88000 kg / 최대 강하 12.60062 m/s @ 195.98500 s, 받음각 동체 7.5711°, 날개 1.7540~13.1410°, 실속 패널 0/16 (비행 중 최대 0), 최대 절대 롤 47.910°, 재계획 0
+    활주로 최근접 0.0 m @ 고도 1656.5 m / FAF부터 진입단까지 5080 m, 활주로 길이 2650 m
+    마지막 계획 완료 고도 1965.8 m, FAF에서 20.6 m, FAF 필요 고도 304.7 m
+    폴리곤 진입 1044.8 s @ 고도 1656.5 m
+    첫 폴리곤 이탈 1072.7 s @ 고도 1503.1 m
+  위니펙 18/36          최대뱅크 판정 4350.531 m @ 25.00° / 계획뱅크 판정 4350.403 m @ 26.25° (조종 상한 35°)
+    -> 접지 / 목표 폴리곤 밖, 열린 수면, 목표까지 36621 m, 등급 B / 추종 1.000 (116002.5/115951.3 m), 완주 계획 1/1, 확정한 전체 길이 115951.3 m
+    종료 접지, 1415.912/3051.128 s, 94786 스텝, 위치 (-19694.0, -117521.4) m
+    실비행 기체 B767-200급 근사 (박스 프리미티브), 88000 kg / 최대 강하 12.61773 m/s @ 204.16680 s, 받음각 동체 7.5876°, 날개 1.8320~13.0932°, 실속 패널 0/16 (비행 중 최대 0), 최대 절대 롤 32.295°, 재계획 0
+    활주로 최근접 34.7 m @ 고도 2154.0 m / FAF부터 진입단까지 5080 m, 활주로 길이 3350 m
+    마지막 계획 완료 고도 2471.3 m, FAF에서 1.9 m, FAF 필요 고도 304.7 m
+
+
+IgnoreFailingMessages:false
+[Report] C:\Unity\ProjectDitch\Logs\codex-t50-exit\project\verification_report.txt
+Saving results to: C:/Users/jongh/AppData/LocalLow/DefaultCompany/ProjectDitch\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
