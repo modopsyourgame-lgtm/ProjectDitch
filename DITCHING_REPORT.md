@@ -1899,3 +1899,21 @@ T53의 수정 전 라과디아 04/22 실행에서 첫 RSR 완주 뒤 81.4초에 
 `DubinsReachability.EvaluateSite`의 활주로 여유는 FAF까지 필요한 최소 에너지를 평가한다. `GlideAutopilot`은 계획 완료 후 목표 기수를 유지한다. 네 비행 모두 계획을 완료했지만 FAF에서 1.66~4.86km의 초과 고도가 남아 짧은 최종 접근에서 이를 소진하지 못했다. 위니펙 13/31은 폴리곤을 직접 통과하고도 1.50km 고도로 이탈했다. 나머지 세 후보는 수평 항적도 폴리곤에 들어가지 않았다. 위니펙 18/36의 B 등급은 접지점이 지형 정의 남쪽 경계를 벗어나 `TerrainField.Classify`의 열린 수면 기본값으로 분류된 결과다. T50은 네 후보 모두 실패로 기록한다.
 
 근거 — `Logs/archive/scenario-aircraft/aircraft-after.xml`, `Logs/archive/scenario-aircraft/b767-approach.xml`.
+
+### 17-4. 전체 PlayMode 회귀
+
+Unity 6000.3.14f1 창 모드에서 필터 없이 64건을 실행했다. **57건 통과, 7건 실패, 스킵 0건**이었다. IMGUI를 읽는 T37·T38과 새 기체 단언 T54 두 건도 통과했다. T53은 라과디아 04/22에서 계획 1/1, 접지 좌표 (−161.5, −186.4)m, 목표 밖 15.3m를 재현했다. 전체 실행의 T50 계측 행 9개는 17-2의 수정 후 실행과 일치했다.
+
+| 실패한 테스트 | 사유 |
+|---|---|
+| `T14_FullRun` | 허드슨 목표 폴리곤 밖 열린 수면에 (−6645, 9385)m로 접지했다. 등급은 B였다. |
+| `T49_StartStateSensitivity` | 라과디아 지연 교차 6.23480초가 황금값 8.96770초와 다르다. |
+| `T50_AutopilotReachesPositiveDubins` | 계획뱅크 여유가 양수인 라과디아 04/22와 김리·위니펙 네 후보가 모두 목표 폴리곤 밖에 접지했다. |
+| `T41_GoldenCompare` | A320 출고 극선의 Dubins 여유 3개, 지연 교차, 허드슨 완주 좌표 2개와 비행 시간 등 7개 항목이 황금값과 다르다. |
+| `T41L_GoldenLegacyReproduce` | 이전 극선에서 같은 7개 항목이 황금값과 다르다. |
+| `T41M_GoldenLedgerOnlyReproduce` | 장부 정리 후 극선에서 같은 7개 항목과 허드슨 완주 등급(B 기준, F 측정)이 황금값과 다르다. |
+| `T46_GimliDubinsReachability` | 위니펙 계획뱅크 여유 4350.40332m가 황금값 4350.53125m와 다르다. |
+
+기체 전달 전 커밋 `e05a3fa`의 별도 실행을 대조했다. T41·T41L·T41M의 27개씩 81개 측정값과 T46·T49의 실패 수치는 모두 기체 전달 전후가 일치했다. T14의 접지 실패도 재현했다. 저장된 황금값과 판정 기준을 유지했다. `golden-comparison.csv`에 보존된 황금값과 기체 전달 전후의 측정값을 나란히 기록했다.
+
+근거 — `Logs/archive/scenario-aircraft/playmode.xml.gz`, `Logs/archive/scenario-aircraft/golden-before.xml.gz`, `Logs/archive/scenario-aircraft/remaining-before.xml.gz`, `Logs/archive/scenario-aircraft/golden-comparison.csv`.
