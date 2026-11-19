@@ -117,7 +117,7 @@ namespace Ditching.Scenario
         // 오차 ψ 를 구하고, 뱅크 지령 = (그 지점 경로 곡률이 요구하는 순뱅크) + (e·ψ 되먹임 보정)
         // 으로 조종한다. 경로는 e 가 임계를 넘을 때만 다시 푼다 — 더는 주기적으로 재계산하지 않는다.
         // "첫 세그먼트 거의 끝" 같은 조기 전환 판정도 없앴다 — 진행도(along, 세그먼트 끝 도달)로
-        // 다음 세그먼트로 넘어가고, 마지막 세그먼트를 다 지나면 방위 추종으로 마무리한다.
+        // 다음 세그먼트로 넘어가고, 마지막 세그먼트를 다 지나면 최종 접근으로 인계한다.
         //
         // 되먹임 게인 유도 : 소각 근사로
         //   e_dot = V ψ,   ψ_dot = (g/V)(Kx e + Kpsi ψ_ctrl)   [ψ_ctrl = 경로기수 - 현재기수]
@@ -272,7 +272,7 @@ namespace Ditching.Scenario
 
         /// <summary>목표(goalXZ, goalHeadingDeg)까지 Dubins 경로를 한 번 확정하고, 그 고정 경로를
         /// 횡방향 편차·진행방향 오차로 추종한다. 편차가 임계를 넘을 때만 다시 확정한다.</summary>
-        public void SteerAlongDubins(Vector2 goalXZ, float goalHeadingDeg)
+        public void SteerAlongDubins(Vector2 goalXZ, float goalHeadingDeg, bool trackFinalCenterline = false)
         {
             TrackingCommittedPlan = false;
             Vector3 p3 = ac.Rb.worldCenterOfMass;
@@ -286,7 +286,7 @@ namespace Ditching.Scenario
 
             if (committedPathComplete)
             {
-                SteerToHeading(goalHeadingDeg);
+                SteerFinal(goalXZ, goalHeadingDeg, trackFinalCenterline);
                 return;
             }
 
@@ -312,7 +312,7 @@ namespace Ditching.Scenario
             if (committedSegIdx == committedPath.Length - 1 && alongM >= seg.length)
             {
                 committedPathComplete = true;
-                SteerToHeading(goalHeadingDeg);
+                SteerFinal(goalXZ, goalHeadingDeg, trackFinalCenterline);
                 return;
             }
 
@@ -342,6 +342,24 @@ namespace Ditching.Scenario
             float bankCmd = Mathf.Clamp(bankFfDeg + bankFbDeg, -maxBankDeg, maxBankDeg);
             TrackingCommittedPlan = true;
             ApplyBankCommand(bankCmd);
+        }
+
+        internal void SteerFinal(Vector2 lineOriginXZ, float headingDeg, bool trackCenterline)
+        {
+            if (!trackCenterline)
+            {
+                SteerToHeading(headingDeg);
+                return;
+            }
+
+            Vector3 position = ac.Rb.worldCenterOfMass;
+            float headingRad = headingDeg * Mathf.Deg2Rad;
+            Vector2 left = new Vector2(-Mathf.Cos(headingRad), Mathf.Sin(headingRad));
+            float crossTrackM = Vector2.Dot(new Vector2(position.x, position.z) - lineOriginXZ, left);
+            // 기존 유도 시간만큼 전방의 중심선을 조준하고 방위 유지 루프를 사용한다.
+            float lookAheadM = Mathf.Max(1f, ac.Airspeed) * GuidanceSettlingTimeSec;
+            float interceptDeg = Mathf.Atan2(crossTrackM, lookAheadM) * Mathf.Rad2Deg;
+            SteerToHeading(headingDeg + interceptDeg);
         }
 
         /// <summary>플레어. 목표 피치를 유지하고 롤은 수평으로.</summary>

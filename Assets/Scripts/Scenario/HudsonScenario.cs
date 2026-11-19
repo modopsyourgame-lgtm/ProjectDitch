@@ -212,6 +212,7 @@ namespace Ditching.Scenario
             d.polygons.Add(new TerrainPolygon
             {
                 displayName = "라과디아 04/22",
+                trackFinalCenterline = true,
                 siteGroup = "라과디아",
                 kind = TerrainKind.Runway,
                 isLandingSite = true,

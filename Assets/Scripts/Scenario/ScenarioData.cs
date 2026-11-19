@@ -123,6 +123,8 @@ namespace Ditching.Scenario
         public float preferredHeadingDeg;
         [Tooltip("이 후보지 전용 FAF 거리 [m]. 0 이면 ScenarioDefinition.finalApproachFixDistanceM 을 쓴다.")]
         public float fafDistanceOverrideM = 0f;
+        [Tooltip("검증 자동조종에서 Dubins 경로를 마친 뒤 활주로 중심선을 추종한다.")]
+        public bool trackFinalCenterline;
         [Tooltip("true 면 아래 color 를 쓰고, false 면 ScenarioDefinition.palette 의 종류별 색을 쓴다.")]
         public bool overrideColor = false;
         public Color color = Color.gray;

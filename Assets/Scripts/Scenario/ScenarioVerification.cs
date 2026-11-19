@@ -370,6 +370,7 @@ namespace Ditching.Scenario
             var tracking = measureDubinsTracking ? new DubinsTracking() : null;
             var trace = runwayTrace != null && haveGoal && site.kind == TerrainKind.Runway
                 ? new RunwayTrace(thrXZ, landDirXZ, fafD, runwayTrace) : null;
+            bool trackFinalCenterline = haveGoal && site.kind == TerrainKind.Runway && site.trackFinalCenterline;
             float stepStartTime = 0f;
 
             float planLengthM = goal.pathLengthM;
@@ -468,6 +469,11 @@ namespace Ditching.Scenario
                             siteCenterline, cp, lockedAxisDir, RiverCapacityVerification.LookAheadM);
                         ap.SteerToHeading(GlideAutopilot.HeadingToward(p, new Vector3(aim.x, 0f, aim.y)));
                     }
+                    else if (trackFinalCenterline && ap.PlanComplete)
+                    {
+                        ap.SteerFinal(targetXZ, goalHeadingDeg, true);
+                        mode = "FinalCenterline";
+                    }
                     else
                     {
                         ap.SteerToHeading(lockedHeading);
@@ -504,9 +510,10 @@ namespace Ditching.Scenario
                             }
                         }
                     }
-                    ap.SteerAlongDubins(targetXZ, goalHeadingDeg);
+                    ap.SteerAlongDubins(targetXZ, goalHeadingDeg, trackFinalCenterline);
                     usingDubins = ap.TrackingCommittedPlan;
-                    mode = usingDubins ? "Dubins" : ap.PlanComplete ? "FinalHeading" : "Fallback";
+                    mode = usingDubins ? "Dubins" : ap.PlanComplete
+                        ? (trackFinalCenterline ? "FinalCenterline" : "FinalHeading") : "Fallback";
                 }
 
                 if (usingDubins) tracking?.BeginIfNew(ap, new Vector2(p.x, p.z));
