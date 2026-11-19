@@ -261,7 +261,8 @@ namespace Ditching.Scenario
                                                  float maxBankDeg = 25f, System.Action<string> diagnosticLog = null,
                                                  bool measureDubinsTracking = false, bool useMaximumBankForTarget = false,
                                                  bool? useScenarioPoseForTarget = null,
-                                                 System.Action<string> runwayTrace = null)
+                                                 System.Action<string> runwayTrace = null,
+                                                 bool separateLandingBudget = false)
         {
             var res = new ApproachResult { siteName = site.displayName };
 
@@ -598,16 +599,18 @@ namespace Ditching.Scenario
             if (res.touched && res.touchKind != TerrainKind.Land)
             {
                 ac.pitchInput = ac.rollInput = ac.yawInput = 0f;
+                // 완주 시험에서는 접근에 쓴 시간이 접지 후 정지 검증의 시간을 깎지 않게 한다.
+                float landingDeadline = separateLandingBudget ? res.flightTime + res.timeLimitSec : res.timeLimitSec;
                 float stopT = -1f;
-                while (ac.SimTime < res.timeLimitSec)
+                while (ac.SimTime < landingDeadline)
                 {
                     DitchSimHarness.Step(ac, r);
                     if (ac.HasStopped) { if (stopT < 0f) stopT = ac.SimTime; if (ac.SimTime - stopT > 1f) break; }
                 }
-                res.postLandingTimeLimited = ac.SimTime >= res.timeLimitSec &&
+                res.postLandingTimeLimited = ac.SimTime >= landingDeadline &&
                     (stopT < 0f || ac.SimTime - stopT <= 1f);
                 if (res.postLandingTimeLimited)
-                    Debug.Log($"[접지 후 정산] {site.displayName}: 시간 상한 도달 ({ac.SimTime:F3}/{res.timeLimitSec:F3}s)");
+                    Debug.Log($"[접지 후 정산] {site.displayName}: 시간 상한 도달 ({ac.SimTime:F3}/{landingDeadline:F3}s)");
             }
             DitchSimHarness.Collect(ac, r);
             res.maxG = r.maxG;
@@ -944,8 +947,9 @@ namespace Ditching.Scenario
             using (DitchSimHarness.ScriptedPhysicsScope.Begin())
             {
                 DitchSimHarness.SetPerturbation(1337, 0.05f, 0f);
-                // T14와 완주 황금값은 14-11과 같은 목표 선택 조건에서 회귀를 검사한다.
-                var r = FlyStraight(def, hudson, true, flareAlt, useMaximumBankForTarget: true);
+                // 시작 자세는 기존 시나리오 값으로 고정하고, 목표 평가와 추종의 계획뱅크를 맞춘다.
+                var r = FlyStraight(def, hudson, true, flareAlt, useScenarioPoseForTarget: true,
+                    separateLandingBudget: true);
                 success = r.touched && r.reached;
                 result = r;
 
@@ -957,6 +961,8 @@ namespace Ditching.Scenario
                 sb.AppendLine();
                 sb.AppendLine($"강 진입 좌표      : ({r.enterXZ.x:F0}, {r.enterXZ.y:F0})  진입 고도 {r.altitudeOverSite:F0} m, t = {r.enterTime:F1} s");
                 sb.AppendLine($"접지 좌표         : ({r.touchXZ.x:F0}, {r.touchXZ.y:F0})");
+                if (r.touched && r.touchKind != TerrainKind.Land)
+                    sb.AppendLine($"접지 후 정산      : {(r.postLandingTimeLimited ? "시간 상한" : "완료")}");
                 sb.AppendLine($"폴리곤 판정       : {(r.reached ? "폴리곤 안 (성공)" : "폴리곤 밖 (실패)")}");
                 sb.AppendLine($"결과 화면 지명    : {r.touchSiteName} ({r.touchKind})");
                 sb.AppendLine();
