@@ -106,6 +106,8 @@ namespace Ditching.Scenario
             public float trackedFlightM, trackedPlanM, committedPlanM;
             public int measuredPlans, completedPlans, replans;
             public FlightEnvelope envelope;
+            public float altitudeAtClosestSiteM, altitudeAtPlanCompletionM, planCompletionOffsetM;
+            public float firstSiteExitTimeSec, altitudeAtFirstSiteExitM;
         }
 
         public struct FlightEnvelope
@@ -170,15 +172,16 @@ namespace Ditching.Scenario
                 Plans++;
             }
 
-            public void Sample(GlideAutopilot ap, Vector2 position)
+            public bool Sample(GlideAutopilot ap, Vector2 position)
             {
-                if (!measuring || ap.PlanRevision != revision) return;
+                if (!measuring || ap.PlanRevision != revision) return false;
                 FlightM += Vector2.Distance(previous, position);
                 previous = position;
                 ap.TryMeasurePlan(position, out progress, out _, out bool atEnd);
-                if (!atEnd) return;
+                if (!atEnd) return false;
                 Completed++;
                 End();
+                return true;
             }
 
             public void End()
@@ -324,7 +327,12 @@ namespace Ditching.Scenario
             {
                 Vector3 p = ac.Rb.worldCenterOfMass;
 
-                res.minDistToSite = Mathf.Min(res.minDistToSite, TerrainField.DistanceToSite(p, site));
+                float distanceToSite = TerrainField.DistanceToSite(p, site);
+                if (distanceToSite < res.minDistToSite)
+                {
+                    res.minDistToSite = distanceToSite;
+                    res.altitudeAtClosestSiteM = ac.Altitude;
+                }
 
                 // FAF 최근접 순간의 고도를 기록한다 (조준 여부와 무관하게 측정만).
                 if (res.hasFaf)
@@ -361,6 +369,11 @@ namespace Ditching.Scenario
                     lockedAxisDir = new Vector2(Mathf.Sin(lr), Mathf.Cos(lr));
                     res.enterXZ = new Vector2(p.x, p.z);
                     res.enterTime = ac.SimTime;
+                }
+                if (!inside && res.overflewSite && res.firstSiteExitTimeSec == 0f)
+                {
+                    res.firstSiteExitTimeSec = ac.SimTime;
+                    res.altitudeAtFirstSiteExitM = ac.Altitude;
                 }
 
                 // [14-b] 폴리곤 밖에서는 Dubins 경로를 따른다(도달성 판정과 같은 기하) — 시작 방위
@@ -439,7 +452,12 @@ namespace Ditching.Scenario
                 Vector3 next = ac.Rb.worldCenterOfMass;
                 flownLen += Vector3.Distance(prevP, next);
                 prevP = next;
-                if (usingDubins) tracking?.Sample(ap, new Vector2(next.x, next.z));
+                Vector2 nextXZ = new Vector2(next.x, next.z);
+                if (usingDubins && tracking != null && tracking.Sample(ap, nextXZ))
+                {
+                    res.altitudeAtPlanCompletionM = ac.Altitude;
+                    res.planCompletionOffsetM = Vector2.Distance(nextXZ, targetXZ);
+                }
 
                 if (measureTurn && !turnDone)
                 {
@@ -662,6 +680,18 @@ namespace Ditching.Scenario
                                       $"받음각 동체 {peak.bodyAlphaDeg:F4}°, 날개 {peak.minWingAlphaDeg:F4}~{peak.maxWingAlphaDeg:F4}°, " +
                                       $"실속 패널 {peak.stalledWingPanelsAtPeak}/{peak.wingPanels} (비행 중 최대 {peak.maxStalledWingPanels}), " +
                                       $"최대 절대 롤 {peak.maxAbsRollDeg:F3}°, 재계획 {r.replans}");
+                        if (site.kind == TerrainKind.Runway)
+                        {
+                            sb.AppendLine($"    활주로 최근접 {r.minDistToSite:F1} m @ 고도 {r.altitudeAtClosestSiteM:F1} m / " +
+                                          $"FAF부터 진입단까지 {r.fafDistanceM:F0} m, 활주로 길이 {r.siteEffectiveLengthM:F0} m");
+                            if (r.completedPlans > 0)
+                                sb.AppendLine($"    마지막 계획 완료 고도 {r.altitudeAtPlanCompletionM:F1} m, FAF에서 {r.planCompletionOffsetM:F1} m, " +
+                                              $"FAF 필요 고도 {r.fafRequiredAltM:F1} m");
+                            if (r.overflewSite)
+                                sb.AppendLine($"    폴리곤 진입 {r.enterTime:F1} s @ 고도 {r.altitudeOverSite:F1} m");
+                            if (r.firstSiteExitTimeSec > 0f)
+                                sb.AppendLine($"    첫 폴리곤 이탈 {r.firstSiteExitTimeSec:F1} s @ 고도 {r.altitudeAtFirstSiteExitM:F1} m");
+                        }
                     }
                 }
                 DitchSimHarness.SetPerturbation(1337, 0f, 0f);
