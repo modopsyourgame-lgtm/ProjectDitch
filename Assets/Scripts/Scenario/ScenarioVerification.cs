@@ -67,6 +67,7 @@ namespace Ditching.Scenario
         public struct ApproachResult
         {
             public string siteName;
+            public AircraftSpec aircraftSpec;
             public bool reached;              // 접지 지점이 해당 폴리곤 안인가
             public string touchSiteName;
             public TerrainKind touchKind;
@@ -167,6 +168,7 @@ namespace Ditching.Scenario
             var res = new ApproachResult { siteName = site.displayName };
 
             var ac = DitchSimHarness.Create(def.StartPositionWorld, def.StartRotation, def.StartVelocityWorld);
+            res.aircraftSpec = ac.Spec;
             ac.EnsureGlidePolar();
             ac.elevatorTrimDeg = ac.BestGlideTrimDeg;
             Physics.SyncTransforms();

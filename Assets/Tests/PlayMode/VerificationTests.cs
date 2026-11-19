@@ -547,6 +547,37 @@ public class VerificationTests
         }
     }
 
+    [TestCase(false, TestName = "T54_ApproachUsesScenarioAircraft")]
+    [TestCase(true, TestName = "T54_DelayScanUsesScenarioAircraft")]
+    [Order(127), Timeout(300000)]
+    public void T54_HarnessUsesScenarioAircraft(bool scanDelay)
+    {
+        var def = GimliScenario.Create();
+        var expected = def.AircraftOrDefault;
+        using (DitchSimHarness.ScriptedPhysicsScope.Begin())
+        {
+            DitchSimHarness.SetPerturbation(1337, 0.05f, 0f);
+            try
+            {
+                AircraftSpec actual;
+                if (scanDelay)
+                {
+                    actual = DubinsVerification.ScanDecisionDelay(def, maxN: 1).aircraftSpec;
+                }
+                else
+                {
+                    var site = System.Linq.Enumerable.First(def.LandingSites);
+                    actual = ScenarioVerification.FlyStraight(def, site, true, maxBankDeg: 35f).aircraftSpec;
+                }
+                string evidence = $"[T54] 시나리오 {expected.displayName} {expected.massKg:F0} kg / " +
+                                  $"실비행 {actual.displayName} {actual.massKg:F0} kg";
+                Emit(evidence);
+                Assert.AreSame(expected, actual, evidence);
+            }
+            finally { DitchSimHarness.SetPerturbation(1337, 0f, 0f); }
+        }
+    }
+
     /// <summary>[14-c] 진단 전용 — 판정하지 않는다. SteerAlongDubins 재계산 로그를 허드슨(대조군)과
     /// 라과디아(T50 실패 사례) 사이에서 비교해 "해 형식 불안정" 가설을 확인만 한다.</summary>
     [Test, Order(124), Timeout(300000)]

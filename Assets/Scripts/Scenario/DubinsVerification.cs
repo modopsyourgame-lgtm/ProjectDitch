@@ -186,6 +186,7 @@ namespace Ditching.Scenario
         /// <summary>지연 스캔 결과. 물리는 한 번 돌리고 매 초 표본마다 FAF 기준과 느슨한 기준(D = 0) 두 벌의 Dubins 여유를 담는다.</summary>
         public sealed class DelayScan
         {
+            public AircraftSpec aircraftSpec;
             public float bestLD, bestSpeed;
             public readonly List<string> labels = new List<string>();
             public readonly List<string> groups = new List<string>();
@@ -268,6 +269,7 @@ namespace Ditching.Scenario
             DitchSimHarness.SetPerturbation(1337, 0.05f, 0f);
 
             var ac = DitchSimHarness.Create(def.StartPositionWorld, def.StartRotation, def.StartVelocityWorld);
+            res.aircraftSpec = ac.Spec;
             ac.EnsureGlidePolar();
             res.bestLD = ac.BestGlideLD;
             res.bestSpeed = ac.BestGlideSpeed();

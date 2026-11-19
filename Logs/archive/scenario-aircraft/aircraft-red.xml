@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Failed(Child)" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-19 00:37:48Z" end-time="2026-11-19 00:37:51Z" duration="3.4057415">
+  <test-suite type="TestSuite" id="1071" name="ProjectDitch" fullname="ProjectDitch" runstate="Runnable" testcasecount="64" result="Failed" site="Child" start-time="2026-11-19 00:37:48Z" end-time="2026-11-19 00:37:51Z" duration="3.405742" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1067" name="Ditching.Tests.dll" fullname="C:/Unity/ProjectDitch/Library/ScriptAssemblies/Ditching.Tests.dll" runstate="Runnable" testcasecount="64" result="Failed" site="Child" start-time="2026-11-19 00:37:48Z" end-time="2026-11-19 00:37:51Z" duration="3.397853" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="23092" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestFixture" id="1001" name="VerificationTests" fullname="VerificationTests" classname="VerificationTests" runstate="Runnable" testcasecount="64" result="Failed" site="Child" start-time="2026-11-19 00:37:48Z" end-time="2026-11-19 00:37:51Z" duration="3.396245" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="ParameterizedMethod" id="1037" name="T54_HarnessUsesScenarioAircraft" fullname="VerificationTests.T54_HarnessUsesScenarioAircraft" classname="VerificationTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-11-19 00:37:48Z" end-time="2026-11-19 00:37:51Z" duration="3.387699" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+          <properties>
+            <property name="Order" value="127" />
+            <property name="Timeout" value="300000" />
+          </properties>
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-case id="1035" name="T54_ApproachUsesScenarioAircraft" fullname="VerificationTests.T54_ApproachUsesScenarioAircraft" methodname="T54_HarnessUsesScenarioAircraft" classname="VerificationTests" runstate="Runnable" seed="1963028915" result="Failed" start-time="2026-11-19 00:37:48Z" end-time="2026-11-19 00:37:51Z" duration="3.339165" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+            <failure>
+              <message><![CDATA[  [T54] 시나리오 B767-200급 근사 (박스 프리미티브) 88000 kg / 실비행 A320급 근사 (박스 프리미티브) 60000 kg
+  Expected: same as <Ditching.AircraftSpec>
+  But was:  <Ditching.AircraftSpec>
+]]></message>
+              <stack-trace><![CDATA[at VerificationTests.T54_HarnessUsesScenarioAircraft (System.Boolean scanDelay) [0x000b2] in C:\Unity\ProjectDitch\Assets\Tests\PlayMode\VerificationTests.cs:575
+]]></stack-trace>
+            </failure>
+            <output><![CDATA[[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.02E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.83E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.96E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.12E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.28E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.03E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.25E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.48E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.86E+005, -2.15E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[TOUCH] t=919.369s  피치=8.73deg 롤=-0.02deg 강하율=2.43m/s 대기속도=80.17m/s
+[T54] 시나리오 B767-200급 근사 (박스 프리미티브) 88000 kg / 실비행 A320급 근사 (박스 프리미티브) 60000 kg
+]]></output>
+          </test-case>
+          <test-case id="1036" name="T54_DelayScanUsesScenarioAircraft" fullname="VerificationTests.T54_DelayScanUsesScenarioAircraft" methodname="T54_HarnessUsesScenarioAircraft" classname="VerificationTests" runstate="Runnable" seed="1969949397" result="Failed" start-time="2026-11-19 00:37:51Z" end-time="2026-11-19 00:37:51Z" duration="0.038387" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+            <failure>
+              <message><![CDATA[  [T54] 시나리오 B767-200급 근사 (박스 프리미티브) 88000 kg / 실비행 A320급 근사 (박스 프리미티브) 60000 kg
+  Expected: same as <Ditching.AircraftSpec>
+  But was:  <Ditching.AircraftSpec>
+]]></message>
+              <stack-trace><![CDATA[at VerificationTests.T54_HarnessUsesScenarioAircraft (System.Boolean scanDelay) [0x000b2] in C:\Unity\ProjectDitch\Assets\Tests\PlayMode\VerificationTests.cs:575
+]]></stack-trace>
+            </failure>
+            <output><![CDATA[[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.02E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.83E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.96E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.12E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.28E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.03E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.25E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.48E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.86E+005, -2.15E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[T54] 시나리오 B767-200급 근사 (박스 프리미티브) 88000 kg / 실비행 A320급 근사 (박스 프리미티브) 60000 kg
+[Report] C:\Unity\ProjectDitch\verification_report.txt
+Saving results to: C:/Users/jongh/AppData/LocalLow/DefaultCompany/ProjectDitch\TestResults.xml
+]]></output>
+          </test-case>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
