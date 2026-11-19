@@ -547,6 +547,75 @@ public class VerificationTests
         }
     }
 
+    [Test, Order(128), Timeout(300000)]
+    public void T55_LaGuardiaThresholdWithinRunwayHalfWidth()
+    {
+        var def = HudsonScenario.Create();
+        var site = System.Linq.Enumerable.First(def.LandingSites, p => p.displayName == "라과디아 04/22");
+        using (DitchSimHarness.ScriptedPhysicsScope.Begin())
+        {
+            DubinsVerification.Probe(def, out _, out _);
+            var trace = new StringBuilder();
+            var result = ScenarioVerification.FlyStraight(def, site, true, maxBankDeg: 50f,
+                measureDubinsTracking: true, runwayTrace: line => trace.AppendLine(line));
+            var right = new Vector2(Mathf.Cos(result.landingHeadingDeg * Mathf.Deg2Rad),
+                                    -Mathf.Sin(result.landingHeadingDeg * Mathf.Deg2Rad));
+            float low = float.PositiveInfinity, high = float.NegativeInfinity;
+            foreach (var vertex in site.pointsXZ)
+            {
+                float offset = Vector2.Dot(vertex - result.thresholdXZ, right);
+                low = Mathf.Min(low, offset);
+                high = Mathf.Max(high, offset);
+            }
+            float halfWidth = (high - low) / 2f;
+            trace.AppendLine($"[T55] crossed={result.thresholdCrossed} cross={result.thresholdCrossTrackM:F3}m " +
+                             $"halfWidth={halfWidth:F3}m reached={result.reached} miss={result.touchDistanceToSite:F3}m " +
+                             $"touch=({result.touchXZ.x:F3},{result.touchXZ.y:F3})");
+            Emit(trace.ToString());
+            Assert.IsTrue(result.thresholdCrossed, "진입단을 통과해야 한다.");
+            Assert.LessOrEqual(Mathf.Abs(result.thresholdCrossTrackM), halfWidth, "진입단 횡편차가 활주로 반폭을 넘었다.");
+        }
+    }
+
+    [Test, Order(129), Timeout(300000)]
+    public void T56_HudsonTargetSelectionDiagnostic()
+    {
+        var def = HudsonScenario.Create();
+        var site = System.Linq.Enumerable.First(def.LandingSites, p => p.kind == TerrainKind.Water);
+        var log = new StringBuilder();
+        using (DitchSimHarness.ScriptedPhysicsScope.Begin())
+        {
+            try
+            {
+                foreach (float bank in DubinsVerification.Banks)
+                {
+                    Measure(bank, true, true);
+                    Measure(bank, false, true);
+                }
+                Measure(25f, true, false);
+                Measure(25f, false, false);
+            }
+            finally { DitchSimHarness.SetPerturbation(1337, 0f, 0f); }
+        }
+        Emit(log.ToString());
+
+        void Measure(float bank, bool maximumBank, bool scenarioPose)
+        {
+            DitchSimHarness.SetPerturbation(1337, 0.05f, 0f);
+            var r = ScenarioVerification.FlyStraight(def, site, true, maxBankDeg: bank, measureDubinsTracking: true,
+                useMaximumBankForTarget: maximumBank, useScenarioPoseForTarget: scenarioPose);
+            float ratio = r.trackedPlanM > 0f ? r.trackedFlightM / r.trackedPlanM : float.NaN;
+            log.AppendLine($"[T56] bank={bank:F0} basis={(maximumBank ? "maximum" : "planned")} pose={(scenarioPose ? "scenario" : "aircraft")} " +
+                $"target=({r.targetXZ.x:F1},{r.targetXZ.y:F1}) chosen={r.dubinsPathLengthM:F1} " +
+                $"firstPlan={r.firstGuidancePlanM:F1} tracked={r.trackedFlightM:F1}/{r.trackedPlanM:F1} ratio={ratio:F4} " +
+                $"plans={r.completedPlans}/{r.measuredPlans} flown={r.flownPathLengthM:F1} " +
+                $"enter={r.overflewSite} enterAlt={r.altitudeOverSite:F1} nearest={r.minDistToSite:F1} " +
+                $"touch=({r.touchXZ.x:F1},{r.touchXZ.y:F1}) miss={r.touchDistanceToSite:F1} " +
+                $"targetRemaining={Vector2.Distance(r.touchXZ, r.targetXZ):F1} t={r.flightTime:F3} grade={r.grade} " +
+                $"end={r.endReason} settlementLimit={r.postLandingTimeLimited}");
+        }
+    }
+
     [TestCase(false, TestName = "T54_ApproachUsesScenarioAircraft")]
     [TestCase(true, TestName = "T54_DelayScanUsesScenarioAircraft")]
     [Order(127), Timeout(300000)]

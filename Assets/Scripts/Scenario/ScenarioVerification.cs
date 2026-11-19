@@ -108,6 +108,61 @@ namespace Ditching.Scenario
             public FlightEnvelope envelope;
             public float altitudeAtClosestSiteM, altitudeAtPlanCompletionM, planCompletionOffsetM;
             public float firstSiteExitTimeSec, altitudeAtFirstSiteExitM;
+            public float thresholdCrossTrackM, firstGuidancePlanM;
+            public bool thresholdCrossed;
+        }
+
+        sealed class RunwayTrace
+        {
+            readonly Vector2 threshold, direction, right;
+            readonly float fafDistance;
+            readonly System.Action<string> log;
+            float nextSample = float.PositiveInfinity;
+
+            public RunwayTrace(Vector2 threshold, Vector2 direction, float fafDistance, System.Action<string> log)
+            {
+                this.threshold = threshold;
+                this.direction = direction;
+                right = new Vector2(direction.y, -direction.x);
+                this.fafDistance = fafDistance;
+                this.log = log;
+            }
+
+            public void Sample(ref ApproachResult result, Vector3 p, Vector3 next, float t, float nextTime,
+                               string mode, float heading, float bank, float rollInput)
+            {
+                var a = new Vector2(p.x, p.z) - threshold;
+                var b = new Vector2(next.x, next.z) - threshold;
+                float before = Vector2.Dot(a, direction), after = Vector2.Dot(b, direction);
+                float crossBefore = Vector2.Dot(a, right), crossAfter = Vector2.Dot(b, right);
+                if (before < -fafDistance && after >= -fafDistance && float.IsPositiveInfinity(nextSample))
+                {
+                    float f = (-fafDistance - before) / (after - before);
+                    Add("FAF", Mathf.Lerp(t, nextTime, f), -fafDistance, Mathf.Lerp(crossBefore, crossAfter, f));
+                    nextSample = Mathf.Lerp(t, nextTime, f) + 1f;
+                }
+                while (!result.thresholdCrossed && nextSample <= nextTime && nextSample >= t)
+                {
+                    float f = (nextSample - t) / (nextTime - t);
+                    float along = Mathf.Lerp(before, after, f);
+                    if (along >= 0f) break;
+                    Add("1s", nextSample, along, Mathf.Lerp(crossBefore, crossAfter, f));
+                    nextSample += 1f;
+                }
+                if (!result.thresholdCrossed && before < 0f && after >= 0f)
+                {
+                    float f = -before / (after - before);
+                    result.thresholdCrossed = true;
+                    result.thresholdCrossTrackM = Mathf.Lerp(crossBefore, crossAfter, f);
+                    Add("THR", Mathf.Lerp(t, nextTime, f), 0f, result.thresholdCrossTrackM);
+                }
+
+                void Add(string label, float time, float along, float cross)
+                {
+                    log($"[RWY] {label} t={time:F3} along={along:F2} cross={cross:F3} mode={mode} " +
+                        $"heading={heading:F2} bankCmd={bank:F2} rollInput={rollInput:F3}");
+                }
+            }
         }
 
         public struct FlightEnvelope
@@ -204,7 +259,9 @@ namespace Ditching.Scenario
                                                  bool flareAtEnd, float flareAltitude = 30f,
                                                  bool measureTurn = false, float decisionDelaySec = 0f,
                                                  float maxBankDeg = 25f, System.Action<string> diagnosticLog = null,
-                                                 bool measureDubinsTracking = false, bool useMaximumBankForTarget = false)
+                                                 bool measureDubinsTracking = false, bool useMaximumBankForTarget = false,
+                                                 bool? useScenarioPoseForTarget = null,
+                                                 System.Action<string> runwayTrace = null)
         {
             var res = new ApproachResult { siteName = site.displayName };
 
@@ -233,8 +290,9 @@ namespace Ditching.Scenario
             // 선회 중 속도가 흔들릴 때마다 반경이 같이 흔들려 매 재계산마다 경로 형식이 바뀐다.
             ap.radiusReferenceSpeedMps = bestSpeedForGoal;
             float heForGoal = DubinsReachability.EnergyHeight(def.startAltitudeM, def.startAirspeedMps, bestSpeedForGoal);
-            Vector2 goalStartXZ = useMaximumBankForTarget ? def.startPositionXZ : fromXZ0;
-            float goalStartHeading = useMaximumBankForTarget ? def.startHeadingDeg : ap.CurrentHeadingDeg;
+            bool scenarioPose = useScenarioPoseForTarget ?? useMaximumBankForTarget;
+            Vector2 goalStartXZ = scenarioPose ? def.startPositionXZ : fromXZ0;
+            float goalStartHeading = scenarioPose ? def.startHeadingDeg : ap.CurrentHeadingDeg;
             var goalCandidates = DubinsReachability.EvaluateSite(def, site, goalStartXZ, goalStartHeading,
                 heForGoal, bestLDForGoal, bestSpeedForGoal, maxBankDeg, useMaximumBank: useMaximumBankForTarget);
             DubinsMargin goal = default; bool haveGoal = false;
@@ -310,6 +368,9 @@ namespace Ditching.Scenario
             Vector3 prevP = start;
             float flownLen = 0f;
             var tracking = measureDubinsTracking ? new DubinsTracking() : null;
+            var trace = runwayTrace != null && haveGoal && site.kind == TerrainKind.Runway
+                ? new RunwayTrace(thrXZ, landDirXZ, fafD, runwayTrace) : null;
+            float stepStartTime = 0f;
 
             float planLengthM = goal.pathLengthM;
             if (!haveGoal || useMaximumBankForTarget)
@@ -380,6 +441,7 @@ namespace Ditching.Scenario
                 // 고정이나 단순 점 조준이 아니다. 폴리곤 안에 들어오면(위에서) 방위를 고정해 남은
                 // 고도를 소진한다 — 그 지점부터는 이미 목표(FAF/진입 축)에 도달했다고 본다.
                 bool usingDubins = false;
+                string mode = "Trim";
                 if (ac.SimTime < decisionDelaySec)
                 {
                     // 판단 지연 : 조종 입력 없음. 트림만 유지된다.
@@ -390,9 +452,11 @@ namespace Ditching.Scenario
                 else if (flareAtEnd && ac.LowestPointAltitude() <= flareAltitude)
                 {
                     ap.Flare(10f);
+                    mode = "Flare";
                 }
                 else if (!float.IsNaN(lockedHeading))
                 {
+                    mode = "PolygonHeading";
                     // [14-b] 강처럼 굽은 띠 폴리곤은 고정 방위 직진이 옆으로 밀려난다(수로가 휘어 있으므로) —
                     // RiverCapacityVerification.FlyAlongRiver 가 이미 겪은 문제와 같다. 중심선이 있으면
                     // 그 위의 전방주시점을 매 스텝 다시 조준한다(굽은 길을 따라간다). 활주로처럼 중심선이
@@ -442,14 +506,21 @@ namespace Ditching.Scenario
                     }
                     ap.SteerAlongDubins(targetXZ, goalHeadingDeg);
                     usingDubins = ap.TrackingCommittedPlan;
+                    mode = usingDubins ? "Dubins" : ap.PlanComplete ? "FinalHeading" : "Fallback";
                 }
 
                 if (usingDubins) tracking?.BeginIfNew(ap, new Vector2(p.x, p.z));
                 else tracking?.End();
+                if (res.firstGuidancePlanM == 0f && tracking != null &&
+                    ap.TryMeasurePlan(new Vector2(p.x, p.z), out _, out float length, out _))
+                    res.firstGuidancePlanM = length;
+                if (trace != null) stepStartTime = ac.SimTime;
                 DitchSimHarness.Step(ac, r);
                 if (tracking != null && !ac.HasTouched)
                     res.envelope.Sample(ac);
                 Vector3 next = ac.Rb.worldCenterOfMass;
+                trace?.Sample(ref res, p, next, stepStartTime, ac.SimTime, mode,
+                              ap.CurrentHeadingDeg, ap.BankCommandDeg, ac.rollInput);
                 flownLen += Vector3.Distance(prevP, next);
                 prevP = next;
                 Vector2 nextXZ = new Vector2(next.x, next.z);

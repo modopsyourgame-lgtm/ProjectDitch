@@ -88,6 +88,7 @@ namespace Ditching.Scenario
         /// 지령해야 할 때(SteerAlongDubins) 이 경로로 그 결함을 피한다.</summary>
         void ApplyBankCommand(float bankCmdDeg)
         {
+            BankCommandDeg = bankCmdDeg;
             float bankErr = bankCmdDeg - ac.RollDeg();
             ac.rollInput = Mathf.Clamp(rollKp * bankErr - rollKd * RollRateDeg, -1f, 1f);
             ac.pitchInput = ac.AttitudeHoldPitchInput(pitchCmdDeg);
@@ -150,6 +151,8 @@ namespace Ditching.Scenario
 
         // 측정에서 재계획 전후를 구별한다. 조종 입력이나 전환 조건에는 쓰지 않는다.
         internal int PlanRevision { get; private set; }
+        internal bool PlanComplete => committedPathComplete;
+        internal float BankCommandDeg { get; private set; }
         internal bool TrackingCommittedPlan { get; private set; }
 
         internal bool TryMeasurePlan(Vector2 position, out float progressM, out float lengthM, out bool atEnd)
@@ -344,6 +347,7 @@ namespace Ditching.Scenario
         /// <summary>플레어. 목표 피치를 유지하고 롤은 수평으로.</summary>
         public void Flare(float thetaCmdDeg)
         {
+            BankCommandDeg = 0f;
             float bankErr = 0f - ac.RollDeg();
             ac.rollInput = Mathf.Clamp(rollKp * bankErr - rollKd * RollRateDeg, -1f, 1f);
             ac.pitchInput = ac.AttitudeHoldPitchInput(thetaCmdDeg);

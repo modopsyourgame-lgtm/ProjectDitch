@@ -1,0 +1,564 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Failed(Child)" total="3" passed="1" failed="2" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-19 04:33:48Z" end-time="2026-11-19 04:34:55Z" duration="66.9415717">
+  <test-suite type="TestSuite" id="1073" name="ProjectDitch" fullname="ProjectDitch" runstate="Runnable" testcasecount="66" result="Failed" site="Child" start-time="2026-11-19 04:33:48Z" end-time="2026-11-19 04:34:55Z" duration="66.941572" total="3" passed="1" failed="2" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1069" name="Ditching.Tests.dll" fullname="C:/Unity/ProjectDitch/Library/ScriptAssemblies/Ditching.Tests.dll" runstate="Runnable" testcasecount="66" result="Failed" site="Child" start-time="2026-11-19 04:33:48Z" end-time="2026-11-19 04:34:55Z" duration="66.925731" total="3" passed="1" failed="2" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="17572" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestFixture" id="1001" name="VerificationTests" fullname="VerificationTests" classname="VerificationTests" runstate="Runnable" testcasecount="66" result="Failed" site="Child" start-time="2026-11-19 04:33:48Z" end-time="2026-11-19 04:34:55Z" duration="66.922935" total="3" passed="1" failed="2" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1012" name="T14_FullRun" fullname="VerificationTests.T14_FullRun" methodname="T14_FullRun" classname="VerificationTests" runstate="Runnable" seed="2022250745" result="Failed" start-time="2026-11-19 04:33:48Z" end-time="2026-11-19 04:33:51Z" duration="3.196493" asserts="0">
+          <properties>
+            <property name="Order" value="103" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <failure>
+            <message><![CDATA[  허드슨 완주 — 접지 (-6645, 9385), 목표 폴리곤 안: False, 지명: 열린 수면, 등급 B (기준 B)
+  Expected: True
+  But was:  False
+]]></message>
+            <stack-trace><![CDATA[at VerificationTests.T14_FullRun () [0x0001f] in C:\Unity\ProjectDitch\Assets\Tests\PlayMode\VerificationTests.cs:137
+]]></stack-trace>
+          </failure>
+          <output><![CDATA[
+IgnoreFailingMessages:true
+[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.50E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.88E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.02E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.17E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.33E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.04E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.26E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.49E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.87E+005, -2.16E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[TOUCH] t=169.451s  피치=8.64deg 롤=-0.02deg 강하율=3.02m/s 대기속도=78.90m/s
+[STOP] t=193.662s  속도 5.00 m/s < 5 m/s.  최대감속 7.23 G
+=== 시나리오 검증 2 : 허드슨강 완주 (승리 조건 작동 확인) ===
+플레어 개시 고도 : 30 m
+  선택 근거 : 검증 10-C 에서 측정한 P10 조건 달성 창은 8~62 m 였다.
+  30 m 는 그 창의 중앙 부근이면서, 개시 고도별 표에서 접수 강하율 3.77 m/s ·
+  속도 76.2 m/s 로 조합표 P10/R0 기준(2.76 m/s, 79.6 m/s)에 가장 가깝다.
+  20 m 가 강하율은 더 가깝지만 창 하한(8 m)에 붙어 여유가 적다.
+
+강 진입 좌표      : (0, 0)  진입 고도 0 m, t = 0.0 s
+접지 좌표         : (-6645, 9385)
+폴리곤 판정       : 폴리곤 밖 (실패)
+결과 화면 지명    : 열린 수면 (Water)
+
+강 위에서 소진    : 고도 0 m,  시간 0.0 s,  이동 0.00 km
+접수 조건         : 피치 8.64 deg, 롤 -0.02 deg, 강하율 3.02 m/s, 속도 78.9 m/s
+최대 G            : 7.23
+등급              : B
+총 비행시간       : 169.5 s
+
+
+IgnoreFailingMessages:false
+]]></output>
+        </test-case>
+        <test-case id="1035" name="T55_LaGuardiaThresholdWithinRunwayHalfWidth" fullname="VerificationTests.T55_LaGuardiaThresholdWithinRunwayHalfWidth" methodname="T55_LaGuardiaThresholdWithinRunwayHalfWidth" classname="VerificationTests" runstate="Runnable" seed="371709869" result="Failed" start-time="2026-11-19 04:33:51Z" end-time="2026-11-19 04:33:54Z" duration="2.973690" asserts="0">
+          <properties>
+            <property name="Order" value="128" />
+            <property name="Timeout" value="300000" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <failure>
+            <message><![CDATA[  진입단 횡편차가 활주로 반폭을 넘었다.
+  Expected: less than or equal to 22.5002308f
+  But was:  33.9815903f
+]]></message>
+            <stack-trace><![CDATA[at VerificationTests.T55_LaGuardiaThresholdWithinRunwayHalfWidth () [0x001c9] in C:\Unity\ProjectDitch\Assets\Tests\PlayMode\VerificationTests.cs:576
+]]></stack-trace>
+          </failure>
+          <output><![CDATA[[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.50E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.88E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.02E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.17E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.33E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.04E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.26E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.49E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.87E+005, -2.16E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.89E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.85E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.01E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.17E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.14E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.35E+005, -1.61E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.57E+005, -1.66E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.80E+005, -1.71E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.02E+005, -1.76E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.24E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.47E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.70E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.93E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.15E+005, -2.00E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.39E+005, -2.05E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.62E+005, -2.10E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.85E+005, -2.15E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.09E+005, -2.20E+006). 경계값 사용.
+[TOUCH] t=139.913s  피치=8.67deg 롤=0.00deg 강하율=2.75m/s 대기속도=79.57m/s
+[RWY] FAF t=70.452 along=-5330.00 cross=-54.871 mode=Dubins heading=-149.44 bankCmd=50.00 rollInput=0.467
+[RWY] 1s t=71.452 along=-5227.86 cross=-55.259 mode=FinalHeading heading=-141.26 bankCmd=-7.75 rollInput=-1.000
+[RWY] 1s t=72.452 along=-5125.73 cross=-49.444 mode=FinalHeading heading=-137.58 bankCmd=-12.46 rollInput=-1.000
+[RWY] 1s t=73.452 along=-5023.92 cross=-40.731 mode=FinalHeading heading=-144.19 bankCmd=-4.64 rollInput=0.189
+[RWY] 1s t=74.452 along=-4921.99 cross=-33.271 mode=FinalHeading heading=-148.33 bankCmd=0.52 rollInput=0.233
+[RWY] 1s t=75.452 along=-4819.92 cross=-27.416 mode=FinalHeading heading=-145.10 bankCmd=-3.25 rollInput=-0.119
+[RWY] 1s t=76.452 along=-4717.72 cross=-21.803 mode=FinalHeading heading=-142.67 bankCmd=-6.29 rollInput=-0.142
+[RWY] 1s t=77.452 along=-4615.46 cross=-16.132 mode=FinalHeading heading=-145.12 bankCmd=-3.42 rollInput=0.089
+[RWY] 1s t=78.452 along=-4513.00 cross=-11.234 mode=FinalHeading heading=-147.32 bankCmd=-0.70 rollInput=0.118
+[RWY] 1s t=79.452 along=-4410.39 cross=-7.264 mode=FinalHeading heading=-146.25 bankCmd=-1.94 rollInput=-0.034
+[RWY] 1s t=80.452 along=-4307.64 cross=-3.596 mode=FinalHeading heading=-145.10 bankCmd=-3.36 rollInput=-0.063
+[RWY] 1s t=81.452 along=-4204.76 cross=-0.022 mode=FinalHeading heading=-146.05 bankCmd=-2.25 rollInput=0.032
+[RWY] 1s t=82.452 along=-4101.74 cross=3.130 mode=FinalHeading heading=-147.14 bankCmd=-0.92 rollInput=0.055
+[RWY] 1s t=83.452 along=-3998.59 cross=5.773 mode=FinalHeading heading=-146.83 bankCmd=-1.26 rollInput=-0.007
+[RWY] 1s t=84.452 along=-3895.31 cross=8.170 mode=FinalHeading heading=-146.34 bankCmd=-1.87 rollInput=-0.026
+[RWY] 1s t=85.452 along=-3791.92 cross=10.444 mode=FinalHeading heading=-146.73 bankCmd=-1.42 rollInput=0.012
+[RWY] 1s t=86.452 along=-3688.41 cross=12.472 mode=FinalHeading heading=-147.25 bankCmd=-0.79 rollInput=0.026
+[RWY] 1s t=87.452 along=-3584.79 cross=14.213 mode=FinalHeading heading=-147.18 bankCmd=-0.85 rollInput=0.000
+[RWY] 1s t=88.452 along=-3481.06 cross=15.773 mode=FinalHeading heading=-146.99 bankCmd=-1.09 rollInput=-0.010
+[RWY] 1s t=89.452 along=-3377.20 cross=17.230 mode=FinalHeading heading=-147.16 bankCmd=-0.89 rollInput=0.006
+[RWY] 1s t=90.452 along=-3273.24 cross=18.535 mode=FinalHeading heading=-147.41 bankCmd=-0.59 rollInput=0.012
+[RWY] 1s t=91.452 along=-3169.19 cross=19.685 mode=FinalHeading heading=-147.42 bankCmd=-0.58 rollInput=0.001
+[RWY] 1s t=92.452 along=-3065.06 cross=20.689 mode=FinalHeading heading=-147.35 bankCmd=-0.66 rollInput=-0.003
+[RWY] 1s t=93.452 along=-2960.83 cross=21.630 mode=FinalHeading heading=-147.44 bankCmd=-0.56 rollInput=0.003
+[RWY] 1s t=94.452 along=-2856.50 cross=22.508 mode=FinalHeading heading=-147.56 bankCmd=-0.41 rollInput=0.006
+[RWY] 1s t=95.452 along=-2752.12 cross=23.243 mode=FinalHeading heading=-147.58 bankCmd=-0.39 rollInput=0.001
+[RWY] 1s t=96.452 along=-2647.67 cross=23.898 mode=FinalHeading heading=-147.56 bankCmd=-0.41 rollInput=-0.001
+[RWY] 1s t=97.452 along=-2543.14 cross=24.508 mode=FinalHeading heading=-147.61 bankCmd=-0.35 rollInput=0.002
+[RWY] 1s t=98.452 along=-2438.55 cross=25.073 mode=Flare heading=-147.67 bankCmd=0.00 rollInput=0.013
+[RWY] 1s t=99.452 along=-2333.98 cross=25.586 mode=Flare heading=-147.66 bankCmd=0.00 rollInput=0.002
+[RWY] 1s t=100.452 along=-2230.23 cross=26.065 mode=Flare heading=-147.62 bankCmd=0.00 rollInput=-0.001
+[RWY] 1s t=101.452 along=-2128.08 cross=26.541 mode=Flare heading=-147.61 bankCmd=0.00 rollInput=-0.001
+[RWY] 1s t=102.452 along=-2026.85 cross=27.018 mode=Flare heading=-147.64 bankCmd=0.00 rollInput=0.000
+[RWY] 1s t=103.452 along=-1926.76 cross=27.483 mode=FinalHeading heading=-147.65 bankCmd=-0.30 rollInput=-0.003
+[RWY] 1s t=104.452 along=-1827.72 cross=27.920 mode=FinalHeading heading=-147.65 bankCmd=-0.30 rollInput=0.000
+[RWY] 1s t=105.452 along=-1729.16 cross=28.353 mode=FinalHeading heading=-147.69 bankCmd=-0.25 rollInput=0.002
+[RWY] 1s t=106.452 along=-1630.56 cross=28.730 mode=Flare heading=-147.72 bankCmd=0.00 rollInput=0.005
+[RWY] 1s t=107.452 along=-1531.99 cross=29.076 mode=Flare heading=-147.70 bankCmd=0.00 rollInput=0.000
+[RWY] 1s t=108.452 along=-1434.23 cross=29.426 mode=Flare heading=-147.68 bankCmd=0.00 rollInput=-0.001
+[RWY] 1s t=109.452 along=-1337.48 cross=29.777 mode=Flare heading=-147.68 bankCmd=0.00 rollInput=0.000
+[RWY] 1s t=110.452 along=-1241.54 cross=30.127 mode=Flare heading=-147.70 bankCmd=0.00 rollInput=0.000
+[RWY] 1s t=111.452 along=-1146.50 cross=30.473 mode=Flare heading=-147.70 bankCmd=0.00 rollInput=0.000
+[RWY] 1s t=112.452 along=-1052.39 cross=30.812 mode=FinalHeading heading=-147.69 bankCmd=-0.25 rollInput=-0.009
+[RWY] 1s t=113.452 along=-959.24 cross=31.139 mode=FinalHeading heading=-147.69 bankCmd=-0.25 rollInput=-0.001
+[RWY] 1s t=114.452 along=-866.58 cross=31.455 mode=FinalHeading heading=-147.73 bankCmd=-0.21 rollInput=0.002
+[RWY] 1s t=115.452 along=-773.99 cross=31.746 mode=Flare heading=-147.77 bankCmd=0.00 rollInput=0.005
+[RWY] 1s t=116.452 along=-681.28 cross=32.014 mode=Flare heading=-147.76 bankCmd=0.00 rollInput=0.001
+[RWY] 1s t=117.452 along=-589.47 cross=32.275 mode=Flare heading=-147.72 bankCmd=0.00 rollInput=-0.001
+[RWY] 1s t=118.452 along=-498.56 cross=32.536 mode=Flare heading=-147.72 bankCmd=0.00 rollInput=-0.001
+[RWY] 1s t=119.452 along=-408.23 cross=32.801 mode=Flare heading=-147.73 bankCmd=0.00 rollInput=0.000
+[RWY] 1s t=120.452 along=-318.62 cross=33.062 mode=Flare heading=-147.74 bankCmd=0.00 rollInput=0.000
+[RWY] 1s t=121.452 along=-229.78 cross=33.318 mode=Flare heading=-147.74 bankCmd=0.00 rollInput=0.000
+[RWY] 1s t=122.452 along=-141.60 cross=33.571 mode=Flare heading=-147.73 bankCmd=0.00 rollInput=0.000
+[RWY] 1s t=123.452 along=-54.07 cross=33.825 mode=Flare heading=-147.73 bankCmd=0.00 rollInput=0.000
+[RWY] THR t=124.073 along=0.00 cross=33.982 mode=Flare heading=-147.73 bankCmd=0.00 rollInput=0.000
+[T55] crossed=True cross=33.982m halfWidth=22.500m reached=False miss=15.273m touch=(-161.545,-186.443)
+
+]]></output>
+        </test-case>
+        <test-case id="1036" name="T56_HudsonTargetSelectionDiagnostic" fullname="VerificationTests.T56_HudsonTargetSelectionDiagnostic" methodname="T56_HudsonTargetSelectionDiagnostic" classname="VerificationTests" runstate="Runnable" seed="1541562889" result="Passed" start-time="2026-11-19 04:33:54Z" end-time="2026-11-19 04:34:55Z" duration="60.713116" asserts="0">
+          <properties>
+            <property name="Order" value="129" />
+            <property name="Timeout" value="300000" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.50E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.88E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.02E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.17E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.33E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.04E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.26E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.49E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.87E+005, -2.16E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[TOUCH] t=180.349s  피치=8.69deg 롤=-0.03deg 강하율=2.67m/s 대기속도=79.64m/s
+[STOP] t=204.634s  속도 5.00 m/s < 5 m/s.  최대감속 7.09 G
+[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.50E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.88E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.02E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.17E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.33E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.04E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.26E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.49E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.87E+005, -2.16E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[TOUCH] t=182.926s  피치=8.68deg 롤=-0.02deg 강하율=2.71m/s 대기속도=79.55m/s
+[STOP] t=207.201s  속도 5.00 m/s < 5 m/s.  최대감속 7.19 G
+[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.50E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.88E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.02E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.17E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.33E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.04E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.26E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.49E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.87E+005, -2.16E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[TOUCH] t=169.451s  피치=8.64deg 롤=-0.02deg 강하율=3.02m/s 대기속도=78.90m/s
+[STOP] t=193.662s  속도 5.00 m/s < 5 m/s.  최대감속 7.23 G
+[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.50E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.88E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.02E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.17E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.33E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.04E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.26E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.49E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.87E+005, -2.16E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[TOUCH] t=181.280s  피치=8.62deg 롤=-0.02deg 강하율=3.09m/s 대기속도=78.76m/s
+[접지 후 정산] 허드슨강: 시간 상한 도달 (201.243/201.243s)
+[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.50E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.88E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.02E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.17E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.33E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.04E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.26E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.49E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.87E+005, -2.16E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[TOUCH] t=178.474s  피치=8.72deg 롤=-0.02deg 강하율=2.49m/s 대기속도=80.03m/s
+[접지 후 정산] 허드슨강: 시간 상한 도달 (201.244/201.243s)
+[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.50E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.88E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.02E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.17E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.33E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.04E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.26E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.49E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.87E+005, -2.16E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[TOUCH] t=178.474s  피치=8.72deg 롤=-0.02deg 강하율=2.49m/s 대기속도=80.03m/s
+[접지 후 정산] 허드슨강: 시간 상한 도달 (201.244/201.243s)
+[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.50E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.88E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.02E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.17E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.33E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.04E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.26E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.49E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.87E+005, -2.16E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[TOUCH] t=175.129s  피치=8.73deg 롤=-0.02deg 강하율=2.44m/s 대기속도=80.14m/s
+[STOP] t=199.468s  속도 5.00 m/s < 5 m/s.  최대감속 7.26 G
+[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.50E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.88E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.02E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.17E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.33E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.04E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.26E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.49E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.87E+005, -2.16E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[TOUCH] t=175.129s  피치=8.73deg 롤=-0.02deg 강하율=2.44m/s 대기속도=80.14m/s
+[STOP] t=199.468s  속도 5.00 m/s < 5 m/s.  최대감속 7.26 G
+[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.50E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.88E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.02E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.17E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.33E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.04E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.26E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.49E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.87E+005, -2.16E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[TOUCH] t=164.038s  피치=8.75deg 롤=-0.01deg 강하율=2.32m/s 대기속도=80.37m/s
+[STOP] t=188.404s  속도 5.00 m/s < 5 m/s.  최대감속 7.25 G
+[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.50E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.88E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.02E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.17E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.33E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.04E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.26E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.49E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.87E+005, -2.16E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[TOUCH] t=164.038s  피치=8.75deg 롤=-0.01deg 강하율=2.32m/s 대기속도=80.37m/s
+[STOP] t=188.404s  속도 5.00 m/s < 5 m/s.  최대감속 7.25 G
+[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.50E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.88E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.02E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.17E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.33E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.04E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.26E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.49E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.87E+005, -2.16E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[TOUCH] t=150.292s  피치=8.65deg 롤=-0.02deg 강하율=2.92m/s 대기속도=79.13m/s
+[STOP] t=174.523s  속도 5.00 m/s < 5 m/s.  최대감속 7.24 G
+[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.50E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.88E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.02E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.17E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.33E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.04E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.26E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.49E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.87E+005, -2.16E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[TOUCH] t=150.292s  피치=8.65deg 롤=-0.02deg 강하율=2.92m/s 대기속도=79.13m/s
+[STOP] t=174.523s  속도 5.00 m/s < 5 m/s.  최대감속 7.24 G
+[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.50E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.88E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.02E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.17E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.33E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.04E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.26E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.49E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.87E+005, -2.16E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[TOUCH] t=143.938s  피치=8.67deg 롤=-0.02deg 강하율=2.77m/s 대기속도=79.43m/s
+[STOP] t=168.199s  속도 5.00 m/s < 5 m/s.  최대감속 7.04 G
+[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.50E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.88E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.02E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.17E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.33E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.04E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.26E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.49E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.87E+005, -2.16E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[TOUCH] t=143.938s  피치=8.67deg 롤=-0.02deg 강하율=2.77m/s 대기속도=79.43m/s
+[STOP] t=168.199s  속도 5.00 m/s < 5 m/s.  최대감속 7.04 G
+[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.50E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.88E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.02E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.17E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.33E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.04E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.26E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.49E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.87E+005, -2.16E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[TOUCH] t=169.451s  피치=8.64deg 롤=-0.02deg 강하율=3.02m/s 대기속도=78.90m/s
+[STOP] t=193.662s  속도 5.00 m/s < 5 m/s.  최대감속 7.23 G
+[Trim] alpha=9.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.50E+003, -1.38E+006). 경계값 사용.
+[Trim] alpha=9.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.88E+004, -1.40E+006). 경계값 사용.
+[Trim] alpha=10.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-5.02E+004, -1.42E+006). 경계값 사용.
+[Trim] alpha=10.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-7.17E+004, -1.47E+006). 경계값 사용.
+[Trim] alpha=10.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-9.33E+004, -1.52E+006). 경계값 사용.
+[Trim] alpha=10.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.15E+005, -1.57E+006). 경계값 사용.
+[Trim] alpha=11.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.37E+005, -1.62E+006). 경계값 사용.
+[Trim] alpha=11.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.59E+005, -1.67E+006). 경계값 사용.
+[Trim] alpha=11.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-1.81E+005, -1.72E+006). 경계값 사용.
+[Trim] alpha=11.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.04E+005, -1.77E+006). 경계값 사용.
+[Trim] alpha=12.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.26E+005, -1.81E+006). 경계값 사용.
+[Trim] alpha=12.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.49E+005, -1.86E+006). 경계값 사용.
+[Trim] alpha=12.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.71E+005, -1.91E+006). 경계값 사용.
+[Trim] alpha=12.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-2.94E+005, -1.96E+006). 경계값 사용.
+[Trim] alpha=13.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.17E+005, -2.01E+006). 경계값 사용.
+[Trim] alpha=13.25deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.40E+005, -2.06E+006). 경계값 사용.
+[Trim] alpha=13.50deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.63E+005, -2.11E+006). 경계값 사용.
+[Trim] alpha=13.75deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-3.87E+005, -2.16E+006). 경계값 사용.
+[Trim] alpha=14.00deg 에서 편향 [-80.0,80.0] deg (유효 +-40 deg) 구간에 부호 변화 없음 (M=-4.10E+005, -2.20E+006). 경계값 사용.
+[TOUCH] t=181.280s  피치=8.62deg 롤=-0.02deg 강하율=3.09m/s 대기속도=78.76m/s
+[접지 후 정산] 허드슨강: 시간 상한 도달 (201.243/201.243s)
+[T56] bank=20 basis=maximum pose=scenario target=(-6903.6,8322.8) chosen=10419.8 firstPlan=26678.6 tracked=15402.5/15351.7 ratio=1.0033 plans=0/1 flown=19427.4 enter=False enterAlt=0.0 nearest=6217.2 touch=(-7603.1,16231.4) miss=7736.6 targetRemaining=7939.4 t=180.349 grade=B end=Touchdown settlementLimit=False
+[T56] bank=20 basis=planned pose=scenario target=(-9153.6,3072.8) chosen=19888.9 firstPlan=19889.5 tracked=15628.7/15574.3 ratio=1.0035 plans=0/1 flown=19718.4 enter=True enterAlt=19.4 nearest=0.0 touch=(-8563.1,3342.3) miss=0.0 targetRemaining=649.1 t=182.926 grade=B end=Touchdown settlementLimit=False
+[T56] bank=25 basis=maximum pose=scenario target=(-6153.6,8072.8) chosen=8806.2 firstPlan=19504.9 tracked=14790.3/14709.6 ratio=1.0055 plans=0/1 flown=18283.0 enter=False enterAlt=0.0 nearest=1011.8 touch=(-6645.2,9385.0) miss=1011.7 targetRemaining=1401.3 t=169.451 grade=B end=Touchdown settlementLimit=False
+[T56] bank=25 basis=planned pose=scenario target=(-7653.6,7072.8) chosen=12492.1 firstPlan=12491.5 tracked=12203.5/12140.5 ratio=1.0052 plans=0/1 flown=19468.0 enter=True enterAlt=199.9 nearest=0.0 touch=(-9504.5,485.0) miss=0.0 targetRemaining=6842.9 t=181.280 grade=B end=Touchdown settlementLimit=True
+[T56] bank=30 basis=maximum pose=scenario target=(-6153.6,8072.8) chosen=8272.0 firstPlan=9344.0 tracked=9336.4/9260.6 ratio=1.0082 plans=0/1 flown=19175.8 enter=True enterAlt=335.8 nearest=0.0 touch=(-10619.5,-564.0) miss=0.0 targetRemaining=9723.1 t=178.474 grade=B end=Touchdown settlementLimit=True
+[T56] bank=30 basis=planned pose=scenario target=(-6153.6,8072.8) chosen=9344.6 firstPlan=9344.0 tracked=9336.4/9260.6 ratio=1.0082 plans=0/1 flown=19175.8 enter=True enterAlt=335.8 nearest=0.0 touch=(-10619.5,-564.0) miss=0.0 targetRemaining=9723.1 t=178.474 grade=B end=Touchdown settlementLimit=True
+[T56] bank=35 basis=maximum pose=scenario target=(-6153.6,8072.8) chosen=7916.2 firstPlan=8642.1 tracked=8644.8/8558.6 ratio=1.0101 plans=0/1 flown=18780.7 enter=True enterAlt=357.1 nearest=0.0 touch=(-10794.8,-803.7) miss=0.0 targetRemaining=10016.6 t=175.129 grade=B end=Touchdown settlementLimit=False
+[T56] bank=35 basis=planned pose=scenario target=(-6153.6,8072.8) chosen=8642.3 firstPlan=8642.1 tracked=8644.8/8558.6 ratio=1.0101 plans=0/1 flown=18780.7 enter=True enterAlt=357.1 nearest=0.0 touch=(-10794.8,-803.7) miss=0.0 targetRemaining=10016.6 t=175.129 grade=B end=Touchdown settlementLimit=False
+[T56] bank=40 basis=maximum pose=scenario target=(-6153.6,8072.8) chosen=7645.8 firstPlan=8271.9 tracked=8294.8/8189.7 ratio=1.0128 plans=0/1 flown=17452.7 enter=True enterAlt=334.4 nearest=0.0 touch=(-10240.9,11.8) miss=0.0 targetRemaining=9038.0 t=164.038 grade=B end=Touchdown settlementLimit=False
+[T56] bank=40 basis=planned pose=scenario target=(-6153.6,8072.8) chosen=8272.0 firstPlan=8271.9 tracked=8294.8/8189.7 ratio=1.0128 plans=0/1 flown=17452.7 enter=True enterAlt=334.4 nearest=0.0 touch=(-10240.9,11.8) miss=0.0 targetRemaining=9038.0 t=164.038 grade=B end=Touchdown settlementLimit=False
+[T56] bank=45 basis=maximum pose=scenario target=(-6153.6,8072.8) chosen=7428.7 firstPlan=7995.2 tracked=8051.8/7913.2 ratio=1.0175 plans=0/1 flown=15557.1 enter=True enterAlt=281.0 nearest=0.0 touch=(-9304.4,1388.5) miss=0.0 targetRemaining=7389.7 t=150.292 grade=B end=Touchdown settlementLimit=False
+[T56] bank=45 basis=planned pose=scenario target=(-6153.6,8072.8) chosen=7995.3 firstPlan=7995.2 tracked=8051.8/7913.2 ratio=1.0175 plans=0/1 flown=15557.1 enter=True enterAlt=281.0 nearest=0.0 touch=(-9304.4,1388.5) miss=0.0 targetRemaining=7389.7 t=150.292 grade=B end=Touchdown settlementLimit=False
+[T56] bank=50 basis=maximum pose=scenario target=(-6153.6,8072.8) chosen=7247.5 firstPlan=7772.8 tracked=7849.1/7690.6 ratio=1.0206 plans=0/1 flown=14809.9 enter=True enterAlt=258.6 nearest=0.0 touch=(-9082.4,1892.0) miss=0.0 targetRemaining=6839.6 t=143.938 grade=B end=Touchdown settlementLimit=False
+[T56] bank=50 basis=planned pose=scenario target=(-6153.6,8072.8) chosen=7772.9 firstPlan=7772.8 tracked=7849.1/7690.6 ratio=1.0206 plans=0/1 flown=14809.9 enter=True enterAlt=258.6 nearest=0.0 touch=(-9082.4,1892.0) miss=0.0 targetRemaining=6839.6 t=143.938 grade=B end=Touchdown settlementLimit=False
+[T56] bank=25 basis=maximum pose=aircraft target=(-6153.6,8072.8) chosen=8806.0 firstPlan=19504.9 tracked=14790.3/14709.6 ratio=1.0055 plans=0/1 flown=18283.0 enter=False enterAlt=0.0 nearest=1011.8 touch=(-6645.2,9385.0) miss=1011.7 targetRemaining=1401.3 t=169.451 grade=B end=Touchdown settlementLimit=False
+[T56] bank=25 basis=planned pose=aircraft target=(-7653.6,7072.8) chosen=12491.5 firstPlan=12491.5 tracked=12203.5/12140.5 ratio=1.0052 plans=0/1 flown=19468.0 enter=True enterAlt=199.9 nearest=0.0 touch=(-9504.5,485.0) miss=0.0 targetRemaining=6842.9 t=181.280 grade=B end=Touchdown settlementLimit=True
+
+[Report] C:\Unity\ProjectDitch\verification_report.txt
+Saving results to: C:/Users/jongh/AppData/LocalLow/DefaultCompany/ProjectDitch\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
