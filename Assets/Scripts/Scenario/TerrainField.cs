@@ -85,6 +85,8 @@ namespace Ditching.Scenario
             return 0f;
         }
 
+        public float RadioAltitudeM(Vector3 worldPosition) => Mathf.Max(0f, worldPosition.y);
+
         // =====================================================================
         // 렌더링 조립
         // =====================================================================

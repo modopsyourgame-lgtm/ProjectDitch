@@ -2148,3 +2148,36 @@ T46에서 출고와 과거 두 극선을 독립 실행으로 분리한 뒤 기�
 | 장부 정리 후 | 4413.751465 → 4413.613770 | 6479.479492 → 6479.925293 |
 
 출고 김리는 20장의 계획뱅크 실측값으로 갱신했다. 과거 두 극선은 당시 입력과 최대뱅크를 함께 복원해 네 저장값을 재현했다. T44도 출고·과거 극선의 테스트가 각각 실행된다. T3는 정적 익형 CL 최대점 15°와 동적 전 날개 양력 최대 시점의 익근 받음각 11.5859137°를 각각 기존 A320 황금값 및 허용 오차 10⁻⁶°와 비교한다. 수정 후 대상 7건이 모두 통과했다. [수정 전 NUnit](Logs/archive/flight-alerts/prereq-red.xml.gz) · [수정 후 NUnit](Logs/archive/flight-alerts/prereq-green.xml.gz)
+
+## 22. 비행 경고와 전파고도 — 2026-11-23
+
+### 22-1. 기존 신호와 근거
+
+기체가 받음각·롤·강하율·속도·접지 상태를 제공한다. 지형 판정은 활주로·수면·육지 순서이며, 표시용 육지 압출 높이를 읽을 수 있다. 전파고도, 경고 상태, 기어·플랩 선택과 경고 오디오 채널은 없었다.
+
+| 경고 | 채택 근거 |
+|---|---|
+| PULL UP, SINK RATE | Honeywell Mode 1 p. 8 전파고도 대 강하율 도표. 도표에 표시된 2,450ft 상한과 경계점의 근삿값을 보간한다. |
+| TOO LOW TERRAIN, GEAR, FLAPS | Honeywell Mode 4A/4B pp. 14–16. 기어는 500ft/190kt, 플랩은 245ft/159kt. 저속 문턱에서 250kt/1,000ft로 보간하는 고속 구간은 TERRAIN이다. |
+| BANK ANGLE | Basic Air Transport Mode 6 pp. 22–23. 5ft부터 30ft까지 10°, 150ft까지 40°로 보간, 이후 40°. 좌우 동일. |
+| 전파고도 콜아웃 | Mode 6 p. 20의 수치 메뉴에서 2,500·1,000·500·400·300·200·100·50·40·30·20·10·5ft를 선택했다. |
+| STALL 및 스틱 셰이커 | 현재 익형의 실속 진입 기준 15°를 공용 신호로 읽는다. B767은 조종간 셰이커, A320급은 STALL 음성으로 표현한다. |
+
+[Honeywell 060-4241-000 Rev H](https://skybrary.aero/sites/default/files/bookshelf/3364.pdf) · [NTSB 1549 GPWS 도킷](https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=.PDF&FileName=GPWS.pdf&ID=40319546) · [NTSB B767 실속 경고, pp. 26–27](https://www-s.ntsb.gov/investigations/AccidentReports/Reports/AAR2002.pdf)
+
+### 22-2. 구현 전 수치 검증
+
+Unity PlayMode 55건 중 36건 실패, 19건 통과, 스킵 0건. 테스트용 기본 반환값으로 이전 동작의 상태 미발동과 해면 기준 고도를 재현했다. 다음 표의 양성 입력은 모두 `Active=None`, `Selected=None`이었다. 전파고도 콜아웃 13개와 동시 조건 8건도 실패했다. [구현 전 NUnit](Logs/archive/flight-alerts/red.xml.gz)
+
+| 시험 | 발동해야 하는 입력 | 발동하면 안 되는 입력 |
+|---|---|---|
+| PULL UP | 500ft / 3,100fpm | 500ft / 2,300fpm |
+| SINK RATE | 500ft / 2,100fpm | 500ft / 1,500fpm |
+| TOO LOW TERRAIN | 기어 UP, 800ft / 240kt | 동일 구성에서 950ft / 240kt |
+| BANK ANGLE | 300ft / −41° | 300ft / 40° |
+| STALL·셰이커 | 날개 받음각 16° / 셰이커 장착 | 받음각 14° |
+| TOO LOW GEAR | 기어 UP, 499ft / 189kt | 동일 구성에서 501ft / 189kt |
+| TOO LOW FLAPS | 기어 DOWN·플랩 UP, 244ft / 158kt | 동일 구성에서 246ft / 158kt |
+| 500ft 콜아웃 | 501→499ft | 499→501ft 및 같은 회차 재하강 |
+
+지형 시험에서 y=140m일 때 육지와 활주로의 전파고도 기대값은 각각 79.75m였고 둘 다 140m로 측정됐다. 육지 위 y=40m에서 기대하던 0m도 40m로 측정됐다. 명시 수면과 열린 수면은 140m로 기대값과 일치했다.
