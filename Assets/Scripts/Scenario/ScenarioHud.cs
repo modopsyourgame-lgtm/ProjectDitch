@@ -14,6 +14,7 @@ namespace Ditching.Scenario
         public LandingJudge judge;
         [Tooltip("Dubins 여유 계산기. 없으면 표에 '계산중' 만 나온다.")]
         public DubinsMarginTracker margins;
+        public ScenarioFlightAlerts flightAlerts;
 
         [Header("지연 예산 (브리핑·결과 화면 전용, 상시 HUD 아님)")]
         [Tooltip("완벽하게 조종했을 때의 기하학적 상한. 검증 T25 실측값이며 " +
@@ -31,9 +32,9 @@ namespace Ditching.Scenario
         //   W/S, A/D, Q/E : PilotInput.Update()
         //   R             : ScenarioRunner.LateUpdate()
         // T(자동테스트)는 SceneBootstrap 에만 있고 시나리오 씬에는 없으므로 넣지 않는다.
-        const string KeyLine = "W/S 피치   A/D 롤   Q/E 요   R 리셋";
+        const string KeyLine = "W/S 피치   A/D 롤   Q/E 요   G 기어   F 플랩   R 리셋";
 
-        GUIStyle style, warn, big, hint, hintBig;
+        GUIStyle style, warn, big, hint, hintBig, alertWarning, alertCaution;
 
         void EnsureStyles()
         {
@@ -47,6 +48,10 @@ namespace Ditching.Scenario
             hint.normal.textColor = new Color(0.92f, 0.96f, 1f);
             hintBig = new GUIStyle(GUI.skin.label)
             { fontSize = 30, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+            alertWarning = new GUIStyle(big);
+            alertWarning.normal.textColor = warn.normal.textColor;
+            alertCaution = new GUIStyle(big);
+            alertCaution.normal.textColor = new Color(1f, 0.76f, 0.35f);
         }
 
         void OnGUI()
@@ -117,10 +122,40 @@ namespace Ditching.Scenario
             var below = new Vector3(pos.x, 0f, pos.z);
             var kind = terrain.Classify(below, out string belowName);
             GUI.Label(new Rect(x, y, 420, 22), $"기체 아래 : {belowName} ({KindName(kind)})", style);
+            if (flightAlerts != null && !aircraft.HasTouched) DrawFlightAlerts(x, y + 24f);
 
             DrawKeyHints();
 
             if (judge != null && judge.Resolved) DrawResult(def);
+        }
+
+        void DrawFlightAlerts(float x, float y)
+        {
+            var state = flightAlerts.State;
+            GUI.Box(new Rect(x - 8f, y, 424f, 55f), GUIContent.none);
+            string gear = flightAlerts.GearDown ? "DOWN" : "UP";
+            string flaps = flightAlerts.LandingFlaps ? "LANDING" : "UP";
+            GUI.Label(new Rect(x, y + 3f, 420, 22),
+                $"전파고도 {flightAlerts.RadioAltitudeFeet:F0} ft   기어 {gear}   플랩 {flaps}", style);
+
+            string message = state.Selected switch
+            {
+                FlightAlert.Stall => state.StickShaker ? "STALL · STICK SHAKER" : "STALL",
+                FlightAlert.PullUp => "PULL UP",
+                FlightAlert.TooLowTerrain => "TOO LOW TERRAIN",
+                FlightAlert.TooLowGear => "TOO LOW GEAR",
+                FlightAlert.TooLowFlaps => "TOO LOW FLAPS",
+                FlightAlert.SinkRate => "SINK RATE",
+                FlightAlert.BankAngle => "BANK ANGLE",
+                _ => flightAlerts.LastCalloutFeet > 0 ? $"최근 콜아웃 {flightAlerts.LastCalloutFeet} ft" : ""
+            };
+            GUIStyle alertStyle = state.Selected switch
+            {
+                FlightAlert.Stall or FlightAlert.PullUp => alertWarning,
+                FlightAlert.AltitudeCallout or FlightAlert.None => style,
+                _ => alertCaution
+            };
+            GUI.Label(new Rect(x, y + 25f, 420, 25), message, alertStyle);
         }
 
         /// <summary>
@@ -131,8 +166,8 @@ namespace Ditching.Scenario
         void DrawKeyHints()
         {
             // 하단 상시 표시
-            GUI.Box(new Rect(4f, Screen.height - 32f, 420f, 28f), GUIContent.none);
-            GUI.Label(new Rect(12f, Screen.height - 28f, 420f, 22f), KeyLine, hint);
+            GUI.Box(new Rect(4f, Screen.height - 32f, 510f, 28f), GUIContent.none);
+            GUI.Label(new Rect(12f, Screen.height - 28f, 502f, 22f), KeyLine, hint);
 
             // 시작 직후 큰 안내
             float t = aircraft != null ? aircraft.SimTime : 0f;

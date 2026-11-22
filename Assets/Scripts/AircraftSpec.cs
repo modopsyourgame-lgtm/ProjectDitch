@@ -27,6 +27,8 @@ namespace Ditching
         [Header("식별")]
         public string displayName = "이름 없는 기체";
         [TextArea(2, 6)] public string notes;
+        [Tooltip("실속 경고에 조종간 셰이커 음향을 쓰는 기체")]
+        public bool hasStickShaker;
 
         // ---------------------------------------------------------------- 질량·공력
         [Header("질량·공력")]

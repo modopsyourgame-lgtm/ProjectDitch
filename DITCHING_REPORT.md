@@ -2181,3 +2181,31 @@ Unity PlayMode 55건 중 36건 실패, 19건 통과, 스킵 0건. 테스트용 �
 | 500ft 콜아웃 | 501→499ft | 499→501ft 및 같은 회차 재하강 |
 
 지형 시험에서 y=140m일 때 육지와 활주로의 전파고도 기대값은 각각 79.75m였고 둘 다 140m로 측정됐다. 육지 위 y=40m에서 기대하던 0m도 40m로 측정됐다. 명시 수면과 열린 수면은 140m로 기대값과 일치했다.
+
+### 22-3. 경고 상태, 우선순위와 조작
+
+전파고도는 기체 무게중심에서 바로 아래 폴리곤 표면까지의 수직 거리다. 압출된 육지 및 그 위 활주로에는 육지 윗면을 사용하며 활주로의 렌더링 띄움은 제외한다. 명시 수면과 열린 수면의 표면 높이는 0m이고, 판정용 폴리곤의 우선순위를 재사용한다. 결과는 최저 0m다.
+
+Hudson1549의 `ScenarioRunner`는 기체를 생성할 때 경고 컴포넌트를 연결한다. G로 기어 UP/DOWN, F로 플랩 UP/LANDING을 전환하고 R로 두 상태와 콜아웃 이력을 초기화한다. 이는 표시·경고용 이진 상태다. 공력, 기어 전개 시간, 접지·감속 물리는 기존 모델을 따른다. Mode 4의 속도는 현재 대기 모델로 TAS에 밀도비의 제곱근을 곱한 저속 CAS 근사다.
+
+복수 조건에서 발동 상태는 모두 로그에 남고 HUD와 음성 채널은 **STALL > PULL UP > TOO LOW TERRAIN > 전파고도 콜아웃 > TOO LOW GEAR > TOO LOW FLAPS > SINK RATE > BANK ANGLE** 순으로 선택한다. STALL의 위치는 게임 규칙이며 나머지는 Honeywell 음성 우선순위 표를 따른다. PULL UP과 STALL/셰이커는 상태가 지속되는 동안 반복한다. Mode 1 SINK RATE 및 Mode 4는 이전 안내보다 전파고도가 20% 낮아지면 재안내한다. 콜아웃은 하강 교차 시 회차당 한 번이며, 한 스텝에서 여러 문턱을 통과하면 가장 낮은 것을 선택한다. 더 높은 경고로 가려진 콜아웃은 늦게 재생하지 않는다. 접지 시 모든 경고가 꺼진다. [Honeywell, pp. 8·15–16·20–23·38–39](https://skybrary.aero/sites/default/files/bookshelf/3364.pdf)
+
+Mode 1 PULL UP은 강하율에 대한 경고다. 실제 1549 CVR의 Mode 2 terrain-closure PULL UP 재현은 별도 범위다. 게임의 실속 신호는 현재 모델의 날개 패널 받음각에서 읽으며 B767 셰이커는 음향·HUD로 표현한다. [NTSB 1549 GPWS 도킷, p. 2](https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=.PDF&FileName=GPWS.pdf&ID=40319546)
+
+### 22-4. ElevenLabs 클립 목록
+
+`Assets/Resources/FlightAlerts/` 아래에 다음 이름의 Unity AudioClip을 두면 읽는다. 확장자는 Unity에서 지원하는 오디오 형식을 사용할 수 있다. 클립 슬롯이 비어도 발동 로그·HUD·우선순위는 동작한다.
+
+| 클립 이름 | 음성 또는 효과 |
+|---|---|
+| `pull_up` | PULL UP |
+| `sink_rate` | SINK RATE, SINK RATE |
+| `too_low_terrain` | TOO LOW TERRAIN |
+| `bank_angle` | BANK ANGLE, BANK ANGLE |
+| `stall` | STALL, STALL |
+| `stick_shaker` | B767 조종간 셰이커 기계음 루프 |
+| `too_low_gear` | TOO LOW GEAR |
+| `too_low_flaps` | TOO LOW FLAPS |
+| `ra_2500`, `ra_1000` | TWENTY FIVE HUNDRED, ONE THOUSAND |
+| `ra_500`, `ra_400`, `ra_300`, `ra_200`, `ra_100` | FIVE HUNDRED, FOUR HUNDRED, THREE HUNDRED, TWO HUNDRED, ONE HUNDRED |
+| `ra_50`, `ra_40`, `ra_30`, `ra_20`, `ra_10`, `ra_5` | FIFTY, FORTY, THIRTY, TWENTY, TEN, FIVE |

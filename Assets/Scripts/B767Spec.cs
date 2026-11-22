@@ -32,6 +32,7 @@ namespace Ditching
             return new AircraftSpec
             {
                 displayName = "B767-200급 근사 (박스 프리미티브)",
+                hasStickShaker = true,
                 notes = "Air Canada 143 (C-GAUN, 767-233) 근사. 모든 값은 근사값이며 검증 필요. " +
                         "질량 88 t (연료 0), 익폭 47.6 m, 전장 48.5 m, 날개 283.3 m^2, AR 8.0. " +
                         "CD0 · e 는 A320 명세값 그대로 (조정 금지).",

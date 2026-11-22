@@ -24,6 +24,7 @@ namespace Ditching.Scenario
         public ChaseCamera Chase { get; private set; }
         public DubinsMarginTracker Margins { get; private set; }
         public AttitudeIndicator Attitude { get; private set; }
+        public ScenarioFlightAlerts FlightAlerts { get; private set; }
 
         [Header("Dubins 여유 표시 (표시 전용, 판정 무관)")]
         [Tooltip("전체 재계산 주기 [s]. 근거는 검증 T30 의 실측 비용에 있다.")]
@@ -76,6 +77,8 @@ namespace Ditching.Scenario
 
             Judge = go.AddComponent<LandingJudge>();
             Judge.terrain = Terrain;
+            FlightAlerts = go.AddComponent<ScenarioFlightAlerts>();
+            FlightAlerts.terrain = Terrain;
 
             var ringGo = new GameObject("GlideRing");
             ringGo.AddComponent<LineRenderer>();
@@ -99,6 +102,7 @@ namespace Ditching.Scenario
             var shud = hudGo.AddComponent<ScenarioHud>();
             shud.aircraft = Aircraft; shud.terrain = Terrain; shud.judge = Judge;
             shud.margins = Margins;
+            shud.flightAlerts = FlightAlerts;
 
             ResetToStart();
         }
@@ -117,6 +121,7 @@ namespace Ditching.Scenario
             Physics.SyncTransforms();
             ac.ResetRun();
             Judge?.ResetJudge();
+            FlightAlerts?.ResetFlight();
             Time.fixedDeltaTime = 0.02f;
 
             // 무동력 활공 트림
@@ -137,6 +142,7 @@ namespace Ditching.Scenario
             var camGo = Camera.main != null ? Camera.main.gameObject : new GameObject("MainCamera");
             camGo.tag = "MainCamera";
             if (camGo.GetComponent<Camera>() == null) camGo.AddComponent<Camera>();
+            if (FindFirstObjectByType<AudioListener>() == null) camGo.AddComponent<AudioListener>();
             var c = camGo.GetComponent<Camera>();
             c.clearFlags = CameraClearFlags.SolidColor;
             c.backgroundColor = new Color(0.45f, 0.6f, 0.8f);
@@ -184,7 +190,15 @@ namespace Ditching.Scenario
             //   그래서 결과 패널을 띄운 채로 물리를 계속 돌리고,
             //   패널이 '감속 중 / 정지 완료' 를 스스로 갱신하게 했다.
             var kb = Keyboard.current;
-            if (kb != null && kb.rKey.wasPressedThisFrame) ResetToStart();
+            if (kb == null) return;
+            if (kb.rKey.wasPressedThisFrame)
+            {
+                ResetToStart();
+                return;
+            }
+            if (FlightAlerts == null || Aircraft.HasTouched) return;
+            if (kb.gKey.wasPressedThisFrame) FlightAlerts.GearDown = !FlightAlerts.GearDown;
+            if (kb.fKey.wasPressedThisFrame) FlightAlerts.LandingFlaps = !FlightAlerts.LandingFlaps;
         }
     }
 }

@@ -12,7 +12,7 @@ namespace Ditching.Scenario
     /// #  - 육지는 보기 위해 위로 압출하지만 그것은 순수한 표시다.
     /// #    콜라이더를 절대 붙이지 않는다. 기체는 압출된 덩어리를 통과한다.
     /// #  - 판정(Classify)은 예나 지금이나 y = 0 평면의 점-폴리곤 검사다.
-    /// #    압출 높이는 판정 코드 어디에도 들어가지 않는다.
+    /// #    압출 높이는 전파고도와 표시에만 사용한다.
     /// ############################################################################
     /// </summary>
     public class TerrainField : MonoBehaviour
@@ -85,7 +85,14 @@ namespace Ditching.Scenario
             return 0f;
         }
 
-        public float RadioAltitudeM(Vector3 worldPosition) => Mathf.Max(0f, worldPosition.y);
+        /// <summary>기체 바로 아래 폴리곤의 표면까지 수직거리. 착지 판정의 지형 우선순위를 따른다.</summary>
+        public float RadioAltitudeM(Vector3 worldPosition)
+        {
+            float groundY = 0f;
+            if (Definition != null && Classify(worldPosition, out _) != TerrainKind.Water)
+                groundY = DisplayGroundY(new Vector2(worldPosition.x, worldPosition.z));
+            return Mathf.Max(0f, worldPosition.y - groundY);
+        }
 
         // =====================================================================
         // 렌더링 조립
