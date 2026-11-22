@@ -139,9 +139,9 @@ namespace Ditching.Scenario
         // '이전' ([10-a] 장부 정리 전 극선, L/D 14.02) — 보존.
         public const float LegacyExpectedDubinsWinnipegM = 3241.35327f;
         public const float LegacyExpectedDubinsGimliM = 5729.278f;
-        // '출고 (BL-004 + FAF 5080 재유도)' — T46 덤프(Logs/step3_red_report.txt)에서 채웠다. NaN 인 채로 돌려 실패를 먼저 확인했다.
+        // 출고 기준은 계획뱅크를 사용한다. 과거 두 극선의 기준은 당시 최대뱅크로 재현한다 (보고서 20-2).
         public const float ExpectedDubinsWinnipegM = 4350.40332f;
-        public const float ExpectedDubinsGimliM = 6422.088f;
+        public const float ExpectedDubinsGimliM = 6422.58545f;
         // '장부 정리 후 (BL-004 전)' — 2026-09-15 T46 덤프. 보존. 극선 모드 LedgerOnly 로 재현된다.
         public const float LedgerOnlyExpectedDubinsWinnipegM = 4413.75146f;
         public const float LedgerOnlyExpectedDubinsGimliM = 6479.47949f;

@@ -110,7 +110,7 @@ namespace Ditching.Scenario
             public float winnipegAtLD12NoKinetic;
         }
 
-        public static string VerifyDubins(out DubinsSummary s)
+        public static string VerifyDubins(out DubinsSummary s, bool useMaximumBank = false)
         {
             var def = GimliScenario.Create();
             var spec = def.AircraftOrDefault;
@@ -121,7 +121,7 @@ namespace Ditching.Scenario
             sb.AppendLine("         RWY 33 = 1983 년 32 방향(NW 착륙), RWY 15 = 14 방향, RWY 32 = 31, RWY 14 = 13, RWY 19 = 18, RWY 01 = 36.");
             sb.AppendLine();
 
-            sb.Append(DubinsVerification.VerifyDubinsReachability(def, out var groupBest, out var best));
+            sb.Append(DubinsVerification.VerifyDubinsReachability(def, out var groupBest, out var best, useMaximumBank));
             sb.AppendLine();
 
             s.labels = new string[best.Count];
@@ -155,8 +155,8 @@ namespace Ditching.Scenario
                 var lds = new[] { ("모델 " + s.bestLD.ToString("F2"), s.bestLD), ("날개 단독 " + s.wingOnlyLD.ToString("F2"), s.wingOnlyLD), ("김리 실측 12.00", 12f) };
                 foreach (var (label, ld) in lds)
                 {
-                    GroupBestAt(def, s.energyHeightM, ld, s.bestSpeedTas, out float wE, out float gE);
-                    GroupBestAt(def, def.startAltitudeM, ld, s.bestSpeedTas, out float wH, out float gH);
+                    GroupBestAt(def, s.energyHeightM, ld, s.bestSpeedTas, useMaximumBank, out float wE, out float gE);
+                    GroupBestAt(def, def.startAltitudeM, ld, s.bestSpeedTas, useMaximumBank, out float wH, out float gH);
                     sb.AppendLine(string.Format("    {0,-22} {1,14} {2,14} {3,14} {4,14}",
                         label, $"{wE:+0;-0}", $"{gE:+0;-0}", $"{wH:+0;-0}", $"{gH:+0;-0}"));
                     if (ld == 12f) { s.winnipegAtLD12 = wE; s.gimliAtLD12 = gE; s.winnipegAtLD12NoKinetic = wH; }
@@ -191,14 +191,14 @@ namespace Ditching.Scenario
         }
 
         /// <summary>주어진 에너지 고도·L/D 로 모든 후보의 뱅크별 최선을 취해 공항 대표값을 낸다.</summary>
-        static void GroupBestAt(ScenarioDefinition def, float he, float ld, float bestSpeed,
+        static void GroupBestAt(ScenarioDefinition def, float he, float ld, float bestSpeed, bool useMaximumBank,
                                 out float winnipeg, out float gimli)
         {
             winnipeg = float.NegativeInfinity; gimli = float.NegativeInfinity;
             foreach (var site in def.LandingSites)
                 foreach (float b in DubinsVerification.Banks)
                     foreach (var m in DubinsReachability.EvaluateSite(def, site, def.startPositionXZ, def.startHeadingDeg,
-                                                                      he, ld, bestSpeed, b))
+                                                                      he, ld, bestSpeed, b, useMaximumBank: useMaximumBank))
                     {
                         if (!m.valid) continue;
                         if (m.group == "위니펙") winnipeg = Mathf.Max(winnipeg, m.marginM);

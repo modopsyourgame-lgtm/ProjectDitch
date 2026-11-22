@@ -1414,27 +1414,28 @@ public class VerificationTests
         Assert.Greater(r.measured, 0f, "B767 활공비 측정 실패");
         Assert.AreEqual(0, fails, "B767 활공 기준값 불일치 — spec 이 바뀌었거나 물리 배관이 바뀌었다.");
 
-        // 회귀 스위치를 켜면 [10-a] 이전 값(Legacy*)이 재현되어야 한다 — 767 에 대해서도 스위치가 옛 극선을 그대로 되살린다는 증명.
-        LogAssert.ignoreFailingMessages = true;
-        B767Verification.GlideResult rl;
-        try { using (RegressionInputs.HistoricalScope.Begin()) using (DitchSimHarness.PolarModeScope.Begin(DitchSimHarness.PolarMode.Legacy)) B767Verification.VerifyGlideRatio(out rl); }
-        finally { LogAssert.ignoreFailingMessages = false; }
-        Emit($"=== B767 회귀 스위치 ON : 이전 기준값 재현 ===\n  L/D {rl.bestLD:R} (기대 {B767Spec.LegacyMeasuredBestLD:R}), " +
-             $"활공비 {rl.measured:R} (기대 {B767Spec.LegacyMeasuredGlideRatio:R}), V_best {rl.bestSpeedSeaLevel:R} (기대 {B767Spec.LegacyMeasuredBestSpeedSeaLevel:R})\n");
-        Assert.AreEqual(B767Spec.LegacyMeasuredBestLD, rl.bestLD, 1e-6f, "회귀 스위치 ON 인데 767 이전 L/D 가 재현되지 않는다");
-        Assert.AreEqual(B767Spec.LegacyMeasuredGlideRatio, rl.measured, 1e-6f, "회귀 스위치 ON 인데 767 이전 활공비가 재현되지 않는다");
-        Assert.AreEqual(B767Spec.LegacyMeasuredBestSpeedSeaLevel, rl.bestSpeedSeaLevel, 1e-6f, "회귀 스위치 ON 인데 767 이전 V_best 가 재현되지 않는다");
+    }
 
-        // 극선 '장부 정리 후' 로 되돌리면 LedgerOnly* 가 재현되어야 한다 (BL-004 의 효과만 분리).
+    [TestCase(DitchSimHarness.PolarMode.Legacy, B767Spec.LegacyMeasuredBestLD,
+        B767Spec.LegacyMeasuredGlideRatio, B767Spec.LegacyMeasuredBestSpeedSeaLevel)]
+    [TestCase(DitchSimHarness.PolarMode.LedgerOnly, B767Spec.LedgerOnlyMeasuredBestLD,
+        B767Spec.LedgerOnlyMeasuredGlideRatio, B767Spec.LedgerOnlyMeasuredBestSpeedSeaLevel)]
+    [Timeout(300000)]
+    public void T44_B767HistoricalGlideRatio(DitchSimHarness.PolarMode mode, float ld, float ratio, float speed)
+    {
         LogAssert.ignoreFailingMessages = true;
-        B767Verification.GlideResult rm;
-        try { using (RegressionInputs.HistoricalScope.Begin()) using (DitchSimHarness.PolarModeScope.Begin(DitchSimHarness.PolarMode.LedgerOnly)) B767Verification.VerifyGlideRatio(out rm); }
+        B767Verification.GlideResult result;
+        try
+        {
+            using (RegressionInputs.HistoricalScope.Begin())
+            using (DitchSimHarness.PolarModeScope.Begin(mode))
+                B767Verification.VerifyGlideRatio(out result);
+        }
         finally { LogAssert.ignoreFailingMessages = false; }
-        Emit($"=== B767 극선 '장부 정리 후' : 기준값 재현 ===\n  L/D {rm.bestLD:R} (기대 {B767Spec.LedgerOnlyMeasuredBestLD:R}), " +
-             $"활공비 {rm.measured:R} (기대 {B767Spec.LedgerOnlyMeasuredGlideRatio:R}), V_best {rm.bestSpeedSeaLevel:R} (기대 {B767Spec.LedgerOnlyMeasuredBestSpeedSeaLevel:R})\n");
-        Assert.AreEqual(B767Spec.LedgerOnlyMeasuredBestLD, rm.bestLD, 1e-6f, "장부 정리 후 극선인데 767 그 기준 L/D 가 재현되지 않는다");
-        Assert.AreEqual(B767Spec.LedgerOnlyMeasuredGlideRatio, rm.measured, 1e-6f, "장부 정리 후 극선인데 767 그 기준 활공비가 재현되지 않는다");
-        Assert.AreEqual(B767Spec.LedgerOnlyMeasuredBestSpeedSeaLevel, rm.bestSpeedSeaLevel, 1e-6f, "장부 정리 후 극선인데 767 그 기준 V_best 가 재현되지 않는다");
+        Emit($"B767 {mode}: L/D {result.bestLD:R} / {ld:R}, 활공비 {result.measured:R} / {ratio:R}, " +
+             $"V_best {result.bestSpeedSeaLevel:R} / {speed:R}\n");
+        Assert.That(new[] { result.bestLD, result.measured, result.bestSpeedSeaLevel },
+            Is.EqualTo(new[] { ld, ratio, speed }).Within(GoldenValues.Tolerance));
     }
 
     static string R(float v) => v.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + "f";
@@ -1486,27 +1487,28 @@ public class VerificationTests
         for (int i = 0; i < s.labels.Length; i++)
             Assert.IsFalse(float.IsNaN(s.marginModel[i]), $"{s.labels[i]} : Dubins 해 없음");
         Assert.Greater(s.gimliBest, 0f, $"김리 대표 여유가 양수가 아니다 ({s.gimliBest:F0} m) — 45 NM / 35,000 ft 데이터가 어긋났다");
-        Assert.AreEqual(GimliScenario.ExpectedDubinsWinnipegM, s.winnipegBest, 1e-6f, "위니펙 Dubins 여유가 기준값과 다르다");
-        Assert.AreEqual(GimliScenario.ExpectedDubinsGimliM, s.gimliBest, 1e-6f, "김리 Dubins 여유가 기준값과 다르다");
+        Assert.That(new[] { s.winnipegBest, s.gimliBest },
+            Is.EqualTo(new[] { GimliScenario.ExpectedDubinsWinnipegM, GimliScenario.ExpectedDubinsGimliM })
+                .Within(GoldenValues.Tolerance));
+    }
 
-        // 회귀 스위치 ON 이면 [10-a] 이전 값(LegacyExpected*)이 재현되어야 한다.
+    [TestCase(DitchSimHarness.PolarMode.Legacy, GimliScenario.LegacyExpectedDubinsWinnipegM, GimliScenario.LegacyExpectedDubinsGimliM)]
+    [TestCase(DitchSimHarness.PolarMode.LedgerOnly, GimliScenario.LedgerOnlyExpectedDubinsWinnipegM, GimliScenario.LedgerOnlyExpectedDubinsGimliM)]
+    [Timeout(300000)]
+    public void T46_GimliHistoricalDubinsReachability(DitchSimHarness.PolarMode mode, float winnipeg, float gimli)
+    {
         LogAssert.ignoreFailingMessages = true;
-        GimliVerification.DubinsSummary sl;
-        try { using (RegressionInputs.HistoricalScope.Begin()) using (DitchSimHarness.PolarModeScope.Begin(DitchSimHarness.PolarMode.Legacy)) GimliVerification.VerifyDubins(out sl); }
+        GimliVerification.DubinsSummary result;
+        try
+        {
+            using (RegressionInputs.HistoricalScope.Begin())
+            using (DitchSimHarness.PolarModeScope.Begin(mode))
+                GimliVerification.VerifyDubins(out result, useMaximumBank: true);
+        }
         finally { LogAssert.ignoreFailingMessages = false; }
-        Emit($"=== 김리 회귀 스위치 ON : 이전 기준값 재현 ===\n  위니펙 {sl.winnipegBest:R} (기대 {GimliScenario.LegacyExpectedDubinsWinnipegM:R}), " +
-             $"김리 {sl.gimliBest:R} (기대 {GimliScenario.LegacyExpectedDubinsGimliM:R})\n");
-        Assert.AreEqual(GimliScenario.LegacyExpectedDubinsWinnipegM, sl.winnipegBest, 1e-6f, "회귀 스위치 ON 인데 위니펙 이전 여유가 재현되지 않는다");
-        Assert.AreEqual(GimliScenario.LegacyExpectedDubinsGimliM, sl.gimliBest, 1e-6f, "회귀 스위치 ON 인데 김리 이전 여유가 재현되지 않는다");
-
-        LogAssert.ignoreFailingMessages = true;
-        GimliVerification.DubinsSummary sm;
-        try { using (RegressionInputs.HistoricalScope.Begin()) using (DitchSimHarness.PolarModeScope.Begin(DitchSimHarness.PolarMode.LedgerOnly)) GimliVerification.VerifyDubins(out sm); }
-        finally { LogAssert.ignoreFailingMessages = false; }
-        Emit($"=== 김리 극선 '장부 정리 후' : 기준값 재현 ===\n  위니펙 {sm.winnipegBest:R} (기대 {GimliScenario.LedgerOnlyExpectedDubinsWinnipegM:R}), " +
-             $"김리 {sm.gimliBest:R} (기대 {GimliScenario.LedgerOnlyExpectedDubinsGimliM:R})\n");
-        Assert.AreEqual(GimliScenario.LedgerOnlyExpectedDubinsWinnipegM, sm.winnipegBest, 1e-6f, "장부 정리 후 극선인데 위니펙 그 기준 여유가 재현되지 않는다");
-        Assert.AreEqual(GimliScenario.LedgerOnlyExpectedDubinsGimliM, sm.gimliBest, 1e-6f, "장부 정리 후 극선인데 김리 그 기준 여유가 재현되지 않는다");
+        Emit($"김리 {mode}: 위니펙 {result.winnipegBest:R} / {winnipeg:R} m, 김리 {result.gimliBest:R} / {gimli:R} m\n");
+        Assert.That(new[] { result.winnipegBest, result.gimliBest },
+            Is.EqualTo(new[] { winnipeg, gimli }).Within(GoldenValues.Tolerance));
     }
 
     static string LogPath(string f)
@@ -1650,8 +1652,10 @@ public class VerificationTests
     public void T3_Stall()
     {
         Emit(Verification.VerifyStall(out float staticPeak, out float dynamicPeak));
-        Assert.AreEqual(15f, staticPeak, 0.6f, "정적 CL 최대점이 15deg 부근이 아니다");
-        Assert.AreEqual(15f, dynamicPeak, 3.5f, "동적 실속 받음각이 15deg 부근이 아니다");
+        // 정적 익형 CL 최대점과 비행 중 총양력이 최대인 시점의 익근 받음각은 서로 다른 측정량이다.
+        Assert.That(new[] { staticPeak, dynamicPeak },
+            Is.EqualTo(new[] { GoldenValues.A320.stallStaticPeakAlphaDeg, GoldenValues.A320.stallDynamicPeakAlphaDeg })
+                .Within(GoldenValues.Tolerance));
     }
 
     [Test, Order(35)]
