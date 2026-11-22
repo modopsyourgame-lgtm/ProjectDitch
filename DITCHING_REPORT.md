@@ -2157,7 +2157,7 @@ T46에서 출고와 과거 두 극선을 독립 실행으로 분리한 뒤 기�
 
 | 경고 | 채택 근거 |
 |---|---|
-| PULL UP, SINK RATE | Honeywell Mode 1 p. 8 전파고도 대 강하율 도표. 도표에 표시된 2,450ft 상한과 경계점의 근삿값을 보간한다. |
+| PULL UP, SINK RATE | Honeywell Mode 1 p. 8 도표에서 읽은 근삿값이다. (ft, fpm) 기준 SINK RATE는 (0, 1,000)과 (2,450, 4,700), PULL UP은 (0, 1,500)·(250, 1,800)·(2,450, 7,000) 사이를 보간한다. |
 | TOO LOW TERRAIN, GEAR, FLAPS | Honeywell Mode 4A/4B pp. 14–16. 기어는 500ft/190kt, 플랩은 245ft/159kt. 저속 문턱에서 250kt/1,000ft로 보간하는 고속 구간은 TERRAIN이다. |
 | BANK ANGLE | Basic Air Transport Mode 6 pp. 22–23. 5ft부터 30ft까지 10°, 150ft까지 40°로 보간, 이후 40°. 좌우 동일. |
 | 전파고도 콜아웃 | Mode 6 p. 20의 수치 메뉴에서 2,500·1,000·500·400·300·200·100·50·40·30·20·10·5ft를 선택했다. |
@@ -2209,3 +2209,13 @@ Mode 1 PULL UP은 강하율에 대한 경고다. 실제 1549 CVR의 Mode 2 terra
 | `ra_2500`, `ra_1000` | TWENTY FIVE HUNDRED, ONE THOUSAND |
 | `ra_500`, `ra_400`, `ra_300`, `ra_200`, `ra_100` | FIVE HUNDRED, FOUR HUNDRED, THREE HUNDRED, TWO HUNDRED, ONE HUNDRED |
 | `ra_50`, `ra_40`, `ra_30`, `ra_20`, `ra_10`, `ra_5` | FIFTY, FORTY, THIRTY, TWENTY, TEN, FIVE |
+
+### 22-5. 구현 후 수치 검증
+
+22-2와 동일한 새 테스트 55건이 모두 통과했다. 500ft에서 3,100fpm은 PULL UP, 2,100fpm은 SINK RATE를 선택했고 1,500fpm은 SINK RATE를 발동시키지 않았다. 받음각 16°에서 STALL과 셰이커가 발동했고 14°에서는 둘 다 꺼졌다. 육지·활주로 위 전파고도는 140m에서 79.75m로 수정됐으며, 명시 수면과 열린 수면은 140m였다. 압출 윗면 아래의 전파고도는 0m로 표시됐다.
+
+500ft에서 3,100fpm·240kt·45°를 동시에 적용해 PULL UP·SINK RATE·TOO LOW TERRAIN·BANK ANGLE이 발동했고 PULL UP이 선택됐다. 받음각 16°와 PULL UP이 겹친 시험에서는 STALL이 선택됐다. 501→499ft 하강에서 180kt는 기어 경고보다 콜아웃이 먼저였고, 240kt는 콜아웃보다 TOO LOW TERRAIN이 먼저였다.
+
+Unity 6000.3.14f1 전체 배치 PlayMode 125건에서 122건 통과, T50 한 건 실패, 그래픽 캡처 두 건 스킵이었다. T37·T38을 창 모드로 실행해 둘 다 통과했고, 화면 1,112×497에서 자세계 HUD 겹침은 0.16%로 기존 기준 1.00% 미만이었다. 합산 고유 검증은 **124건 통과, T50 한 건 실패**다. [배치 NUnit](Logs/archive/flight-alerts/full.xml.gz) · [창 모드 NUnit](Logs/archive/flight-alerts/hud.xml.gz)
+
+T50의 아홉 후보 결과 행은 기존 실행과 일치했다. BL-006의 김리 32L·32R, 위니펙 13/31·18/36이 목표에서 85,191m·85,561m·28,609m·36,621m 벗어나 접지했다.
