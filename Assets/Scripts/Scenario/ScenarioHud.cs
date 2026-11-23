@@ -293,9 +293,8 @@ namespace Ditching.Scenario
         }
 
         /// <summary>
-        /// 지연 예산. 검증 T25 에서 잰 '기하학적 상한' 이며 상시 HUD 에는 넣지 않는다.
-        /// 비단조가 아니라 단조 감소이므로 값 자체는 안정적이지만,
-        /// 이것은 착륙대 안에 세울 수 있다는 보장이 아니라 도달 가능한 시한일 뿐이다.
+        /// 현재 호출부가 없는 예전 지연 예산 표다. 아래 라과디아 18.0초는 당시 RWY 13 값이다.
+        /// 현행 T25의 RWY 22 무풍·클린 6.23초도 낙관적이다. BL-010의 CONF 2 구간 민감도는 1.67–3.20초다.
         /// </summary>
         void DrawDelayBudget(ScenarioDefinition def, float bx, float by, float w)
         {

@@ -160,6 +160,7 @@ namespace Ditching
             dubinsHudsonM = 396.0487f,
             dubinsLgaM = 85.59326f,
             dubinsTebM = -186.476379f,
+            // BL-010: RWY 22 무풍·클린 가정의 낙관적 상한. CONF 2 말단 구간 민감도는 1.67–3.20초다.
             lgaDelayCrossSec = 6.23480129f,
             fullRunTouchX = -9504.472f,
             fullRunTouchZ = 484.958527f,
