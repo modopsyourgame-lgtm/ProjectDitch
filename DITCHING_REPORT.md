@@ -2333,38 +2333,38 @@ BL-006을 **활주로 접근·접지·정지 관리**로 정리했다. 김리 32
 |---|---|
 | 고도 편차 | 기존 FAF 거리 유도에 쓴 1,000ft(304.8m)와의 차를 기록한다. ALAR의 1,000/500ft는 각각 IMC/VMC에서 안정화를 완료할 높이다. 이 모델에는 해당 횡단면의 허용 고도 오차를 정할 근거가 없어 판정을 보류한다. |
 | 속도 편차 | ALAR는 정상 착륙에서 IAS VREF ~ VREF+20kt를 제시한다. 현재 클린 형상·무추력 착륙에 적용할 VREF와 비정상 접근 보정량을 확보하지 못해 속도 편차 판정을 보류한다. NTSB의 CONF 2 VLS·기동 F 속도와 게임의 접지 기준속도는 용도가 각각 다르다. TAS·EAS·GS를 계측한다. |
-| 강하율 | ALAR 일반 기준인 **1,000ft/min 초과**를 불안정 접근으로 기록한다. 정확히 1,000ft/min은 기준 이내다. 원문은 더 높은 강하율 및 비정상 접근의 예외를 별도 브리핑으로 다룬다. 게임에서는 이 일반 기준에 대한 진단으로 쓴다. |
+| 강하율 | ALAR 일반 기준인 **1,000ft/min 초과**를 강하율 기준 초과로 기록한다. 정확히 1,000ft/min은 기준 이내다. 원문은 더 높은 강하율 및 비정상 접근의 예외를 별도 브리핑으로 다룬다. 게임에서는 이 일반 기준에 대한 진단으로 쓴다. |
 | 횡편차 | 중심선 기준 오른쪽을 양수로 기록한다. ALAR의 1도트는 ILS 로컬라이저·글라이드슬로프 기준이다. 해당 유도 신호·절차를 모델링하지 않은 FAF에 대응하는 거리 허용치를 확보하지 못해 판정을 보류한다. |
 
-강하율 초과면 검증 비행의 결과와 보고 로그에 `불안정 접근` 및 강하율을 남긴다. 기준 이내면 강하율만 기준 이내라고 표시한다. 스테이션 미통과와 수면 비행은 별도 상태다. 비행은 접지까지 재현해 착륙 결과와 대조할 수 있다. 수동 시나리오에는 플레이어가 목표 활주로·방향을 지정하는 입력이 없어 이번 기록은 목표가 정해진 검증 비행에 적용했다. [FSF ALAR 7.1 표 1](https://www.faa.gov/sites/faa.gov/files/2022-11/FSF%20-%20ALAR%207-1%20-%20Stabilized%20Appr%20-%20Aug-Nov%202000.pdf) · [Airbus 비정상 상황 VAPP 산정](https://safetyfirst.airbus.com/control-your-speed-during-descent-approach-and-landing/?airbus-iframe=true&airbus-post=2130) · [NTSB AAR-10/03 §§1.6.2, 1.17.1.2.2](https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR1003.pdf)
+검증 비행의 결과와 보고 로그에 강하율 수치와 기준 초과 여부를 남긴다. 스테이션 미통과와 수면 비행은 별도 상태다. 비행은 접지까지 재현해 착륙 결과와 대조할 수 있다. 수동 시나리오에는 플레이어가 목표 활주로·방향을 지정하는 입력이 없어 이번 기록은 목표가 정해진 검증 비행에 적용했다. [후속 표기 정정](#26-2-faf-진단과-목표-내-접지) · [FSF ALAR 7.1 표 1](https://www.faa.gov/sites/faa.gov/files/2022-11/FSF%20-%20ALAR%207-1%20-%20Stabilized%20Appr%20-%20Aug-Nov%202000.pdf) · [Airbus 비정상 상황 VAPP 산정](https://safetyfirst.airbus.com/control-your-speed-during-descent-approach-and-landing/?airbus-iframe=true&airbus-post=2130) · [NTSB AAR-10/03 §§1.6.2, 1.17.1.2.2](https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR1003.pdf)
 
 ### 25-2. RWY 22 21건 재현
 
 구현 전 새 검증 7개가 모두 실패했다. 경계 입력 −100·999·1,000·1,001ft/min의 기대 결과는 각각 초과 아님·아님·아님·초과였고, 실제는 네 입력 모두 판정 없음이었다. 3개 풍장 재현 역시 각각 7건 모두 FAF 판정 없이 끝났다. 구현 후 새 검증 7개와 T14가 통과했다. T50 단언의 김리·위니펙 네 실패와 기존 아홉 후보의 주요 출력 36줄은 비교 원본과 일치했다. 21건의 접지 X/Z 좌표·시간은 float 재현 문자열이 모두 같았고, 목표 내 접지 여부와 등급도 일치했다. [구현 전 NUnit XML](Logs/archive/stabilized-approach/before.xml.gz) · [구현 후 NUnit XML](Logs/archive/stabilized-approach/after.xml.gz) · [T50 기존 비교 XML](Logs/archive/wind/integrated-off-final.xml.gz)
 
-| 풍장 | 뱅크 상한 | FAF 판정 | 고도 m | 고도 편차 m | TAS m/s | EAS kt | GS m/s | 강하율 ft/min | 횡편차 m | 목표 접지 |
+| 풍장 | 뱅크 상한 | FAF 강하율 진단 | 고도 m | 고도 편차 m | TAS m/s | EAS kt | GS m/s | 강하율 ft/min | 횡편차 m | 목표 접지 |
 |---|---:|---|---:|---:|---:|---:|---:|---:|---:|---|
 | 꺼짐 | 20° | 미통과 | — | — | — | — | — | — | — | 밖 |
 | 꺼짐 | 25° | 미통과 | — | — | — | — | — | — | — | 밖 |
 | 꺼짐 | 30° | 강하율 기준 이내 | 13.6 | −291.2 | 84.2 | 163.6 | 84.2 | 134.0 | +298.3 | 밖 |
-| 꺼짐 | 35° | 불안정 | 37.5 | −267.3 | 106.7 | 207.0 | 106.3 | 1,853.7 | +34.7 | 밖 |
-| 꺼짐 | 40° | 불안정 | 183.3 | −121.5 | 105.2 | 202.4 | 104.7 | 2,166.1 | +14.2 | 안 |
-| 꺼짐 | 45° | 불안정 | 221.0 | −83.8 | 102.7 | 197.1 | 102.4 | 1,513.3 | −50.1 | 안 |
-| 꺼짐 | 50° | 불안정 | 243.6 | −61.2 | 103.2 | 197.8 | 102.7 | 2,065.9 | −57.8 | 밖 |
+| 꺼짐 | 35° | 기준 초과 | 37.5 | −267.3 | 106.7 | 207.0 | 106.3 | 1,853.7 | +34.7 | 밖 |
+| 꺼짐 | 40° | 기준 초과 | 183.3 | −121.5 | 105.2 | 202.4 | 104.7 | 2,166.1 | +14.2 | 안 |
+| 꺼짐 | 45° | 기준 초과 | 221.0 | −83.8 | 102.7 | 197.1 | 102.4 | 1,513.3 | −50.1 | 안 |
+| 꺼짐 | 50° | 기준 초과 | 243.6 | −61.2 | 103.2 | 197.8 | 102.7 | 2,065.9 | −57.8 | 밖 |
 | 324°·14kt | 20° | 미통과 | — | — | — | — | — | — | — | 밖 |
 | 324°·14kt | 25° | 미통과 | — | — | — | — | — | — | — | 밖 |
 | 324°·14kt | 30° | 미통과 | — | — | — | — | — | — | — | 밖 |
-| 324°·14kt | 35° | 불안정 | 42.8 | −262.0 | 110.4 | 214.2 | 113.1 | 1,473.8 | +41.4 | 밖 |
-| 324°·14kt | 40° | 불안정 | 198.9 | −105.9 | 111.9 | 214.9 | 113.8 | 1,667.1 | +73.7 | 밖 |
-| 324°·14kt | 45° | 불안정 | 343.2 | +38.4 | 113.2 | 215.6 | 115.3 | 1,564.3 | +20.9 | 밖 |
-| 324°·14kt | 50° | 불안정 | 364.6 | +59.8 | 110.9 | 210.9 | 112.9 | 1,321.0 | −8.4 | 밖 |
+| 324°·14kt | 35° | 기준 초과 | 42.8 | −262.0 | 110.4 | 214.2 | 113.1 | 1,473.8 | +41.4 | 밖 |
+| 324°·14kt | 40° | 기준 초과 | 198.9 | −105.9 | 111.9 | 214.9 | 113.8 | 1,667.1 | +73.7 | 밖 |
+| 324°·14kt | 45° | 기준 초과 | 343.2 | +38.4 | 113.2 | 215.6 | 115.3 | 1,564.3 | +20.9 | 밖 |
+| 324°·14kt | 50° | 기준 초과 | 364.6 | +59.8 | 110.9 | 210.9 | 112.9 | 1,321.0 | −8.4 | 밖 |
 | 322°·12kt | 20° | 미통과 | — | — | — | — | — | — | — | 밖 |
 | 322°·12kt | 25° | 미통과 | — | — | — | — | — | — | — | 밖 |
 | 322°·12kt | 30° | 미통과 | — | — | — | — | — | — | — | 밖 |
-| 322°·12kt | 35° | 불안정 | 52.6 | −252.2 | 110.5 | 214.2 | 112.6 | 1,477.3 | +41.9 | 밖 |
-| 322°·12kt | 40° | 불안정 | 208.1 | −96.7 | 111.9 | 214.9 | 113.3 | 1,672.5 | +72.7 | 밖 |
-| 322°·12kt | 45° | 불안정 | 348.8 | +44.0 | 112.8 | 214.7 | 114.5 | 1,037.1 | +6.6 | 밖 |
-| 322°·12kt | 50° | 불안정 | 364.2 | +59.4 | 111.0 | 211.1 | 112.6 | 1,419.7 | −7.1 | 밖 |
+| 322°·12kt | 35° | 기준 초과 | 52.6 | −252.2 | 110.5 | 214.2 | 112.6 | 1,477.3 | +41.9 | 밖 |
+| 322°·12kt | 40° | 기준 초과 | 208.1 | −96.7 | 111.9 | 214.9 | 113.3 | 1,672.5 | +72.7 | 밖 |
+| 322°·12kt | 45° | 기준 초과 | 348.8 | +44.0 | 112.8 | 214.7 | 114.5 | 1,037.1 | +6.6 | 밖 |
+| 322°·12kt | 50° | 기준 초과 | 364.2 | +59.4 | 111.0 | 211.1 | 112.6 | 1,419.7 | −7.1 | 밖 |
 
 13건이 횡단면을 지났고, 그중 12건이 강하율을 초과했다. 무풍에서 목표 안에 접지한 40°·45°도 각각 2,166.1 및 1,513.3ft/min으로 분류됐다. 무풍 30°의 강하율은 기준 이내였으나 기준 높이보다 291.2m 낮고 298.3m 옆에서 지났으며 목표 밖에 접지했다. 바람을 켠 45°·50°의 FAF는 기준보다 38.4–59.8m 높았고 TAS는 110.9–113.2m/s였다. 8건은 횡단면 미통과로 기록했다. [통과 시간과 전정밀 21건](Logs/archive/stabilized-approach/runway22-faf.csv)
 
@@ -2380,4 +2380,54 @@ Airbus는 안정된 A320 활주로 접근에서 약 **30ft 전파고도**에 완
 
 ### 25-4. 감속 장치와 바람 설정
 
-공중 스피드브레이크, 플랩·슬랫의 공력, 기어의 항력·잠금, 타이어와 동체의 지상 마찰, 휠 브레이크·안티스키드, 지상 스포일러·역추력을 BL-009에 등록했다. 각 장치의 구현 전제와 1549·김리에서 확인된 가용 범위를 기록했다. 바람은 기본 꺼짐을 유지하며 착륙 단계 검증 뒤 재검토한다. [BL-009](BACKLOG.md#bl-009--접근-감속-및-지상-제동-수단)
+공중 스피드브레이크, 플랩·슬랫의 공력, 기어의 항력·잠금, 타이어와 동체의 지상 마찰, 휠 브레이크·안티스키드, 지상 스포일러·역추력을 BL-009에 등록했다. 각 장치의 구현 전제와 1549·김리에서 확인된 가용 범위를 기록했다. 후속 조사에서 1549 CONF 2를 BL-010으로 분리했다. 바람은 기본 꺼짐을 유지하며 착륙 단계 검증 뒤 재검토한다. [BL-009](BACKLOG.md#bl-009--접근-감속-및-지상-제동-수단) · [BL-010](BACKLOG.md#bl-010--1549-a320-conf-2-공력과-전개)
+
+## [26] FAF 강하율 표기와 1549 CONF 2 설계 (2026-11-23)
+
+### 26-1. 보류한 세 기준 재조사
+
+| 자료 | 확인된 기준과 모델에 적용할 수 있는 범위 |
+|---|---|
+| ICAO PANS-OPS Doc 8168 | ICAO는 속도 범위와 통과 고도 허용치를 운항사 SOP에서 정의한다고 설명한다. Vol. II의 최적·최대 강하 경사와 문턱 통과 높이는 공표 절차를 설계하는 데 쓰인다. 게임의 FAF는 최적 활공비로 산출한 지점이라 해당 절차 편차를 계산할 기준 항로가 없다. [ICAO 회신](https://www.icao.int/safety/airnavigation/AIG/Documents/Safety%20Recommendations%20to%20ICAO/ICAO%20actions/LFH2016-1995_Action.pdf) · [Doc 8168 Vol. II §1.7](https://www.icao.int/APAC/APAC-FPP/PansOps%20Procedure%20Design%20Initial%20Course/Courseware/8168_v2_cons_en.pdf) |
+| FAA AC 120-71 | 120-71A Appendix 2는 FAF 이후 공표 항로·강하로와 해당 운영 매뉴얼의 속도 범위를 사용한다. 120-71B §1.3은 안정화 접근 부분을 91-79A로 옮겼다고 설명한다. 현행 91-79B §5.2의 VREF와 50ft 문턱 통과 높이는 활주로 착륙거리의 기준이다. FAF 횡단면의 고도 허용치나 무추력 접근속도는 주어지지 않는다. [AC 120-71A](https://www.faa.gov/sites/faa.gov/files/2022-11/10c%20-%20AC120-71A.pdf) · [AC 120-71B](https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_120-71B.pdf) · [AC 91-79B](https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_91-79B_FAA.pdf) |
+| 공개 항공사 SOP | 인도 AAIB가 공개한 Alliance Air ATR 72 매뉴얼에는 비정밀 수직 경로 +200/−0ft, RNAV 횡편차 0.15NM, 속도 0/+10kt가 있다. ILS에서는 반 스케일, 재래식 비정밀 횡유도에서는 라디얼 ±5°를 쓴다. ATSB가 공개한 Alliance Airlines E190은 VREF 이상, VAPP+10kt 이하로 규정한다. 각 수치는 해당 기체·정상 형상과 항법 절차에 속한다. [AAIB §1.17.6](https://aaib.gov.in/Reports/2022/SeriousIncident/Final%20Report%20VT-AIW%2012%20Jan%202023%2018%20Feb%202023.pdf) · [ATSB AO-2025-012](https://www.atsb.gov.au/investigations/ao-2025-012) |
+| 무동력 연구와 글라이더 기준 | FAA 글라이더 교범 7장은 기종 GFM/POH의 권고 속도, 권고치가 없을 때의 글라이더용 1.5 VSO, 100ft AGL까지의 안정화, 조준점과 스포일러에 의한 접근 경사 관리를 설명한다. NASA CV-990 비행시험은 무동력 접근에서 플레어용 에너지를 남긴 뒤 경로 길이와 L/D를 조절하는 방식, 유도 사용에 따른 접지 분산 감소를 보였다. 두 자료의 기체·형상·유도 조건이 달라 현재 A320/B767 활공 FAF에 공통으로 쓸 세 허용치는 확보하지 못했다. [FAA Glider Flying Handbook 7장](https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/glider_handbook/gfh_chapter_7.pdf) · [NASA CV-990 비행시험](https://ntrs.nasa.gov/api/citations/19720011372/downloads/19720011372.pdf?attachment=true) |
+
+### 26-2. FAF 진단과 목표 내 접지
+
+FAF 결과는 **강하율 기준 초과**, **강하율 기준 이내**, **FAF 미통과**로 기록한다. 1,000ft/min은 FSF ALAR의 일반 참조값이다. 고도와 횡편차는 계측값을 기록하고, 속도는 TAS·EAS·GS를 각각 기록한다. [FSF ALAR 7.1 표 1](https://www.faa.gov/sites/faa.gov/files/2022-11/FSF%20-%20ALAR%207-1%20-%20Stabilized%20Appr%20-%20Aug-Nov%202000.pdf)
+
+이전 표에서 접근 분류와 목표 접지가 엇갈렸다. 무풍 40°·45°는 FAF 강하율이 각각 **2,166.1과 1,513.3ft/min**이어서 종전에는 ‘불안정 접근’으로 표시됐으나, 둘 다 목표 안에 B 등급으로 접지했다. 무풍 30°는 강하율 **134.0ft/min**으로 기준 이내였고, FAF를 기준보다 **291.2m 낮게**, 중심선에서 **298.3m 밖으로** 지나 목표 밖에 접지했다. FAF 한 시점의 강하율과 이후의 목표 폴리곤 접지는 각각 별도의 관측값이다. [21건 계측](#25-2-rwy-22-21건-재현)
+
+수정 전 T62 표기 검증은 3개 풍장 모두 실패했다. 21건 중 계측값이 있는 13건에 종전 상태명이 남았고, 미통과 8건은 기대값과 일치했다. T61의 −100·999·1,000·1,001ft/min 경계 입력은 모두 통과했다. 수정 후 T61·T62 7건과 T14가 통과했다. 21건의 접지 좌표·시간·등급·목표 안 접지 여부와 13건의 FAF 계측값은 수정 전 및 [25]의 기준 실행과 전정밀도에서 일치했다. 현재 표기는 기준 초과 12건, 기준 이내 1건, 미통과 8건이다. T50은 기존 네 실패 단언과 아홉 후보의 주요 출력 36줄을 재현했다. [수정 전 NUnit](Logs/archive/stabilized-approach/labels-before.xml.gz) · [수정 후 NUnit](Logs/archive/stabilized-approach/labels-after.xml.gz)
+
+### 26-3. 1549 CONF 2와 실제 접수 속도
+
+FDR에서 15:29:49, 약 270ft를 지나며 CONF 2를 선택했다. 잔해 검사 결과는 **플랩 15°·슬랫 22°**, 랜딩기어 올림 상태와 일치한다. FDR에는 세 유압계통 저압 표시가 없었다. 명령 시각과 장치 실제 각도는 전개 재현에서 구분한다. [NTSB AAR-10/03 §§1.6.2, 1.12.1, 1.16.1.1, 1.17.1.2.2](https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR1003.pdf)
+
+| 항목 | 확인 값과 적용 범위 |
+|---|---|
+| 실속과 저속 여유 | 슬랫·플랩으로 고양력 형상 최대양력계수가 증가하면 같은 중량·밀도의 1g 실속속도는 낮아진다. 사고 비행에서 NTSB가 산정한 VLS는 클린 약 **204kt**에서 CONF 2 약 **145kt**로 내려갔다. 저속 받음각 보호값은 **8°→14.5°**, `αmax`는 **11°→17.5°**로 바뀌었다. VLS는 실속 여유를 둔 운용 속도이며 받음각 값은 조종법칙 문턱이다. A320-214 사고 중량의 형상별 시험 `VS1g`와 `CLmax`를 확보하지 못했다. [NTSB §§1.6.2, 1.16.1.1, 1.17.1.2.2](https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR1003.pdf) · [Airbus 특성 속도](https://safetyfirst.airbus.com/control-your-speed-during-descent-approach-and-landing/?airbus-iframe=true&airbus-post=2130) |
+| 접근속도 | 클린 Green Dot 약 **223kt**는 최적 활공의 참고속도, CONF 2의 **F 약 150kt**는 기동 기준이다. 제조사의 정상 VAPP는 지정 착륙 형상 VLS에 접근 보정을 더해 구하고 고장 시 별도 보정이 필요하다. 사고기의 CONF 2 무추력 접근에 쓸 VAPP·허용 범위는 미확보다. [NTSB §§1.6.2, 1.17.1.2.2](https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR1003.pdf) · [Airbus VAPP](https://safetyfirst.airbus.com/control-your-speed-during-descent-approach-and-landing/?airbus-iframe=true&airbus-post=2130) |
+| 극선 | DLR 참여 DYNCAT의 60t A320 예제에서 CONF 2는 **약 170 KIAS**에서 `CD/CL ≈ 0.072` (L/D 약 13.9), 클린은 **약 215 KIAS**에서 `CD/CL ≈ 0.052` (L/D 약 19.2)이다. 속도와 최소 저항비는 그림 41 판독값이다. 같은 170 KIAS에서도 CONF 2의 `CD/CL`이 클린보다 크다. 이 곡선은 비교 근거이며, 사고형 A320-214의 `CL(α)`, `CD(α)`, `Cm(α)` 표는 확보하지 못했다. DLR HINVA 시험은 A320-232의 27°/40° 착륙 형상을 주로 다뤘다. [DYNCAT §5.1.4.1 그림 41](https://www.dlr.de/en/site/dyncat/publications/dyncat_d5-1_-_recommendations_and_roadmap.pdf/@@download/file#page=57) · [DLR HINVA](https://elib.dlr.de/92354/) |
+| 실제 접수 | FDR **125 KCAS = 64.31m/s CAS**, NTSB 계산 **126kt = 64.82m/s GS**. 옛 모델 접수 기준 **77.4m/s**와 CAS 환산값의 단순 차는 **13.09m/s**다. 현재 무풍 T14 실측은 **78.76m/s TAS**, 출고 계획 입력은 **80.0m/s**다. 비교 시 속도 정의와 사고기 약 68,500kg 및 모델 60,000kg의 차이를 표시한다. 125 KCAS 한 값을 플랩에 의한 감속량이나 보정 목표로 사용할 근거는 없다. [NTSB 성능 사실보고서 p.20](https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=.PDF&FileName=Aircraft+Performance+13+-+Factual+Report+of+Group+Chairman-Master.PDF&ID=40322563) · [Airbus 사고기 질량 비교 §3.1](https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=.PDF&FileName=Structres+7H+-+A320%3A+Ditchimg+Requirements%2C+Airbus+Substantiation+and+a+Comparative+Assessment+of+US+AIR+1549-Master.PDF&ID=40314337) · [T14 XML](Logs/archive/stabilized-approach/after.xml.gz) · [계획 입력 제원](Assets/Scripts/AircraftSpec.cs#L146) |
+
+### 26-4. 구현 설계와 황금값 영향
+
+1. **형상과 전개.** 1549의 도달성 계산과 사고 비행은 클린으로 시작한다. 플랩·슬랫을 별도 실각으로 두고 명령과 분리하며, 실제 기체 자료에서 전개 시간·제한속도·스팬 범위·유압 조건을 확보한다. 수동 비행은 가용한 조작을 입력받고, 역사 재현 시험은 FDR의 명령 시점과 확보한 실각 기록을 입력한다. 기어 업 착수 조건과 가상 활주로 복귀에서 선택할 형상도 구분한다. NTSB의 RWY 22 시험엔 조종사 재량 형상과 슬랫 전용 조건이 모두 있었다. [NTSB 시뮬레이터 시험 조건과 로그](https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=.PDF&FileName=Operations%2FHuman+Performance+2DD+-+Attachment+28%3A+Simulator+Results+Document-Master.PDF&ID=40314093)
+2. **기존 tau 재사용 범위.** `DeflectionRad`는 에일러론·엘리베이터·러더의 `τ × 편향각`을 유효 받음각에 합성한다. 이 구조와 속도 제한 작동기는 재사용할 수 있다. 후연 플랩의 대칭 캠버 효과를 연결할 때는 인보드 패널의 실제 영향을 반영하고, 기존 에일러론 차등 효과와 별개로 합성한다. 슬랫과 슬롯의 박리 지연, 형상별 최대양력·항력·피칭모멘트는 전용 자료와 모델이 필요하다. 동일한 클린 실속 곡선을 평행 이동하거나 에일러론 `τ = 0.45`를 그대로 사용하면 이 항들을 표현할 수 없다. [공력 및 작동기](Assets/Scripts/DitchingAircraft.cs#L778) · [tau 제원](Assets/Scripts/AircraftSpec.cs#L111) · [A320 고양력 풍동 연구](https://www.icas.org/icas_archive/ICAS1986/ICAS-86-2.3.2.pdf)
+3. **런타임과 정적 해석의 일치.** `AeroSurface` 패널에 형상별 양력·항력·피칭모멘트와 실속 자료를 연결하고 `AeroAnalysis`의 트림·힘 분해·극선 측정이 같은 계산을 사용하게 한다. `BestGlide*`는 현재 형상별로 계산 또는 캐시하고, 전개가 기존 트림이나 최적속도에 미치는 영향을 자동조종에 전달한다. Dubins와 수로 예산은 클린 구간과 전개 뒤 구간에 각각 해당 극선을 사용한다. 고양력 경고 가용성 판단에는 단순 F 입력 대신 실제 전개 상태를 쓰도록 검증한다. [정적 힘 계산](Assets/Scripts/AeroAnalysis.cs#L15) · [극선 캐시](Assets/Scripts/DitchingAircraft.cs#L949) · [도달 예산](Assets/Scripts/Scenario/DubinsReachability.cs#L198)
+4. **검증.** 클린 분기를 그대로 실행하는 상태를 두어 무풍·기존 극선 조합에서 비트 재현을 먼저 확인한다. CONF 2는 별도 정적·동적 시험으로 전개시간, 대칭 롤 모멘트, 트림·실속과 고양력 극선, 일정 조건에서 양력·항력 변화가 기대와 맞는지 본다. 사고 기록은 CAS·접수 각도·강하율·위치를 함께 대조하는 검증에 쓴다. 역사 속도 한 점으로 극선을 맞추면 접근과 접수 결과를 독립적으로 검증할 수 없다.
+
+| 황금값 및 검증 | 예상 영향 |
+|---|---|
+| `A320`, `A320Legacy`, `A320LedgerOnly`의 기존 클린 황금값과 B767 기준 | 현행 T2/T2A 극선·트림·속도, T3 정·동적 실속, T6 최대 G, T5 결정론, T14·T22·T25·T31·T32 모두 보존 대상이다. 초기 조건과 성능이 같은 클린 비행을 그대로 재현할 수 있어야 한다. |
+| CONF 2 정적·동적 시험을 추가하는 경우 | `bestLD`, `bestSpeedMps`, `bestTrimDeg`, `glideRatioMeasured`, 형상별 정·동적 실속, 플랩을 편 뒤 접수하는 경우 `matrixMaxG`를 새로 실측한다. 현행 T3의 클린 익형 문턱은 기준으로 보존한다. 새 결정론 검증도 참이어야 한다. |
+| 1549 역사 전개를 재현하는 완주·도달·수로 | T14의 `fullRunTouchX/Z`, `fullRunFlightTime`, `fullRunGrade`는 재측정 대상이다. 새 단독 표에 접수 TAS/CAS 근사, GS, 피치·강하율을 덧붙인다. T22 `dubinsHudson/Lga/TebM`, T25 `lgaDelayCrossSec`는 계획에 전개 구간을 넣는 경우 재측정한다. 도달 하한만 클린으로 계산하면 그 하한은 그대로다. T31/T32 `riverMaxAbsorbM`, `absorbBudgetM`, `absorbLastOkM`, `absorbFirstFailM`은 전개 뒤 극선 및 접수 기준속도를 넣는 경우 재측정한다. 등급과 경계값의 변화 방향은 동적 재현에서 확인한다. |
+| 고정 입력 | FDR 시작 위치·고도·속도·방위, 활주로·수로 기하, 바람 기본값, 수면 힘 상수, B767의 동력 상실 가용성은 보존 대상이다. 클린 FAF 거리와 내비게이션 회귀를 잠근 상태에서 형상 적용 후 설계가 필요한 항목만 따로 검증한다. |
+
+[황금값 필드와 시험 경로](Assets/Scripts/GoldenValues.cs#L25) · [기존 무풍 비교 기준](WIND_IMPLEMENTATION.md#통합-후-무풍-재검증)
+
+### 26-5. 적용 순서
+
+**CONF 2 공력과 전개 → 무추력 플레어 → 종합 접근 기준** 순서가 맞다. 먼저 착륙 형상에서의 속도·실속·트림·에너지 손실을 확인하고, 그 결과로 플레어의 피치 응답과 개시 조건을 검증한다. 이후 접근 단계에서 어떤 위치·고도·속도로 들어와야 허용 접지 구간에 이어지는지 판단한다. FAF 원시 계측과 이번 강하율 진단은 이 세 단계를 비교하는 데 지금부터 사용할 수 있다. 고도·횡편차 기준의 문헌 조사는 병행할 수 있으며, 종합 판정에 넣으려면 목표 절차의 기준 경로와 적용 범위를 먼저 정해야 한다. [보존한 플레어 설계](#25-3-속도를-사용하는-플레어-설계안)
