@@ -520,9 +520,10 @@ namespace Ditching.Scenario
                                 res.centerlineCaptured = true;
                                 res.centerlineCaptureAltM = ac.Altitude;
                                 res.centerlineCaptureAlongM = along;
-                                float loss = windy ? WindKinematics.TravelTime(along, landDirXZ, bestSpeedForGoal, wind) *
-                                    (bestSpeedForGoal / bestLDForGoal) : along / Mathf.Max(0.01f, ac.BestGlideLD);
-                                res.captureMarginM = ac.Altitude - loss;
+                                res.captureMarginM = windy
+                                    ? ac.Altitude - WindKinematics.TravelTime(along, landDirXZ, bestSpeedForGoal, wind) *
+                                        (bestSpeedForGoal / bestLDForGoal)
+                                    : ac.Altitude - along / Mathf.Max(0.01f, ac.BestGlideLD);
                             }
                             if (!res.fafStationPassed && along <= fafD && res.centerlineCaptureAlongM >= fafD)
                             {

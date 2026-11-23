@@ -237,11 +237,12 @@ namespace Ditching.Scenario
                 float rayRemain = river.DistanceToBoundaryAlong(entryXZ, river.preferredHeadingDeg);
                 float remaining = river.DistanceAlongChannel(entryXZ, river.preferredHeadingDeg);
                 var wind = def.ActiveHorizontalWind;
-                float glideLoss = WindKinematics.Present(wind)
+                bool windy = WindKinematics.Present(wind);
+                float glideLoss = windy
                     ? WindKinematics.ChannelTravelTime(river, entryXZ, river.preferredHeadingDeg, bestSpeed, wind) *
-                        (bestSpeed / bestLD)
-                    : remaining / bestLD;
-                float budget = glideLoss - ke;
+                        (bestSpeed / bestLD) : remaining / bestLD;
+                // Keep the pre-wind expression intact. Storing its quotient first shifted the Legacy result by one ULP.
+                float budget = windy ? glideLoss - ke : remaining / bestLD - ke;
                 budgetM = budget;
 
                 sb.AppendLine($"  진입점 = ({entryXZ.x:F0}, {entryXZ.y:F0}),  착륙 방위 = {river.preferredHeadingDeg:F0} deg");

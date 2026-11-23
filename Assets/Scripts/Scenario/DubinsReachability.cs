@@ -212,11 +212,14 @@ namespace Ditching.Scenario
                             if (!m.valid) continue;
 
                             m.remainingAlongM = site.DistanceAlongChannel(g, hdg);
-                            float glideLoss = windy
-                                ? WindKinematics.ChannelTravelTime(site, g, hdg, bestSpeed, wind) * (bestSpeed / bestLD)
-                                : m.remainingAlongM / Mathf.Max(0.01f, bestLD);
-                            m.absorbBudgetM = glideLoss - kineticBleed;
-                            if (float.IsInfinity(glideLoss)) m.absorbBudgetM = float.NegativeInfinity;
+                            if (windy)
+                            {
+                                float glideLoss = WindKinematics.ChannelTravelTime(site, g, hdg, bestSpeed, wind) *
+                                    (bestSpeed / bestLD);
+                                m.absorbBudgetM = float.IsInfinity(glideLoss)
+                                    ? float.NegativeInfinity : glideLoss - kineticBleed;
+                            }
+                            else m.absorbBudgetM = m.remainingAlongM / Mathf.Max(0.01f, bestLD) - kineticBleed;
                             m.absorbFeasible = m.marginM >= 0f && m.marginM <= m.absorbBudgetM;
 
                             // 예산 안에 드는 목표점을 우선한다. 그런 점이 하나도 없으면

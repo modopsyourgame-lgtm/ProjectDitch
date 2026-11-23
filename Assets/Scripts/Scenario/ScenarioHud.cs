@@ -69,12 +69,15 @@ namespace Ditching.Scenario
             GUI.Box(new Rect(x - 8f, 8f, 424f, 150f), GUIContent.none);
             float y = 14f;
             bool windSelectable = def.weather.HasWind(WindMode.Primary);
-            GUI.Label(new Rect(x, y, windSelectable ? 285f : 420f, 24), def.displayName, big);
+            float titleWidth = 420f;
             if (windSelectable)
             {
-                string windLabel = def.weather.WindLabel(def.SelectedWind);
-                GUI.Label(new Rect(x + 285f, y, 125f, 22), $"B · {windLabel}", alertStatus);
+                var windLabel = new GUIContent($"B · {def.weather.WindLabel(def.SelectedWind)}");
+                float windWidth = alertStatus.CalcSize(windLabel).x;
+                titleWidth = 402f - windWidth;
+                GUI.Label(new Rect(x + 410f - windWidth, y, windWidth, 22), windLabel, alertStatus);
             }
+            GUI.Label(new Rect(x, y, titleWidth, 24), def.displayName, big);
             y += 26;
             // 도달반경은 에너지 고도 기준이다 (GlideRing 과 같은 식). 기하 고도를 쓰면
             // 푸고이드 상승 중 반경이 커지는데 실제 도달 능력은 줄고 있다.

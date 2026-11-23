@@ -275,8 +275,8 @@ namespace Ditching.Scenario
             {
                 windMps = WeatherData.FromTrueWind(324f, 14f),
                 secondaryWindMps = WeatherData.FromTrueWind(322f, 12f),
-                windLabel = "324° / 14 kt",
-                secondaryWindLabel = "322° / 12 kt"
+                windLabel = "324°·14kt",
+                secondaryWindLabel = "322°·12kt"
             };
             // NTSB AAR-10/03 결론 14, CVR 15:29:14.9. 마지막 50/30ft 콜아웃은 구분 불가.
             d.alertConditions = new FlightAlertConditions
