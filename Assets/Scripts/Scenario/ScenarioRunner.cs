@@ -37,7 +37,7 @@ namespace Ditching.Scenario
             Physics.gravity = new Vector3(0f, -9.81f, 0f);
             Time.fixedDeltaTime = 0.02f;
 
-            Definition = scenarioAsset != null ? scenarioAsset.definition : HudsonScenario.Create();
+            Definition = scenarioAsset != null ? scenarioAsset.definition.CopyForFlight() : HudsonScenario.Create();
 
             BuildTerrain();
             SpawnAircraft();
@@ -115,6 +115,7 @@ namespace Ditching.Scenario
             ac.Rb.isKinematic = false;
 
             ac.transform.SetPositionAndRotation(Definition.StartPositionWorld, Definition.StartRotation);
+            ac.AmbientWindWorld = Definition.ActiveWindWorld;
             ac.Rb.linearVelocity = Definition.StartVelocityWorld;
             ac.Rb.angularVelocity = Vector3.zero;
             ac.turbulence.intensity = Definition.weather.turbulenceMps;
@@ -135,6 +136,13 @@ namespace Ditching.Scenario
                       $"방위 {Definition.startHeadingDeg} deg");
             foreach (var f in Definition.failures)
                 Debug.Log($"[Scenario] 고장 : {f.kind} @ t = {f.timeSeconds:F1} s (무추력 모델이므로 시작부터 적용)");
+        }
+
+        public void SelectWindAndRestart(WindMode mode)
+        {
+            Definition.SelectedWind = Definition.weather.HasWind(mode) ? mode : WindMode.Off;
+            ResetToStart();
+            Margins?.Invalidate();
         }
 
         void BuildCamera()
@@ -191,6 +199,17 @@ namespace Ditching.Scenario
             //   패널이 '감속 중 / 정지 완료' 를 스스로 갱신하게 했다.
             var kb = Keyboard.current;
             if (kb == null) return;
+            if (kb.bKey.wasPressedThisFrame && Definition.weather.HasWind(WindMode.Primary))
+            {
+                WindMode next = Definition.SelectedWind switch
+                {
+                    WindMode.Off => WindMode.Primary,
+                    WindMode.Primary when Definition.weather.HasWind(WindMode.Secondary) => WindMode.Secondary,
+                    _ => WindMode.Off
+                };
+                SelectWindAndRestart(next);
+                return;
+            }
             if (kb.rKey.wasPressedThisFrame)
             {
                 ResetToStart();

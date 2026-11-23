@@ -225,6 +225,60 @@ namespace Ditching.Scenario
                                                 Vector2 p1XZ, float heading1Deg, float radius)
             => Solve(p0XZ, FromCompass(heading0Deg), p1XZ, FromCompass(heading1Deg), radius);
 
+        /// <summary>Constant horizontal wind. Translate the endpoint by its negative drift during flight.</summary>
+        public static DubinsResult SolveDrifting(Vector2 start, float startAirHeadingDeg, Vector2 goal,
+            float finalGroundTrackDeg, float radius, float airspeed, Vector2 windMps)
+        {
+            if (!WindKinematics.Present(windMps))
+                return SolveCompass(start, startAirHeadingDeg, goal, finalGroundTrackDeg, radius);
+            if (!(radius > 1e-4f) || float.IsInfinity(radius) ||
+                !WindKinematics.TryTrack(WindKinematics.Track(finalGroundTrackDeg), airspeed, windMps,
+                    out var finalAirVelocity, out _))
+                return default;
+
+            float startHeading = FromCompass(startAirHeadingDeg);
+            float finalHeading = Mathf.Atan2(finalAirVelocity.y, finalAirVelocity.x);
+            float windSpeed = windMps.magnitude;
+            float seconds = Vector2.Distance(start, goal) / airspeed;
+            const float endpointToleranceM = 0.01f; // Numerical residual on the translated endpoint.
+            for (int i = 0; i < 20; i++)
+            {
+                var candidate = Solve(start, startHeading, goal - windMps * seconds, finalHeading, radius);
+                if (!candidate.valid) return default;
+                float candidateTime = candidate.TotalLength / airspeed;
+                if (Mathf.Abs(candidateTime - seconds) * windSpeed <= endpointToleranceM) return candidate;
+                seconds = candidateTime;
+            }
+
+            // Fixed-point iteration can jump near switches between Dubins words. A bounded time
+            // solve covers these cases without using a still-air solution when closure fails.
+            float minimumGroundSpeed = airspeed - windSpeed;
+            if (minimumGroundSpeed <= 0f) return default;
+            float low = 0f;
+            float high = (Vector2.Distance(start, goal) + 8f * Mathf.PI * radius) / minimumGroundSpeed;
+            for (int i = 0; i < 40; i++)
+            {
+                seconds = (low + high) * 0.5f;
+                var candidate = Solve(start, startHeading, goal - windMps * seconds, finalHeading, radius);
+                if (!candidate.valid) return default;
+                float candidateTime = candidate.TotalLength / airspeed;
+                if (Mathf.Abs(candidateTime - seconds) * windSpeed <= endpointToleranceM) return candidate;
+                if (candidateTime > seconds) low = seconds;
+                else high = seconds;
+            }
+            return default;
+        }
+
+        internal static Vector2 GroundPoint(DubinsSegment segment, float alongM, float priorAirM,
+            float airspeed, Vector2 windMps, out Vector2 groundVelocity)
+        {
+            double x = segment.start.x, z = segment.start.y, heading = segment.headingStartRad;
+            double radius = segment.kind == 'S' ? 1d : segment.radius;
+            Step(segment.kind, alongM / radius, radius, ref x, ref z, ref heading);
+            groundVelocity = new Vector2((float)M.Cos(heading), (float)M.Sin(heading)) * airspeed + windMps;
+            return new Vector2((float)x, (float)z) + windMps * ((priorAirM + alongM) / airspeed);
+        }
+
         /// <summary>여섯 후보 전부를 반환한다(검증용).</summary>
         public static DubinsResult[] AllCandidates(Vector2 p0, float heading0Rad,
                                                    Vector2 p1, float heading1Rad, float radius)

@@ -44,6 +44,12 @@ namespace Ditching.Scenario
 
         float nextUpdate;
 
+        internal void Invalidate()
+        {
+            HasData = false;
+            nextUpdate = 0f;
+        }
+
         void LateUpdate()
         {
             if (aircraft == null || aircraft.Rb == null || terrain == null || terrain.Definition == null) return;
@@ -61,9 +67,9 @@ namespace Ditching.Scenario
             float bestSpeed = aircraft.BestGlideSpeed();
 
             Vector3 p = aircraft.Rb.worldCenterOfMass;
-            Vector3 v = aircraft.Rb.linearVelocity;
+            Vector3 v = aircraft.HasAmbientWind ? aircraft.AirVelocityWorld : aircraft.Rb.linearVelocity;
             Vector2 xz = new Vector2(p.x, p.z);
-            // 항적 방위. 속도가 거의 0 이면 기수 방위로 대체한다.
+            // 바람 적용 때에는 선회 시작점의 공기 기준 항적을 쓰고 저속에서는 기수 방위를 쓴다.
             float track = v.sqrMagnitude > 1f
                 ? Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg
                 : Mathf.Atan2(aircraft.transform.forward.x, aircraft.transform.forward.z) * Mathf.Rad2Deg;

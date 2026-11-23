@@ -22,7 +22,7 @@ namespace Ditching.Scenario
         public static void Probe(ScenarioDefinition def, out float bestLD, out float bestSpeed)
         {
             DitchSimHarness.SetPerturbation(1337, 0.05f, 0f);
-            var ac = DitchSimHarness.Create(def.StartPositionWorld, def.StartRotation, def.StartVelocityWorld,
+            var ac = DitchSimHarness.Create(def.StartPositionWorld, def.StartRotation, def.StartAirVelocityWorld,
                                             def.AircraftOrDefault);
             ac.EnsureGlidePolar();
             bestLD = ac.BestGlideLD;
@@ -268,8 +268,7 @@ namespace Ditching.Scenario
             var res = new DelayScan();
             DitchSimHarness.SetPerturbation(1337, 0.05f, 0f);
 
-            var ac = DitchSimHarness.Create(def.StartPositionWorld, def.StartRotation, def.StartVelocityWorld,
-                                            def.AircraftOrDefault);
+            var ac = DitchSimHarness.CreateScenario(def);
             res.aircraftSpec = ac.Spec;
             ac.EnsureGlidePolar();
             res.bestLD = ac.BestGlideLD;
@@ -296,15 +295,17 @@ namespace Ditching.Scenario
                     Vector3 v = ac.Rb.linearVelocity;
                     Vector2 xz = new Vector2(p.x, p.z);
                     float track = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg;
+                    float planningHeading = ac.HasAmbientWind
+                        ? WindKinematics.Heading(WindKinematics.Horizontal(ac.AirVelocityWorld)) : track;
                     float nose = Mathf.Atan2(ac.transform.forward.x, ac.transform.forward.z) * Mathf.Rad2Deg;
                     float alt = ac.Altitude, spd = ac.Airspeed;
                     float he = DubinsReachability.EnergyHeight(alt, spd, res.bestSpeed);
 
                     int n = res.labels.Count;
                     var mrow = new float[n]; var brow = new float[n]; var trow = new DubinsType[n];
-                    BestPerDirection(def, sites, xz, track, he, res.bestLD, res.bestSpeed, -1f, mrow, brow, trow, useMaximumBank);
+                    BestPerDirection(def, sites, xz, planningHeading, he, res.bestLD, res.bestSpeed, -1f, mrow, brow, trow, useMaximumBank);
                     var lrow = new float[n]; var lbrow = new float[n];
-                    BestPerDirection(def, sites, xz, track, he, res.bestLD, res.bestSpeed, 0f, lrow, lbrow, null, useMaximumBank);
+                    BestPerDirection(def, sites, xz, planningHeading, he, res.bestLD, res.bestSpeed, 0f, lrow, lbrow, null, useMaximumBank);
 
                     res.tN.Add(next); res.tPos.Add(xz); res.tTrack.Add(track); res.tNose.Add(nose);
                     res.tAlt.Add(alt); res.tSpd.Add(spd); res.tHe.Add(he);

@@ -227,7 +227,7 @@ namespace Ditching.Scenario
                 renderY = 0.31f
             });
 
-            d.weather = new WeatherData { windMps = Vector3.zero, turbulenceMps = 0f };
+            d.weather = new WeatherData { windUnavailableReason = "35,000 ft 역사 풍장 미확인" };
             // Board of Inquiry, Part III C.2 pp. 99–100: 주 전원 상실. 예비 전원의 경고 계통 확인 불가.
             d.alertConditions = new FlightAlertConditions { power = FlightAlertPower.Standby };
 

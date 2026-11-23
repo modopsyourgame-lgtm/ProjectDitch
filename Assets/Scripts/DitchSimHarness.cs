@@ -1,5 +1,6 @@
 using System.Text;
 using UnityEngine;
+using Ditching.Scenario;
 
 namespace Ditching
 {
@@ -7,6 +8,7 @@ namespace Ditching
     {
         public bool touched, stopped, diverged;
         public float impactPitch, impactRoll, impactSink, impactSpeed, impactTime;
+        public float impactGroundSpeed;
         public float maxG;
         public float[] sectionMax = new float[6];
         public bool[] sectionBroken = new bool[6];
@@ -162,6 +164,14 @@ namespace Ditching
             return ac;
         }
 
+        public static DitchingAircraft CreateScenario(ScenarioDefinition scenario)
+        {
+            var aircraft = Create(scenario.StartPositionWorld, scenario.StartRotation, scenario.StartVelocityWorld,
+                scenario.AircraftOrDefault);
+            aircraft.AmbientWindWorld = scenario.ActiveWindWorld;
+            return aircraft;
+        }
+
         public static void Destroy(DitchingAircraft ac)
         {
             if (ac != null) Object.DestroyImmediate(ac.gameObject);
@@ -210,6 +220,7 @@ namespace Ditching
             r.impactRoll = ac.ImpactRollDeg;
             r.impactSink = ac.ImpactSinkRate;
             r.impactSpeed = ac.ImpactAirspeed;
+            r.impactGroundSpeed = ac.ImpactGroundSpeed;
             r.impactTime = ac.ImpactTime;
             r.maxG = ac.MaxDecelG;
             for (int i = 0; i < 6; i++) { r.sectionMax[i] = ac.SectionMaxLoad[i]; r.sectionBroken[i] = ac.SectionBroken[i]; }

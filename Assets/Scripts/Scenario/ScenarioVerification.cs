@@ -74,6 +74,7 @@ namespace Ditching.Scenario
             public TerrainKind touchKind;
             public float touchDistanceToSite; // 접지 지점에서 목표 폴리곤까지 [m]
             public float flightTime, travelledKm, impactPitch, impactRoll, impactSink, impactSpeed, maxG;
+            public float impactGroundSpeed;
             public bool overflewSite;         // 활공 경로가 폴리곤 상공을 지났는가
             public float altitudeOverSite;    // 최초 통과 시 고도 [m] (남는 고도)
             // 진단
@@ -190,7 +191,7 @@ namespace Ditching.Scenario
                 maxStalledWingPanels = Mathf.Max(maxStalledWingPanels, stalled);
                 if (!newPeak) return;
 
-                Vector3 velocityBody = ac.transform.InverseTransformDirection(ac.Rb.linearVelocity);
+                Vector3 velocityBody = ac.transform.InverseTransformDirection(ac.AirVelocityWorld);
                 peakSinkMps = sink;
                 peakSinkTimeSec = ac.SimTime;
                 bodyAlphaDeg = Mathf.Atan2(-velocityBody.y, velocityBody.z) * Mathf.Rad2Deg;
@@ -262,12 +263,14 @@ namespace Ditching.Scenario
                                                  bool measureDubinsTracking = false, bool useMaximumBankForTarget = false,
                                                  bool? useScenarioPoseForTarget = null,
                                                  System.Action<string> runwayTrace = null,
-                                                 bool separateLandingBudget = false)
+                                                 bool separateLandingBudget = false,
+                                                 string runwayDirection = null)
         {
             var res = new ApproachResult { siteName = site.displayName };
 
-            var ac = DitchSimHarness.Create(def.StartPositionWorld, def.StartRotation, def.StartVelocityWorld,
-                                            def.AircraftOrDefault);
+            var ac = DitchSimHarness.CreateScenario(def);
+            Vector2 wind = def.ActiveHorizontalWind;
+            bool windy = ac.HasAmbientWind;
             res.aircraftSpec = ac.Spec;
             ac.EnsureGlidePolar();
             ac.elevatorTrimDeg = ac.BestGlideTrimDeg;
@@ -293,12 +296,13 @@ namespace Ditching.Scenario
             float heForGoal = DubinsReachability.EnergyHeight(def.startAltitudeM, def.startAirspeedMps, bestSpeedForGoal);
             bool scenarioPose = useScenarioPoseForTarget ?? useMaximumBankForTarget;
             Vector2 goalStartXZ = scenarioPose ? def.startPositionXZ : fromXZ0;
-            float goalStartHeading = scenarioPose ? def.startHeadingDeg : ap.CurrentHeadingDeg;
+            float goalStartHeading = scenarioPose ? def.startHeadingDeg : ap.AirTrackDeg;
             var goalCandidates = DubinsReachability.EvaluateSite(def, site, goalStartXZ, goalStartHeading,
                 heForGoal, bestLDForGoal, bestSpeedForGoal, maxBankDeg, useMaximumBank: useMaximumBankForTarget);
             DubinsMargin goal = default; bool haveGoal = false;
             foreach (var c in goalCandidates)
-                if (c.valid && (!haveGoal || c.marginM > goal.marginM)) { goal = c; haveGoal = true; }
+                if (c.valid && (runwayDirection == null || c.dirLabel == runwayDirection) &&
+                    (!haveGoal || c.marginM > goal.marginM)) { goal = c; haveGoal = true; }
 
             Vector2 targetXZ = haveGoal ? goal.goalXZ : site.ClosestPoint(fromXZ0);
             Vector3 target = new Vector3(targetXZ.x, 0f, targetXZ.y);
@@ -331,6 +335,12 @@ namespace Ditching.Scenario
             res.fafMinDistM = float.MaxValue;
             res.fafRequiredAltM = fafD / Mathf.Max(0.01f, ac.BestGlideLD);
             res.landLongBudgetM = effLen / Mathf.Max(0.01f, ac.BestGlideLD);
+            if (windy && haveGoal && site.kind == TerrainKind.Runway)
+            {
+                res.fafRequiredAltM = goal.fafRequiredM;
+                res.landLongBudgetM = WindKinematics.TravelTime(effLen, landDirXZ, bestSpeedForGoal, wind) *
+                    (bestSpeedForGoal / bestLDForGoal);
+            }
             res.landingHeadingDeg = Mathf.Atan2(landDirXZ.x, landDirXZ.y) * Mathf.Rad2Deg;
 
             if (res.hasFaf)
@@ -379,12 +389,22 @@ namespace Ditching.Scenario
             {
                 // 옛 최대뱅크 판정은 목표 선택에만 사용한다. 시간은 실제 계획뱅크 경로에서 잰다.
                 float radius = DubinsPath.TurnRadius(bestSpeedForGoal, GlideAutopilot.PlanningBankDeg(maxBankDeg));
-                var plan = DubinsPath.SolveCompass(fromXZ0, ap.CurrentHeadingDeg, targetXZ, goalHeadingDeg, radius);
+                var plan = windy
+                    ? DubinsPath.SolveDrifting(fromXZ0, ap.AirTrackDeg, targetXZ, goalHeadingDeg, radius, bestSpeedForGoal, wind)
+                    : DubinsPath.SolveCompass(fromXZ0, ap.CurrentHeadingDeg, targetXZ, goalHeadingDeg, radius);
                 planLengthM = plan.valid ? plan.TotalLength : Vector2.Distance(fromXZ0, targetXZ);
             }
             float glideRangeM = Mathf.Max(0f, heForGoal) * bestLDForGoal;
             res.timeLimitSec = def.ApproachTimeLimitSec(site, planLengthM,
                 haveGoal && site.kind == TerrainKind.Runway, bestSpeedForGoal, glideRangeM, decisionDelaySec);
+            if (windy)
+            {
+                float finalTime = haveGoal && site.kind == TerrainKind.Runway
+                    ? WindKinematics.TravelTime(fafD, landDirXZ, bestSpeedForGoal, wind) : 0f;
+                float usableGlideTime = glideRangeM / Mathf.Min(bestSpeedForGoal, ac.Spec.touchdownSpeedMps);
+                res.timeLimitSec = Mathf.Max(0f, decisionDelaySec) +
+                    Mathf.Max(planLengthM / bestSpeedForGoal + finalTime, usableGlideTime);
+            }
             bool belowSafetyAltitude = false;
             while (!ac.HasTouched && ac.SimTime < res.timeLimitSec)
             {
@@ -409,7 +429,7 @@ namespace Ditching.Scenario
                         {
                             res.fafActualAltM = ac.Altitude;
                             res.fafHeadingErrorDeg = Mathf.Abs(
-                                Mathf.DeltaAngle(ap.CurrentHeadingDeg, res.landingHeadingDeg));
+                                Mathf.DeltaAngle(windy ? ap.GroundTrackDeg : ap.CurrentHeadingDeg, res.landingHeadingDeg));
                         }
                     }
                     if (dFaf < FafCaptureRadiusM) fafCaptured = true;
@@ -426,7 +446,7 @@ namespace Ditching.Scenario
                     // 남은 고도를 폴리곤 안에서 소진한다. 진입 방위 그대로 두면
                     // 강을 가로질러 12초 만에 빠져나가 550 m 를 버릴 수 없다.
                     lockedHeading = site.preferredHeadingDeg;
-                    if (Mathf.Abs(Mathf.DeltaAngle(ap.CurrentHeadingDeg, lockedHeading)) > 90f)
+                    if (Mathf.Abs(Mathf.DeltaAngle(windy ? ap.GroundTrackDeg : ap.CurrentHeadingDeg, lockedHeading)) > 90f)
                         lockedHeading += 180f;
                     float lr = lockedHeading * Mathf.Deg2Rad;
                     lockedAxisDir = new Vector2(Mathf.Sin(lr), Mathf.Cos(lr));
@@ -468,7 +488,7 @@ namespace Ditching.Scenario
                         Vector2 cp = new Vector2(p.x, p.z);
                         Vector2 aim = RiverCapacityVerification.LookAheadOnCenterline(
                             siteCenterline, cp, lockedAxisDir, RiverCapacityVerification.LookAheadM);
-                        ap.SteerToHeading(GlideAutopilot.HeadingToward(p, new Vector3(aim.x, 0f, aim.y)));
+                        ap.SteerToPoint(new Vector3(aim.x, 0f, aim.y));
                     }
                     else if (trackFinalCenterline && ap.PlanComplete)
                     {
@@ -477,7 +497,7 @@ namespace Ditching.Scenario
                     }
                     else
                     {
-                        ap.SteerToHeading(lockedHeading);
+                        ap.SteerToGroundTrack(lockedHeading);
                     }
                 }
                 else
@@ -500,14 +520,16 @@ namespace Ditching.Scenario
                                 res.centerlineCaptured = true;
                                 res.centerlineCaptureAltM = ac.Altitude;
                                 res.centerlineCaptureAlongM = along;
-                                res.captureMarginM = ac.Altitude - along / Mathf.Max(0.01f, ac.BestGlideLD);
+                                float loss = windy ? WindKinematics.TravelTime(along, landDirXZ, bestSpeedForGoal, wind) *
+                                    (bestSpeedForGoal / bestLDForGoal) : along / Mathf.Max(0.01f, ac.BestGlideLD);
+                                res.captureMarginM = ac.Altitude - loss;
                             }
                             if (!res.fafStationPassed && along <= fafD && res.centerlineCaptureAlongM >= fafD)
                             {
                                 res.fafStationPassed = true;
                                 res.fafActualAltM = ac.Altitude;
                                 res.fafHeadingErrorDeg = Mathf.Abs(
-                                    Mathf.DeltaAngle(ap.CurrentHeadingDeg, res.landingHeadingDeg));
+                                    Mathf.DeltaAngle(windy ? ap.GroundTrackDeg : ap.CurrentHeadingDeg, res.landingHeadingDeg));
                             }
                         }
                     }
@@ -594,6 +616,7 @@ namespace Ditching.Scenario
             res.impactRoll = ac.ImpactRollDeg;
             res.impactSink = ac.ImpactSinkRate;
             res.impactSpeed = ac.ImpactAirspeed;
+            res.impactGroundSpeed = ac.ImpactGroundSpeed;
 
             // 접지 후 정지까지 돌려 등급 확정 (육지면 그대로 F)
             if (res.touched && res.touchKind != TerrainKind.Land)
@@ -933,9 +956,11 @@ namespace Ditching.Scenario
 
         /// <summary>황금값 검증이 접지 좌표·등급·비행시간을 읽을 수 있게 결과를 함께 돌려준다.</summary>
         public static string VerifyFullRun(out bool success, out ApproachResult result)
+            => VerifyFullRun(HudsonScenario.Create(), out success, out result);
+
+        public static string VerifyFullRun(ScenarioDefinition def, out bool success, out ApproachResult result)
         {
             result = default;
-            var def = HudsonScenario.Create();
             const float flareAlt = 30f;
             var sb = new StringBuilder();
             sb.AppendLine("=== 시나리오 검증 2 : 허드슨강 완주 (승리 조건 작동 확인) ===");

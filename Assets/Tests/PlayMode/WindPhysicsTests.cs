@@ -128,7 +128,7 @@ public class WindPhysicsTests
         const float speed = 110f;
         const float heading0 = 0f, finalTrack = 180f;
         float radius = DubinsPath.TurnRadius(speed, 30f);
-        var airPath = SolveWithWind(start, heading0, finish, finalTrack, radius, speed, wind);
+        var airPath = DubinsPath.SolveDrifting(start, heading0, finish, finalTrack, radius, speed, wind);
         Assert.That(airPath.valid, Is.True);
         DubinsPath.EndPose(airPath, start, DubinsPath.FromCompass(heading0), out var airEnd, out float airHeading);
         float seconds = airPath.TotalLength / speed;
@@ -147,7 +147,7 @@ public class WindPhysicsTests
     public void WindOnStraightTrackUsesGroundProgressForTravelTime(float tailwind)
     {
         const float airspeed = 100f, distance = 9000f;
-        var path = SolveWithWind(Vector2.zero, 90f, new Vector2(distance, 0f), 90f,
+        var path = DubinsPath.SolveDrifting(Vector2.zero, 90f, new Vector2(distance, 0f), 90f,
             DubinsPath.TurnRadius(airspeed, 30f), airspeed, new Vector2(tailwind, 0f));
         Assert.That(path.valid, Is.True);
         float duration = path.TotalLength / airspeed;
@@ -156,26 +156,14 @@ public class WindPhysicsTests
         Assert.That(duration, Is.EqualTo(expected).Within(0.002f));
     }
 
-    static DubinsResult SolveWithWind(Vector2 start, float heading, Vector2 finish, float finalTrack,
-        float radius, float speed, Vector2 wind)
-    {
-        // Until implemented, use the current solver so the test reports the ground-space error.
-        var driftingSolver = typeof(DubinsPath).GetMethod("SolveDrifting");
-        return driftingSolver == null
-            ? DubinsPath.SolveCompass(start, heading, finish, finalTrack, radius)
-            : (DubinsResult)driftingSolver.Invoke(null, new object[]
-                { start, heading, finish, finalTrack, radius, speed, wind });
-    }
-
     static (float initialAirspeed, float initialGroundSpeed, Vector3 velocity) Step(Vector3 velocity, Vector3 wind)
     {
         var aircraft = DitchSimHarness.Create(new Vector3(0f, 850f, 0f), Quaternion.identity, velocity);
         try
         {
-            // Allow the same red test to run against the pre-wind assembly.
-            typeof(DitchingAircraft).GetProperty("AmbientWindWorld")?.SetValue(aircraft, wind);
+            aircraft.AmbientWindWorld = wind;
             float airspeed = aircraft.Airspeed;
-            float groundSpeed = new Vector2(aircraft.Rb.linearVelocity.x, aircraft.Rb.linearVelocity.z).magnitude;
+            float groundSpeed = aircraft.GroundSpeed;
             Assert.That(DitchSimHarness.Step(aircraft, new RunResult()), Is.True);
             return (airspeed, groundSpeed, aircraft.Rb.linearVelocity);
         }

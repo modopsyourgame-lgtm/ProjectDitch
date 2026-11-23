@@ -28,18 +28,47 @@ namespace Ditching.Scenario
         public float timeSeconds;
     }
 
-    /// <summary>기상. 현재는 무풍으로 두지만 필드는 미리 만들어 둔다.</summary>
+    public enum WindMode { Off, Primary, Secondary }
+
+    /// <summary>회차에 적용할 수 있는 일정 수평풍 두 관측과 기존 난류 입력.</summary>
     [Serializable]
     public class WeatherData
     {
-        [Tooltip("월드 바람 벡터 [m/s]. (0,0,0) = 무풍.")]
+        [Tooltip("월드 평균 수평풍 [m/s]. X = 동, Z = 북.")]
         public Vector3 windMps = Vector3.zero;
+        public Vector3 secondaryWindMps;
+        public string windLabel;
+        public string secondaryWindLabel;
+        public string windUnavailableReason;
         [Tooltip("해면 기온 [C]. 현재 공기밀도 모델은 이 값을 쓰지 않는다.")]
         public float seaLevelTempC = 15f;
         [Tooltip("해면 기압 [hPa]. 현재 공기밀도 모델은 이 값을 쓰지 않는다.")]
         public float seaLevelPressureHpa = 1013.25f;
         [Tooltip("난류 강도 [m/s]. DitchingAircraft.turbulence.intensity 로 전달된다.")]
         public float turbulenceMps = 0f;
+
+        public Vector3 WindFor(WindMode mode)
+        {
+            Vector3 wind = mode switch
+            {
+                WindMode.Primary => windMps,
+                WindMode.Secondary => secondaryWindMps,
+                _ => Vector3.zero
+            };
+            return new Vector3(wind.x, 0f, wind.z);
+        }
+
+        public bool HasWind(WindMode mode) => WindKinematics.Present(WindKinematics.Horizontal(WindFor(mode)));
+
+        public string WindLabel(WindMode mode) => mode switch
+        {
+            WindMode.Primary => windLabel ?? "관측 1",
+            WindMode.Secondary => secondaryWindLabel ?? "관측 2",
+            _ => "꺼짐"
+        };
+
+        public static Vector3 FromTrueWind(float fromDegrees, float knots)
+            => -ScenarioDefinition.HeadingToDir(fromDegrees) * (knots * (1852f / 3600f));
     }
 
     /// <summary>
@@ -463,6 +492,10 @@ namespace Ditching.Scenario
 
         [Header("기상")]
         public WeatherData weather = new WeatherData();
+        public WindMode SelectedWind { get; set; }
+        public Vector3 ActiveWindWorld => weather?.WindFor(SelectedWind) ?? Vector3.zero;
+        internal Vector2 ActiveHorizontalWind => WindKinematics.Horizontal(ActiveWindWorld);
+        internal ScenarioDefinition CopyForFlight() => (ScenarioDefinition)MemberwiseClone();
 
         [Header("비행 경고 가용 조건")]
         public FlightAlertConditions alertConditions = new FlightAlertConditions();
@@ -506,6 +539,16 @@ namespace Ditching.Scenario
         }
 
         public Vector3 StartVelocityWorld
+        {
+            get
+            {
+                var velocity = StartAirVelocityWorld;
+                Vector3 wind = ActiveWindWorld;
+                return WindKinematics.Present(WindKinematics.Horizontal(wind)) ? velocity + wind : velocity;
+            }
+        }
+
+        public Vector3 StartAirVelocityWorld
         {
             get
             {

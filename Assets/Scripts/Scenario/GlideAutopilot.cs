@@ -74,6 +74,14 @@ namespace Ditching.Scenario
             return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
         }
 
+        internal float GroundTrackDeg => TrackOrHeading(ac.Rb.linearVelocity);
+        internal float AirTrackDeg => ac.HasAmbientWind ? TrackOrHeading(ac.AirVelocityWorld) : CurrentHeadingDeg;
+        float TrackOrHeading(Vector3 velocity)
+        {
+            Vector2 horizontal = WindKinematics.Horizontal(velocity);
+            return horizontal.sqrMagnitude > 1f ? WindKinematics.Heading(horizontal) : CurrentHeadingDeg;
+        }
+
         /// <summary>목표 방위를 향해 조종 입력을 갱신한다.</summary>
         public void SteerToHeading(float targetHeadingDeg)
         {
@@ -96,7 +104,16 @@ namespace Ditching.Scenario
         }
 
         public void SteerToPoint(Vector3 target)
-            => SteerToHeading(HeadingToward(ac.Rb.worldCenterOfMass, target));
+            => SteerToGroundTrack(HeadingToward(ac.Rb.worldCenterOfMass, target));
+
+        internal void SteerToGroundTrack(float trackDeg)
+        {
+            float heading = ac.HasAmbientWind
+                ? WindKinematics.CrabHeading(trackDeg, WindKinematics.Horizontal(ac.AirVelocityWorld).magnitude,
+                    WindKinematics.Horizontal(ac.AmbientWindWorld))
+                : trackDeg;
+            SteerToHeading(heading);
+        }
 
         // =====================================================================
         // [14-d] Dubins 경로 확정 후 추종("commit-and-track") — 판정이 쓰는 것과 구조적으로
@@ -142,6 +159,7 @@ namespace Ditching.Scenario
         public const float CrossTrackReplanFloorM = 100f;
 
         DubinsPath.DubinsSegment[] committedPath;
+        WindDubinsTrack committedGroundTrack;
         int committedSegIdx;
         bool pathCommitted;
         bool committedPathComplete;
@@ -162,7 +180,14 @@ namespace Ditching.Scenario
             if (!pathCommitted || committedIsFallback) return false;
 
             var segment = committedPath[committedSegIdx];
-            Project(segment, position, out float along, out _, out _, out _);
+            ProjectSegment(committedSegIdx, position, out float along, out _, out _, out _);
+            if (committedGroundTrack != null)
+            {
+                progressM = committedGroundTrack.Progress(committedSegIdx, along);
+                lengthM = committedGroundTrack.Length;
+                atEnd = committedSegIdx == committedPath.Length - 1 && along >= segment.length;
+                return true;
+            }
             // 호를 시작하기 전의 각도가 360° 가까운 진행도로 접히는 경우에는 가까운 끝점을 쓴다.
             if (segment.kind != 'S' && along > segment.length)
                 along = (position - segment.start).sqrMagnitude < (position - segment.end).sqrMagnitude
@@ -229,13 +254,27 @@ namespace Ditching.Scenario
             }
         }
 
-        void CommitPath(Vector2 fromXZ, float fromHeadingDeg, Vector2 goalXZ, float goalHeadingDeg,
-                        float radius, string reason)
+        void ProjectSegment(int index, Vector2 position, out float along, out float cross,
+            out float heading, out float curvature)
         {
-            var path = DubinsPath.SolveCompass(fromXZ, fromHeadingDeg, goalXZ, goalHeadingDeg, radius);
-            bool typeChanged = path.valid && committedType != DubinsType.None && committedType != path.type;
+            if (committedGroundTrack != null)
+                committedGroundTrack.Project(index, position, out along, out cross, out heading, out curvature);
+            else
+                Project(committedPath[index], position, out along, out cross, out heading, out curvature);
+        }
 
-            if (diagnosticLog != null)
+        void CommitPath(Vector2 fromXZ, float fromHeadingDeg, Vector2 goalXZ, float goalHeadingDeg,
+                        float radius, float airspeed, string reason)
+        {
+            Vector2 wind = WindKinematics.Horizontal(ac.AmbientWindWorld);
+            bool windy = WindKinematics.Present(wind);
+            var path = windy
+                ? DubinsPath.SolveDrifting(fromXZ, fromHeadingDeg, goalXZ, goalHeadingDeg, radius, airspeed, wind)
+                : DubinsPath.SolveCompass(fromXZ, fromHeadingDeg, goalXZ, goalHeadingDeg, radius);
+            bool typeChanged = path.valid && committedType != DubinsType.None && committedType != path.type;
+            committedGroundTrack = null;
+
+            if (diagnosticLog != null && !windy)
             {
                 float bestLen = float.PositiveInfinity, secondLen = float.PositiveInfinity;
                 var all = DubinsPath.AllCandidates(fromXZ, DubinsPath.FromCompass(fromHeadingDeg),
@@ -256,6 +295,7 @@ namespace Ditching.Scenario
             if (path.valid)
             {
                 committedPath = DubinsPath.BuildSegments(path, fromXZ, DubinsPath.FromCompass(fromHeadingDeg));
+                if (windy) committedGroundTrack = new WindDubinsTrack(committedPath, airspeed, wind);
                 committedSegIdx = 0;
                 committedType = path.type;
                 committedIsFallback = committedPath.Length == 0;   // 전 구간 길이 0(시작=목표) 인 퇴화
@@ -282,7 +322,7 @@ namespace Ditching.Scenario
             float radius = DubinsPath.TurnRadius(speedForRadius, planningBankDeg);
 
             if (!pathCommitted)
-                CommitPath(p, CurrentHeadingDeg, goalXZ, goalHeadingDeg, radius, "최초확정");
+                CommitPath(p, AirTrackDeg, goalXZ, goalHeadingDeg, radius, speedForRadius, "최초확정");
 
             if (committedPathComplete)
             {
@@ -292,21 +332,21 @@ namespace Ditching.Scenario
 
             if (committedIsFallback)
             {
-                SteerToHeading(committedFallbackHeadingDeg);
+                SteerToGroundTrack(committedFallbackHeadingDeg);
                 return;
             }
 
             // 현재 세그먼트에서 진행도가 그 끝을 지났으면 다음 세그먼트로 넘어간다.
             for (int guard = 0; guard < committedPath.Length; guard++)
             {
-                Project(committedPath[committedSegIdx], p, out float along, out _, out _, out _);
+                ProjectSegment(committedSegIdx, p, out float along, out _, out _, out _);
                 bool lastSeg = committedSegIdx == committedPath.Length - 1;
                 if (along < committedPath[committedSegIdx].length || lastSeg) break;
                 committedSegIdx++;
             }
 
             var seg = committedPath[committedSegIdx];
-            Project(seg, p, out float alongM, out float crossTrackM, out float pathHeadingDeg, out float curvature);
+            ProjectSegment(committedSegIdx, p, out float alongM, out float crossTrackM, out float pathHeadingDeg, out float curvature);
 
             // 끝난 구간의 편차는 더 이상 경로 이탈이 아니다. 마지막 구간이면 인계를 유지한다.
             if (committedSegIdx == committedPath.Length - 1 && alongM >= seg.length)
@@ -321,23 +361,24 @@ namespace Ditching.Scenario
 
             if (Mathf.Abs(crossTrackM) > threshold)
             {
-                CommitPath(p, CurrentHeadingDeg, goalXZ, goalHeadingDeg, radius, $"편차초과 e={crossTrackM:F0}m");
+                CommitPath(p, AirTrackDeg, goalXZ, goalHeadingDeg, radius, speedForRadius, $"편차초과 e={crossTrackM:F0}m");
                 if (committedIsFallback)
                 {
-                    SteerToHeading(committedFallbackHeadingDeg);
+                    SteerToGroundTrack(committedFallbackHeadingDeg);
                     return;
                 }
-                seg = committedPath[committedSegIdx];   // CommitPath 안에서 0 으로 리셋됨
-                Project(seg, p, out alongM, out crossTrackM, out pathHeadingDeg, out curvature);
+                ProjectSegment(committedSegIdx, p, out alongM, out crossTrackM, out pathHeadingDeg, out curvature);
             }
 
             // 정착시간 GuidanceSettlingTimeSec, 임계감쇠 GuidanceDampingRatio 로 유도한 게인(위 주석 참고).
             float wn = 4f / GuidanceSettlingTimeSec;
             float kxRadPerM = (wn * wn) / 9.81f;
-            float kPsi = 2f * GuidanceDampingRatio * wn * speedForRadius / 9.81f;
+            float feedbackSpeed = committedGroundTrack != null ? ac.GroundSpeed : speedForRadius;
+            float kPsi = 2f * GuidanceDampingRatio * wn * feedbackSpeed / 9.81f;
 
             float bankFfDeg = Mathf.Atan2(curvature * speedForRadius * speedForRadius, 9.81f) * Mathf.Rad2Deg;
-            float headingErrDeg = Mathf.DeltaAngle(CurrentHeadingDeg, pathHeadingDeg);   // 경로기수-현재기수
+            float actualHeading = committedGroundTrack != null ? GroundTrackDeg : CurrentHeadingDeg;
+            float headingErrDeg = Mathf.DeltaAngle(actualHeading, pathHeadingDeg);
             float bankFbDeg = kxRadPerM * Mathf.Rad2Deg * crossTrackM + kPsi * headingErrDeg;
             float bankCmd = Mathf.Clamp(bankFfDeg + bankFbDeg, -maxBankDeg, maxBankDeg);
             TrackingCommittedPlan = true;
@@ -348,7 +389,7 @@ namespace Ditching.Scenario
         {
             if (!trackCenterline)
             {
-                SteerToHeading(headingDeg);
+                SteerToGroundTrack(headingDeg);
                 return;
             }
 
@@ -357,9 +398,9 @@ namespace Ditching.Scenario
             Vector2 left = new Vector2(-Mathf.Cos(headingRad), Mathf.Sin(headingRad));
             float crossTrackM = Vector2.Dot(new Vector2(position.x, position.z) - lineOriginXZ, left);
             // 기존 유도 시간만큼 전방의 중심선을 조준하고 방위 유지 루프를 사용한다.
-            float lookAheadM = Mathf.Max(1f, ac.Airspeed) * GuidanceSettlingTimeSec;
+            float lookAheadM = Mathf.Max(1f, ac.HasAmbientWind ? ac.GroundSpeed : ac.Airspeed) * GuidanceSettlingTimeSec;
             float interceptDeg = Mathf.Atan2(crossTrackM, lookAheadM) * Mathf.Rad2Deg;
-            SteerToHeading(headingDeg + interceptDeg);
+            SteerToGroundTrack(headingDeg + interceptDeg);
         }
 
         /// <summary>플레어. 목표 피치를 유지하고 롤은 수평으로.</summary>

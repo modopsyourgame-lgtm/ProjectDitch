@@ -266,7 +266,18 @@ namespace Ditching.Scenario
             });
 
             // 기상 — 지금은 무풍
-            d.weather = new WeatherData { windMps = Vector3.zero, turbulenceMps = 0f };
+            // NTSB DCA09MA026 Docket 10A Table 1/Fig. 9, Docket 10B raw CSV (EST).
+            // 15:27:11.108 14 kt / 15:27:11.608 324 deg true.
+            // 15:27:07.108 12 kt / 15:27:07.608 322 deg true.
+            // Each pair is used as a separate constant horizontal test condition.
+            // https://data.ntsb.gov/Docket/Document/docBLOB?ID=40311997
+            d.weather = new WeatherData
+            {
+                windMps = WeatherData.FromTrueWind(324f, 14f),
+                secondaryWindMps = WeatherData.FromTrueWind(322f, 12f),
+                windLabel = "324° / 14 kt",
+                secondaryWindLabel = "322° / 12 kt"
+            };
             // NTSB AAR-10/03 결론 14, CVR 15:29:14.9. 마지막 50/30ft 콜아웃은 구분 불가.
             d.alertConditions = new FlightAlertConditions
             {

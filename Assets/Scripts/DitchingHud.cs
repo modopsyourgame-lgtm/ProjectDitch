@@ -45,13 +45,17 @@ namespace Ditching
             }
 
             Vector3 v = aircraft.Rb.linearVelocity;
-            float kt = v.magnitude * 1.94384f;
+            float tas = aircraft.Airspeed;
+            float kt = tas * 1.94384f;
             float ft = aircraft.Altitude * 3.28084f;
             float fpm = -v.y * 196.850394f;
 
             GUI.Box(new Rect(8, 8, 360, 234), GUIContent.none);
             float y = 14f;
-            GUI.Label(new Rect(16, y, 320, 22), string.Format("대기속도   {0,8:F1} kt   ({1:F1} m/s)", kt, v.magnitude), style); y += 22;
+            string speedLine = aircraft.HasAmbientWind
+                ? $"대기 {kt:F1} kt   대지 {aircraft.GroundSpeed * 1.94384f:F1} kt"
+                : string.Format("대기속도   {0,8:F1} kt   ({1:F1} m/s)", kt, tas);
+            GUI.Label(new Rect(16, y, 320, 22), speedLine, style); y += 22;
             GUI.Label(new Rect(16, y, 320, 22), string.Format("고도       {0,8:F0} ft   ({1:F1} m)", ft, aircraft.Altitude), style); y += 22;
             GUI.Label(new Rect(16, y, 320, 22), string.Format("강하율     {0,8:F0} ft/min", fpm), style); y += 22;
             GUI.Label(new Rect(16, y, 320, 22), string.Format("피치       {0,8:F1} deg", aircraft.PitchDeg()), style); y += 22;
@@ -60,13 +64,20 @@ namespace Ditching
             // 가까워지면 거리/손실 이 발산해 3530 : 1 같은 값이 나온다(실측).
             // 활공 도달원에는 이미 같은 이유로 상한을 걸어 두었는데 숫자에는 없었다.
             float ldCap = aircraft.BestGlideLD;
-            GUI.Label(new Rect(16, y, 320, 22), "활공비     " + GlideRatioText(aircraft.CurrentGlideRatio, ldCap), style); y += 22;
+            if (aircraft.HasAmbientWind)
+            {
+                var vAir = aircraft.AirVelocityWorld;
+                float horizontalAir = new Vector2(vAir.x, vAir.z).magnitude;
+                if (horizontalAir > 0f) ldCap *= aircraft.GroundSpeed / horizontalAir;
+            }
+            string ratioLabel = aircraft.HasAmbientWind ? "지상활공비 " : "활공비     ";
+            GUI.Label(new Rect(16, y, 320, 22), ratioLabel + GlideRatioText(aircraft.CurrentGlideRatio, ldCap), style); y += 22;
             GUI.Label(new Rect(16, y, 320, 22), "3초평균    " + GlideRatioText(aircraft.AverageGlideRatio3s, ldCap), style); y += 22;
             GUI.Label(new Rect(16, y, 320, 22), string.Format("물리스텝   {0,8:F0} Hz{1}", aircraft.StepHz, aircraft.LastSlamScale < 0.999f ? "  [슬래밍 상한]" : ""), style); y += 22;
 
             // 현재 고도/질량에서의 최적 활공속도와 현재 속도와의 편차
             float vBest = aircraft.BestGlideSpeed();
-            float dv = v.magnitude - vBest;
+            float dv = tas - vBest;
             string cue = Mathf.Abs(dv) < 1.5f ? "적정" : (dv > 0f ? "빠름" : "느림");
             GUI.Label(new Rect(16, y, 350, 22),
                 string.Format("최적속도   {0,8:F1} kt   ({1:F1} m/s)", vBest * 1.94384f, vBest), style); y += 22;

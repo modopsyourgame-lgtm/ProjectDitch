@@ -14,6 +14,7 @@ namespace Ditching.Scenario
         public float bankDeg, radiusM, turnMultiplier;
         public DubinsType type;
         public float pathLengthM, turnLengthM, straightLengthM;
+        public float flightTimeSec;
         public float TurnFraction => pathLengthM > 1f ? turnLengthM / pathLengthM : 0f;
 
         public float energyHeightM;    // 쓸 수 있는 에너지 고도
@@ -51,7 +52,7 @@ namespace Ditching.Scenario
     /// 한계(정직하게 적어 둔다):
     ///   - 반경 R 이 경로 내내 고정이다. 구간마다 뱅크를 바꾸면 더 짧아질 여지가 있으므로
     ///     뱅크를 훑어 그중 최선을 취한다.
-    ///   - 무풍. 1549 당시 실제 바람은 반영하지 않았다.
+    ///   - 켠 경우 풍속이 일정한 수평풍으로 공기 경로를 지상 좌표계에 옮긴다.
     ///   - 선회 중에도 속도를 최적 활공속도로 유지한다고 본다(아래 배율 유도의 전제).
     /// </summary>
     public static class DubinsReachability
@@ -63,7 +64,7 @@ namespace Ditching.Scenario
         public static DubinsMargin Evaluate(Vector2 fromXZ, float fromHeadingDeg,
                                             float energyHeightM, float bestLD, float bestSpeed,
                                             float bankDeg, Vector2 goalXZ, float goalHeadingDeg,
-                                            float fafRequiredM)
+                                            float fafRequiredM, Vector2 windMps = default)
         {
             var m = new DubinsMargin
             {
@@ -76,12 +77,15 @@ namespace Ditching.Scenario
                 goalHeadingDeg = goalHeadingDeg
             };
 
-            var path = DubinsPath.SolveCompass(fromXZ, fromHeadingDeg, goalXZ, goalHeadingDeg, m.radiusM);
+            var path = WindKinematics.Present(windMps)
+                ? DubinsPath.SolveDrifting(fromXZ, fromHeadingDeg, goalXZ, goalHeadingDeg, m.radiusM, bestSpeed, windMps)
+                : DubinsPath.SolveCompass(fromXZ, fromHeadingDeg, goalXZ, goalHeadingDeg, m.radiusM);
             if (!path.valid) { m.marginM = float.NegativeInfinity; return m; }
 
             m.valid = true;
             m.type = path.type;
             m.pathLengthM = path.TotalLength;
+            m.flightTimeSec = m.pathLengthM / bestSpeed;
             m.turnLengthM = path.TurnLength;
             m.straightLengthM = path.StraightLength;
             m.altCostM = DubinsPath.AltitudeCost(path, bestLD, bankDeg);
@@ -142,6 +146,8 @@ namespace Ditching.Scenario
             float bankDeg = useMaximumBank ? maxBankDeg : GlideAutopilot.PlanningBankDeg(maxBankDeg);
             var list = new List<DubinsMargin>();
             float fafD = fafDistanceOverride >= 0f ? fafDistanceOverride : def.FafDistanceFor(site);
+            Vector2 wind = def.ActiveHorizontalWind;
+            bool windy = WindKinematics.Present(wind);
 
             if (site.kind == TerrainKind.Runway)
             {
@@ -157,9 +163,12 @@ namespace Ditching.Scenario
                     // [BL-005 후속] 이설 착륙대 : 판정용 임계점만 안쪽으로 옮긴다. 폴리곤 기하는 그대로다.
                     Vector2 thr = thrPhysical + dir * site.DisplacedThresholdM(hdg);
                     Vector2 faf = thr - dir * fafD;
+                    float approachAlt = windy
+                        ? WindKinematics.TravelTime(fafD, dir, bestSpeed, wind) * (bestSpeed / bestLD)
+                        : reqAlt;
 
                     var m = Evaluate(fromXZ, fromHeadingDeg, energyHeightM, bestLD, bestSpeed,
-                                     bankDeg, faf, hdg, reqAlt);
+                                     bankDeg, faf, hdg, approachAlt, wind);
                     m.siteName = site.displayName;
                     m.group = ScenarioDefinition.GroupOf(site);
                     m.dirLabel = "RWY " + RunwayLabel(site, hdg);
@@ -199,11 +208,15 @@ namespace Ditching.Scenario
                             var g = new Vector2(x, z);
                             if (!site.Contains(g)) continue;
                             var m = Evaluate(fromXZ, fromHeadingDeg, energyHeightM, bestLD, bestSpeed,
-                                             bankDeg, g, hdg, 0f);
+                                             bankDeg, g, hdg, 0f, wind);
                             if (!m.valid) continue;
 
                             m.remainingAlongM = site.DistanceAlongChannel(g, hdg);
-                            m.absorbBudgetM = m.remainingAlongM / Mathf.Max(0.01f, bestLD) - kineticBleed;
+                            float glideLoss = windy
+                                ? WindKinematics.ChannelTravelTime(site, g, hdg, bestSpeed, wind) * (bestSpeed / bestLD)
+                                : m.remainingAlongM / Mathf.Max(0.01f, bestLD);
+                            m.absorbBudgetM = glideLoss - kineticBleed;
+                            if (float.IsInfinity(glideLoss)) m.absorbBudgetM = float.NegativeInfinity;
                             m.absorbFeasible = m.marginM >= 0f && m.marginM <= m.absorbBudgetM;
 
                             // 예산 안에 드는 목표점을 우선한다. 그런 점이 하나도 없으면

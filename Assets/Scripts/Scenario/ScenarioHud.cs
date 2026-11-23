@@ -68,12 +68,21 @@ namespace Ditching.Scenario
             float x = Screen.width - 430f;
             GUI.Box(new Rect(x - 8f, 8f, 424f, 150f), GUIContent.none);
             float y = 14f;
-            GUI.Label(new Rect(x, y, 420, 24), def.displayName, big); y += 26;
+            bool windSelectable = def.weather.HasWind(WindMode.Primary);
+            GUI.Label(new Rect(x, y, windSelectable ? 285f : 420f, 24), def.displayName, big);
+            if (windSelectable)
+            {
+                string windLabel = def.weather.WindLabel(def.SelectedWind);
+                GUI.Label(new Rect(x + 285f, y, 125f, 22), $"B · {windLabel}", alertStatus);
+            }
+            y += 26;
             // 도달반경은 에너지 고도 기준이다 (GlideRing 과 같은 식). 기하 고도를 쓰면
             // 푸고이드 상승 중 반경이 커지는데 실제 도달 능력은 줄고 있다.
             float reach = GlideRing.BestGlideReachEnergy(aircraft);
             GUI.Label(new Rect(x, y, 420, 22),
-                string.Format("최적 L/D {0:F2}   도달반경 {1:F2} km (에너지)   경과 {2:F0} s",
+                string.Format(aircraft.HasAmbientWind
+                    ? "최적 L/D {0:F2}   공기 기준 {1:F2} km   경과 {2:F0} s"
+                    : "최적 L/D {0:F2}   도달반경 {1:F2} km (에너지)   경과 {2:F0} s",
                     bestLD, reach / 1000f, aircraft.SimTime), style); y += 24;
 
             // 후보지 표는 Dubins 여유 기준이다.
@@ -335,6 +344,8 @@ namespace Ditching.Scenario
             sb.AppendLine($"최대 감속 : {aircraft.MaxDecelG:F2} G");
             sb.AppendLine($"접수 조건 : 피치 {aircraft.ImpactPitchDeg:F2}° · 롤 {aircraft.ImpactRollDeg:F2}° · " +
                           $"강하율 {aircraft.ImpactSinkRate:F2} m/s · 속도 {aircraft.ImpactAirspeed:F1} m/s");
+            if (aircraft.HasAmbientWind)
+                sb.AppendLine($"접지 TAS {aircraft.ImpactAirspeed:F1} m/s · GS {aircraft.ImpactGroundSpeed:F1} m/s");
             sb.AppendLine(aircraft.HasStopped
                 ? "정지 완료 — R 을 눌러 다시 시작"
                 : "감속 중... (5 m/s 미만에서 등급 확정) — R 을 눌러 다시 시작");

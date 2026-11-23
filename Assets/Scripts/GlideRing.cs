@@ -60,6 +60,21 @@ namespace Ditching
             c.y = aircraft.waterLevelY + 0.5f;
 
             float energyReach = BestGlideReachEnergy(aircraft);
+            if (aircraft.HasAmbientWind)
+            {
+                float bestSpeed = aircraft.BestGlideSpeed();
+                var currentAir = aircraft.AirVelocityWorld;
+                float horizontalAir = new Vector2(currentAir.x, currentAir.z).magnitude;
+                float currentAirReach = aircraft.GroundSpeed > 0f
+                    ? Mathf.Min(aircraft.AverageGlideRatio3s * Mathf.Max(0f, aircraft.Altitude) *
+                        (horizontalAir / aircraft.GroundSpeed), energyReach) : 0f;
+                Draw(lr, DriftCenter(currentAirReach), currentAirReach);
+                Draw(lrBest, DriftCenter(energyReach), energyReach);
+                return;
+
+                Vector3 DriftCenter(float airReach)
+                    => c + aircraft.AmbientWindWorld * (airReach / bestSpeed);
+            }
 
             // 현재 활공비 원은 실측 활공비를 그대로 쓴다(에너지 보정을 또 하면 이중 계산).
             // 다만 에너지가 허용하는 최대 도달거리를 넘을 수는 없으므로 그 값으로 자른다.

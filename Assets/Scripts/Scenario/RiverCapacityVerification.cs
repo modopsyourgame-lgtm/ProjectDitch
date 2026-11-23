@@ -29,8 +29,10 @@ namespace Ditching.Scenario
         }
 
         public static string Verify(out float maxAbsorbableAltM)
+            => Verify(HudsonScenario.Create(), out maxAbsorbableAltM);
+
+        public static string Verify(ScenarioDefinition def, out float maxAbsorbableAltM)
         {
-            var def = HudsonScenario.Create();
             var sb = new StringBuilder();
             maxAbsorbableAltM = -1f;
 
@@ -124,11 +126,16 @@ namespace Ditching.Scenario
             var res = new EntryResult { entryAltM = altM, entryXZ = entryXZ };
 
             float headingDeg = river.preferredHeadingDeg;
+            var wind = def.ActiveHorizontalWind;
+            bool windy = WindKinematics.Present(wind);
+            if (windy) headingDeg = WindKinematics.CrabHeading(headingDeg, speedMps, wind);
             var rot = Quaternion.Euler(0f, headingDeg, 0f);
             var pos = new Vector3(entryXZ.x, altM, entryXZ.y);
             var vel = (rot * Vector3.forward).normalized * speedMps;
+            if (windy) vel += def.ActiveWindWorld;
 
             var ac = DitchSimHarness.Create(pos, rot, vel, def.AircraftOrDefault);
+            ac.AmbientWindWorld = def.ActiveWindWorld;
             ac.EnsureGlidePolar();
             ac.elevatorTrimDeg = ac.BestGlideTrimDeg;
             Physics.SyncTransforms();
@@ -153,9 +160,9 @@ namespace Ditching.Scenario
                 {
                     Vector3 cp = ac.Rb.worldCenterOfMass;
                     Vector2 aim = LookAheadOnCenterline(centerline, new Vector2(cp.x, cp.z), axis, LookAheadM);
-                    ap.SteerToHeading(GlideAutopilot.HeadingToward(cp, new Vector3(aim.x, 0f, aim.y)));
+                    ap.SteerToPoint(new Vector3(aim.x, 0f, aim.y));
                 }
-                else ap.SteerToHeading(headingDeg);
+                else ap.SteerToGroundTrack(river.preferredHeadingDeg);
                 DitchSimHarness.Step(ac, run);
             }
 
@@ -192,9 +199,11 @@ namespace Ditching.Scenario
 
         /// <summary>황금값 검증이 판정 예산과 실측 경계를 읽을 수 있게 돌려준다.</summary>
         public static string VerifyAbsorbCriterion(out float budgetM, out float lastOkM, out float firstFailM)
+            => VerifyAbsorbCriterion(HudsonScenario.Create(), out budgetM, out lastOkM, out firstFailM);
+
+        public static string VerifyAbsorbCriterion(ScenarioDefinition def, out float budgetM, out float lastOkM, out float firstFailM)
         {
             budgetM = lastOkM = firstFailM = float.NaN;
-            var def = HudsonScenario.Create();
             var sb = new StringBuilder();
             sb.AppendLine("=== 흡수 예산 판정의 실측 재현 검증 ===");
 
@@ -227,7 +236,12 @@ namespace Ditching.Scenario
                 float ke = (bestSpeed * bestSpeed - def.AircraftOrDefault.touchdownSpeedMps * def.AircraftOrDefault.touchdownSpeedMps) / (2f * 9.81f);
                 float rayRemain = river.DistanceToBoundaryAlong(entryXZ, river.preferredHeadingDeg);
                 float remaining = river.DistanceAlongChannel(entryXZ, river.preferredHeadingDeg);
-                float budget = remaining / bestLD - ke;
+                var wind = def.ActiveHorizontalWind;
+                float glideLoss = WindKinematics.Present(wind)
+                    ? WindKinematics.ChannelTravelTime(river, entryXZ, river.preferredHeadingDeg, bestSpeed, wind) *
+                        (bestSpeed / bestLD)
+                    : remaining / bestLD;
+                float budget = glideLoss - ke;
                 budgetM = budget;
 
                 sb.AppendLine($"  진입점 = ({entryXZ.x:F0}, {entryXZ.y:F0}),  착륙 방위 = {river.preferredHeadingDeg:F0} deg");
@@ -236,8 +250,8 @@ namespace Ditching.Scenario
                 sb.AppendLine($"  남은 거리 : 직선 광선 {rayRemain:F0} m,  수로 따라 {remaining:F0} m   <- 수로 기준을 쓴다");
                 sb.AppendLine("    (직선 광선은 굽은 띠에서 옆으로 빠져나가 크게 과소평가한다)");
                 sb.AppendLine();
-                sb.AppendLine($"  운동에너지 항 없이 : h <= {remaining / bestLD:F1} m");
-                sb.AppendLine($"  운동에너지 항 포함 : h <= {remaining / bestLD:F1} - {ke:F1} = {budget:F1} m   <- 채택");
+                sb.AppendLine($"  운동에너지 항 없이 : h <= {glideLoss:F1} m");
+                sb.AppendLine($"  운동에너지 항 포함 : h <= {glideLoss:F1} - {ke:F1} = {budget:F1} m   <- 채택");
                 sb.AppendLine();
 
                 // 진입점을 목표로 삼으면 Dubins 경로 길이 0, 즉 margin = 진입 고도.
