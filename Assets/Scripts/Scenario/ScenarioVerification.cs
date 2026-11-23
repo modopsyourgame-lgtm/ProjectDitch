@@ -94,6 +94,7 @@ namespace Ditching.Scenario
             public bool centerlineCaptured;
             public float centerlineCaptureAltM, centerlineCaptureAlongM, crossTrackM, interceptAlongM;
             public bool fafStationPassed;      // 중심선 위 along = D 지점을 실제로 통과했는가
+            public StabilizedApproach stabilizedApproach; // 중심선 오차와 무관하게 FAF의 횡단면을 통과할 때 평가.
             public float captureMarginM;       // 중심선 포착 시점의 고도 여유 = alt - along/LD
             public float startAlongM, startCrossM, interceptNeedM;
             public bool interceptFeasible;     // along >= D + |cross|/tan(theta) 인가
@@ -331,6 +332,8 @@ namespace Ditching.Scenario
             res.fafDistanceM = fafD;
             res.fafXZ = fafXZ;
             res.thresholdXZ = thrXZ;
+            if (site.kind == TerrainKind.Runway && res.hasFaf)
+                res.stabilizedApproach = StabilizedApproach.AwaitingCrossing;
             res.siteEffectiveLengthM = effLen;
             res.fafMinDistM = float.MaxValue;
             res.fafRequiredAltM = fafD / Mathf.Max(0.01f, ac.BestGlideLD);
@@ -545,11 +548,16 @@ namespace Ditching.Scenario
                 if (res.firstGuidancePlanM == 0f && tracking != null &&
                     ap.TryMeasurePlan(new Vector2(p.x, p.z), out _, out float length, out _))
                     res.firstGuidancePlanM = length;
-                if (trace != null) stepStartTime = ac.SimTime;
+                bool awaitingFaf = res.stabilizedApproach.Status == FafApproachStatus.NotReached;
+                Vector3 beforeFafVelocity = awaitingFaf ? ac.Rb.linearVelocity : default;
+                if (trace != null || awaitingFaf) stepStartTime = ac.SimTime;
                 DitchSimHarness.Step(ac, r);
                 if (tracking != null && !ac.HasTouched)
                     res.envelope.Sample(ac);
                 Vector3 next = ac.Rb.worldCenterOfMass;
+                if (awaitingFaf)
+                    res.stabilizedApproach = StabilizedApproach.AtCrossing(fafXZ, landDirXZ, ac.waterLevelY,
+                        p, next, beforeFafVelocity, ac.Rb.linearVelocity, stepStartTime, ac.SimTime, ac.AmbientWindWorld);
                 trace?.Sample(ref res, p, next, stepStartTime, ac.SimTime, mode,
                               ap.CurrentHeadingDeg, ap.BankCommandDeg, ac.rollInput);
                 flownLen += Vector3.Distance(prevP, next);
@@ -675,6 +683,8 @@ namespace Ditching.Scenario
                     sb.AppendLine($"    [진단] 목표방위 {r.wantHeading:F1} deg -> 최종방위 {r.finalHeading:F1} deg, " +
                                   $"경로상 최소거리 {r.minDistToSite:F0} m,  " +
                                   $"시작({r.startXZ.x:F0},{r.startXZ.y:F0}) 목표({r.targetXZ.x:F0},{r.targetXZ.y:F0}) 접지({r.touchXZ.x:F0},{r.touchXZ.y:F0})");
+                    if (r.stabilizedApproach.Status != FafApproachStatus.NotApplicable)
+                        sb.AppendLine($"    [FAF 접근] {r.stabilizedApproach.Describe()}");
                     if (!r.overflewSite)
                         sb.AppendLine($"    -> 상공에 닿지 못함. 접지 지점에서 {r.siteName} 까지 {r.touchDistanceToSite:F0} m 부족");
                     else if (!r.reached)
@@ -787,6 +797,8 @@ namespace Ditching.Scenario
                                       $"최대 절대 롤 {peak.maxAbsRollDeg:F3}°, 재계획 {r.replans}");
                         if (site.kind == TerrainKind.Runway)
                         {
+                            if (r.stabilizedApproach.Status != FafApproachStatus.NotApplicable)
+                                sb.AppendLine($"    [FAF 접근] {r.stabilizedApproach.Describe()}");
                             sb.AppendLine($"    활주로 최근접 {r.minDistToSite:F1} m @ 고도 {r.altitudeAtClosestSiteM:F1} m / " +
                                           $"FAF부터 진입단까지 {r.fafDistanceM:F0} m, 활주로 길이 {r.siteEffectiveLengthM:F0} m");
                             if (r.completedPlans > 0)
