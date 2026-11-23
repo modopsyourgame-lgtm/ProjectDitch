@@ -1,0 +1,499 @@
+metric,subject,direction_or_bank,wind_mode,field,value
+sample,,,Off,east_mps,0
+sample,,,Off,north_mps,0
+sample,,,Off,start_tas_mps,118.623131
+sample,,,Primary,east_mps,4.233361
+sample,,,Primary,north_mps,-5.82672
+sample,,,Primary,start_tas_mps,118.623131
+sample,,,Secondary,east_mps,3.800683
+sample,,,Secondary,north_mps,-4.86465359
+sample,,,Secondary,start_tas_mps,118.623131
+group,허드슨강,,Off,margin_m,396.0487
+group,허드슨강,,Primary,margin_m,382.7917
+group,허드슨강,,Secondary,margin_m,384.31543
+group,라과디아,,Off,margin_m,85.59326
+group,라과디아,,Primary,margin_m,111.183868
+group,라과디아,,Secondary,margin_m,106.849518
+group,테터보로,,Off,margin_m,-186.476379
+group,테터보로,,Primary,margin_m,-223.520691
+group,테터보로,,Secondary,margin_m,-219.087891
+direction,허드슨강,축 198,Off,margin_m,396.0487
+direction,허드슨강,축 198,Off,planning_bank_deg,37.5
+direction,허드슨강,축 198,Off,faf_required_m,0
+direction,허드슨강,축 198,Off,plan_duration_s,69.24271
+direction,허드슨강,축 198,Primary,margin_m,382.7917
+direction,허드슨강,축 198,Primary,planning_bank_deg,37.5
+direction,허드슨강,축 198,Primary,faf_required_m,0
+direction,허드슨강,축 198,Primary,plan_duration_s,71.5368
+direction,허드슨강,축 198,Secondary,margin_m,384.31543
+direction,허드슨강,축 198,Secondary,planning_bank_deg,37.5
+direction,허드슨강,축 198,Secondary,faf_required_m,0
+direction,허드슨강,축 198,Secondary,plan_duration_s,71.27157
+direction,허드슨강,축 018,Off,margin_m,135.052856
+direction,허드슨강,축 018,Off,planning_bank_deg,37.5
+direction,허드슨강,축 018,Off,faf_required_m,0
+direction,허드슨강,축 018,Off,plan_duration_s,98.0961456
+direction,허드슨강,축 018,Primary,margin_m,179.406738
+direction,허드슨강,축 018,Primary,planning_bank_deg,37.5
+direction,허드슨강,축 018,Primary,faf_required_m,0
+direction,허드슨강,축 018,Primary,plan_duration_s,93.57816
+direction,허드슨강,축 018,Secondary,margin_m,173.504028
+direction,허드슨강,축 018,Secondary,planning_bank_deg,37.5
+direction,허드슨강,축 018,Secondary,faf_required_m,0
+direction,허드슨강,축 018,Secondary,plan_duration_s,94.08149
+direction,라과디아 04/22,RWY 04,Off,margin_m,-812.329468
+direction,라과디아 04/22,RWY 04,Off,planning_bank_deg,37.5
+direction,라과디아 04/22,RWY 04,Off,faf_required_m,304.660278
+direction,라과디아 04/22,RWY 04,Off,plan_duration_s,197.374649
+direction,라과디아 04/22,RWY 04,Primary,margin_m,-786.625732
+direction,라과디아 04/22,RWY 04,Primary,planning_bank_deg,37.5
+direction,라과디아 04/22,RWY 04,Primary,faf_required_m,312.6979
+direction,라과디아 04/22,RWY 04,Primary,plan_duration_s,191.854584
+direction,라과디아 04/22,RWY 04,Secondary,margin_m,-791.1922
+direction,라과디아 04/22,RWY 04,Secondary,planning_bank_deg,37.5
+direction,라과디아 04/22,RWY 04,Secondary,faf_required_m,310.8958
+direction,라과디아 04/22,RWY 04,Secondary,plan_duration_s,192.8815
+direction,라과디아 04/22,RWY 22,Off,margin_m,85.59326
+direction,라과디아 04/22,RWY 22,Off,planning_bank_deg,37.5
+direction,라과디아 04/22,RWY 22,Off,faf_required_m,304.660278
+direction,라과디아 04/22,RWY 22,Off,plan_duration_s,66.38365
+direction,라과디아 04/22,RWY 22,Primary,margin_m,111.183868
+direction,라과디아 04/22,RWY 22,Primary,planning_bank_deg,37.5
+direction,라과디아 04/22,RWY 22,Primary,faf_required_m,298.056183
+direction,라과디아 04/22,RWY 22,Primary,plan_duration_s,63.163105
+direction,라과디아 04/22,RWY 22,Secondary,margin_m,106.849518
+direction,라과디아 04/22,RWY 22,Secondary,planning_bank_deg,37.5
+direction,라과디아 04/22,RWY 22,Secondary,faf_required_m,299.455475
+direction,라과디아 04/22,RWY 22,Secondary,plan_duration_s,63.6549225
+direction,라과디아 13/31,RWY 13,Off,margin_m,-101.406555
+direction,라과디아 13/31,RWY 13,Off,planning_bank_deg,37.5
+direction,라과디아 13/31,RWY 13,Off,faf_required_m,304.660278
+direction,라과디아 13/31,RWY 13,Off,plan_duration_s,93.48158
+direction,라과디아 13/31,RWY 13,Primary,margin_m,-80.97504
+direction,라과디아 13/31,RWY 13,Primary,planning_bank_deg,37.5
+direction,라과디아 13/31,RWY 13,Primary,faf_required_m,287.608765
+direction,라과디아 13/31,RWY 13,Primary,plan_duration_s,92.8502045
+direction,라과디아 13/31,RWY 13,Secondary,margin_m,-83.93338
+direction,라과디아 13/31,RWY 13,Secondary,planning_bank_deg,37.5
+direction,라과디아 13/31,RWY 13,Secondary,faf_required_m,289.7197
+direction,라과디아 13/31,RWY 13,Secondary,plan_duration_s,93.0051
+direction,라과디아 13/31,RWY 31,Off,margin_m,-662.011353
+direction,라과디아 13/31,RWY 31,Off,planning_bank_deg,37.5
+direction,라과디아 13/31,RWY 31,Off,faf_required_m,304.660278
+direction,라과디아 13/31,RWY 31,Off,plan_duration_s,175.993515
+direction,라과디아 13/31,RWY 31,Primary,margin_m,-618.551941
+direction,라과디아 13/31,RWY 31,Primary,planning_bank_deg,37.5
+direction,라과디아 13/31,RWY 31,Primary,faf_required_m,324.0567
+direction,라과디아 13/31,RWY 31,Primary,plan_duration_s,166.092865
+direction,라과디아 13/31,RWY 31,Secondary,margin_m,-624.281738
+direction,라과디아 13/31,RWY 31,Secondary,planning_bank_deg,37.5
+direction,라과디아 13/31,RWY 31,Secondary,faf_required_m,321.34317
+direction,라과디아 13/31,RWY 31,Secondary,plan_duration_s,167.43158
+direction,테터보로 06/24,RWY 06,Off,margin_m,-1010.37939
+direction,테터보로 06/24,RWY 06,Off,planning_bank_deg,37.5
+direction,테터보로 06/24,RWY 06,Off,faf_required_m,304.660278
+direction,테터보로 06/24,RWY 06,Off,plan_duration_s,231.980408
+direction,테터보로 06/24,RWY 06,Primary,margin_m,-1016.11389
+direction,테터보로 06/24,RWY 06,Primary,planning_bank_deg,37.5
+direction,테터보로 06/24,RWY 06,Primary,faf_required_m,307.3135
+direction,테터보로 06/24,RWY 06,Primary,plan_duration_s,233.5513
+direction,테터보로 06/24,RWY 06,Secondary,margin_m,-1016.85071
+direction,테터보로 06/24,RWY 06,Secondary,planning_bank_deg,37.5
+direction,테터보로 06/24,RWY 06,Secondary,faf_required_m,306.267181
+direction,테터보로 06/24,RWY 06,Secondary,plan_duration_s,233.67012
+direction,테터보로 06/24,RWY 24,Off,margin_m,-186.476379
+direction,테터보로 06/24,RWY 24,Off,planning_bank_deg,33.75
+direction,테터보로 06/24,RWY 24,Off,faf_required_m,304.660278
+direction,테터보로 06/24,RWY 24,Off,plan_duration_s,116.165016
+direction,테터보로 06/24,RWY 24,Primary,margin_m,-223.520691
+direction,테터보로 06/24,RWY 24,Primary,planning_bank_deg,33.75
+direction,테터보로 06/24,RWY 24,Primary,faf_required_m,303.278381
+direction,테터보로 06/24,RWY 24,Primary,plan_duration_s,122.397865
+direction,테터보로 06/24,RWY 24,Secondary,margin_m,-219.087891
+direction,테터보로 06/24,RWY 24,Secondary,planning_bank_deg,33.75
+direction,테터보로 06/24,RWY 24,Secondary,faf_required_m,303.98114
+direction,테터보로 06/24,RWY 24,Secondary,plan_duration_s,121.5632
+direction,테터보로 01/19,RWY 01,Off,margin_m,-719.552734
+direction,테터보로 01/19,RWY 01,Off,planning_bank_deg,37.5
+direction,테터보로 01/19,RWY 01,Off,faf_required_m,304.660278
+direction,테터보로 01/19,RWY 01,Off,plan_duration_s,187.9625
+direction,테터보로 01/19,RWY 01,Primary,margin_m,-721.914551
+direction,테터보로 01/19,RWY 01,Primary,planning_bank_deg,37.5
+direction,테터보로 01/19,RWY 01,Primary,faf_required_m,320.878265
+direction,테터보로 01/19,RWY 01,Primary,plan_duration_s,186.8864
+direction,테터보로 01/19,RWY 01,Secondary,margin_m,-722.560669
+direction,테터보로 01/19,RWY 01,Secondary,planning_bank_deg,37.5
+direction,테터보로 01/19,RWY 01,Secondary,faf_required_m,318.028442
+direction,테터보로 01/19,RWY 01,Secondary,plan_duration_s,187.285614
+direction,테터보로 01/19,RWY 19,Off,margin_m,-534.683
+direction,테터보로 01/19,RWY 19,Off,planning_bank_deg,37.5
+direction,테터보로 01/19,RWY 19,Off,faf_required_m,304.660278
+direction,테터보로 01/19,RWY 19,Off,plan_duration_s,165.6815
+direction,테터보로 01/19,RWY 19,Primary,margin_m,-579.276
+direction,테터보로 01/19,RWY 19,Primary,planning_bank_deg,37.5
+direction,테터보로 01/19,RWY 19,Primary,faf_required_m,290.457642
+direction,테터보로 01/19,RWY 19,Primary,plan_duration_s,175.022858
+direction,테터보로 01/19,RWY 19,Secondary,margin_m,-573.2749
+direction,테터보로 01/19,RWY 19,Secondary,planning_bank_deg,37.5
+direction,테터보로 01/19,RWY 19,Secondary,faf_required_m,292.73938
+direction,테터보로 01/19,RWY 19,Secondary,plan_duration_s,173.712982
+delay,허드슨강,,Off,zero_crossing_s,44.0572128
+delay,허드슨강,,Primary,zero_crossing_s,45.6187744
+delay,허드슨강,,Secondary,zero_crossing_s,45.295845
+delay,라과디아,,Off,zero_crossing_s,6.23480129
+delay,라과디아,,Primary,zero_crossing_s,8.705727
+delay,라과디아,,Secondary,zero_crossing_s,8.259227
+delay,테터보로,,Off,zero_crossing_s,0
+delay,테터보로,,Primary,zero_crossing_s,0
+delay,테터보로,,Secondary,zero_crossing_s,0
+delay,22,,Off,zero_crossing_s,6.23480129
+delay,22,,Primary,zero_crossing_s,8.705727
+delay,22,,Secondary,zero_crossing_s,8.259227
+contact,22,20,Off,east_m,9713.165
+contact,22,20,Off,north_m,12279.2334
+contact,22,20,Off,time_s,180.792587
+contact,22,20,Off,grade,B
+contact,22,20,Off,touched,True
+contact,22,20,Off,in_target_polygon,False
+contact,22,20,Off,touch_site,열린 수면
+contact,22,20,Off,distance_to_target_m,14593.6572
+contact,22,20,Off,tas_mps,79.66275
+contact,22,20,Off,ground_speed_mps,79.61833
+contact,22,20,Off,passed_faf,False
+contact,22,20,Off,crossed_threshold,False
+contact,22,20,Off,threshold_lateral_offset_m,0
+contact,22,20,Off,replans,0
+contact,22,20,Primary,east_m,9206.223
+contact,22,20,Primary,north_m,14408.8652
+contact,22,20,Primary,time_s,182.701859
+contact,22,20,Primary,grade,F (육지 충돌)
+contact,22,20,Primary,touched,True
+contact,22,20,Primary,in_target_polygon,False
+contact,22,20,Primary,touch_site,브롱크스
+contact,22,20,Primary,distance_to_target_m,16031.6836
+contact,22,20,Primary,tas_mps,79.47595
+contact,22,20,Primary,ground_speed_mps,86.3191147
+contact,22,20,Primary,passed_faf,False
+contact,22,20,Primary,crossed_threshold,False
+contact,22,20,Primary,threshold_lateral_offset_m,0
+contact,22,20,Primary,replans,0
+contact,22,20,Secondary,east_m,9409.159
+contact,22,20,Secondary,north_m,14036.1982
+contact,22,20,Secondary,time_s,182.695862
+contact,22,20,Secondary,grade,F (육지 충돌)
+contact,22,20,Secondary,touched,True
+contact,22,20,Secondary,in_target_polygon,False
+contact,22,20,Secondary,touch_site,브롱크스
+contact,22,20,Secondary,distance_to_target_m,15830.9512
+contact,22,20,Secondary,tas_mps,79.47587
+contact,22,20,Secondary,ground_speed_mps,85.47073
+contact,22,20,Secondary,passed_faf,False
+contact,22,20,Secondary,crossed_threshold,False
+contact,22,20,Secondary,threshold_lateral_offset_m,0
+contact,22,20,Secondary,replans,0
+contact,22,25,Off,east_m,6526.99072
+contact,22,25,Off,north_m,6683.08838
+contact,22,25,Off,time_s,170.860123
+contact,22,25,Off,grade,F (육지 충돌)
+contact,22,25,Off,touched,True
+contact,22,25,Off,in_target_polygon,False
+contact,22,25,Off,touch_site,브롱크스
+contact,22,25,Off,distance_to_target_m,8296.519
+contact,22,25,Off,tas_mps,78.934906
+contact,22,25,Off,ground_speed_mps,78.87734
+contact,22,25,Off,passed_faf,False
+contact,22,25,Off,crossed_threshold,False
+contact,22,25,Off,threshold_lateral_offset_m,0
+contact,22,25,Off,replans,0
+contact,22,25,Primary,east_m,7347.12061
+contact,22,25,Primary,north_m,8147.63428
+contact,22,25,Primary,time_s,167.648666
+contact,22,25,Primary,grade,F (육지 충돌)
+contact,22,25,Primary,touched,True
+contact,22,25,Primary,in_target_polygon,False
+contact,22,25,Primary,touch_site,브롱크스
+contact,22,25,Primary,distance_to_target_m,9917.522
+contact,22,25,Primary,tas_mps,81.3409
+contact,22,25,Primary,ground_speed_mps,86.6215057
+contact,22,25,Primary,passed_faf,False
+contact,22,25,Primary,crossed_threshold,False
+contact,22,25,Primary,threshold_lateral_offset_m,0
+contact,22,25,Primary,replans,0
+contact,22,25,Secondary,east_m,7245.01367
+contact,22,25,Secondary,north_m,7916.92432
+contact,22,25,Secondary,time_s,167.7706
+contact,22,25,Secondary,grade,F (육지 충돌)
+contact,22,25,Secondary,touched,True
+contact,22,25,Secondary,in_target_polygon,False
+contact,22,25,Secondary,touch_site,브롱크스
+contact,22,25,Secondary,distance_to_target_m,9679.478
+contact,22,25,Secondary,tas_mps,81.27802
+contact,22,25,Secondary,ground_speed_mps,85.4087448
+contact,22,25,Secondary,passed_faf,False
+contact,22,25,Secondary,crossed_threshold,False
+contact,22,25,Secondary,threshold_lateral_offset_m,0
+contact,22,25,Secondary,replans,0
+contact,22,30,Off,east_m,2650.27856
+contact,22,30,Off,north_m,5310.17725
+contact,22,30,Off,time_s,157.368927
+contact,22,30,Off,grade,F (육지 충돌)
+contact,22,30,Off,touched,True
+contact,22,30,Off,in_target_polygon,False
+contact,22,30,Off,touch_site,브롱크스
+contact,22,30,Off,distance_to_target_m,4871.35059
+contact,22,30,Off,tas_mps,81.11991
+contact,22,30,Off,ground_speed_mps,81.09587
+contact,22,30,Off,passed_faf,False
+contact,22,30,Off,crossed_threshold,False
+contact,22,30,Off,threshold_lateral_offset_m,0
+contact,22,30,Off,replans,1
+contact,22,30,Primary,east_m,4429.91943
+contact,22,30,Primary,north_m,6142.72559
+contact,22,30,Primary,time_s,146.298569
+contact,22,30,Primary,grade,F (육지 충돌)
+contact,22,30,Primary,touched,True
+contact,22,30,Primary,in_target_polygon,False
+contact,22,30,Primary,touch_site,브롱크스
+contact,22,30,Primary,distance_to_target_m,6507.393
+contact,22,30,Primary,tas_mps,92.51133
+contact,22,30,Primary,ground_speed_mps,91.9746857
+contact,22,30,Primary,passed_faf,False
+contact,22,30,Primary,crossed_threshold,False
+contact,22,30,Primary,threshold_lateral_offset_m,0
+contact,22,30,Primary,replans,0
+contact,22,30,Secondary,east_m,4284.60254
+contact,22,30,Secondary,north_m,6088.616
+contact,22,30,Secondary,time_s,146.1986
+contact,22,30,Secondary,grade,F (육지 충돌)
+contact,22,30,Secondary,touched,True
+contact,22,30,Secondary,in_target_polygon,False
+contact,22,30,Secondary,touch_site,브롱크스
+contact,22,30,Secondary,distance_to_target_m,6378.46533
+contact,22,30,Secondary,tas_mps,92.5140457
+contact,22,30,Secondary,ground_speed_mps,91.4835739
+contact,22,30,Secondary,passed_faf,False
+contact,22,30,Secondary,crossed_threshold,False
+contact,22,30,Secondary,threshold_lateral_offset_m,0
+contact,22,30,Secondary,replans,0
+contact,22,35,Off,east_m,1575.099
+contact,22,35,Off,north_m,2403.20459
+contact,22,35,Off,time_s,152.464432
+contact,22,35,Off,grade,F (육지 충돌)
+contact,22,35,Off,touched,True
+contact,22,35,Off,in_target_polygon,False
+contact,22,35,Off,touch_site,퀸즈/브루클린
+contact,22,35,Off,distance_to_target_m,1806.14685
+contact,22,35,Off,tas_mps,81.1989
+contact,22,35,Off,ground_speed_mps,81.17627
+contact,22,35,Off,passed_faf,True
+contact,22,35,Off,crossed_threshold,False
+contact,22,35,Off,threshold_lateral_offset_m,0
+contact,22,35,Off,replans,1
+contact,22,35,Primary,east_m,960.2757
+contact,22,35,Primary,north_m,1201.50439
+contact,22,35,Primary,time_s,172.904129
+contact,22,35,Primary,grade,F (육지 충돌)
+contact,22,35,Primary,touched,True
+contact,22,35,Primary,in_target_polygon,False
+contact,22,35,Primary,touch_site,퀸즈/브루클린
+contact,22,35,Primary,distance_to_target_m,485.671051
+contact,22,35,Primary,tas_mps,79.0112457
+contact,22,35,Primary,ground_speed_mps,81.5385
+contact,22,35,Primary,passed_faf,True
+contact,22,35,Primary,crossed_threshold,False
+contact,22,35,Primary,threshold_lateral_offset_m,0
+contact,22,35,Primary,replans,0
+contact,22,35,Secondary,east_m,833.0067
+contact,22,35,Secondary,north_m,1049.45068
+contact,22,35,Secondary,time_s,173.557632
+contact,22,35,Secondary,grade,F (육지 충돌)
+contact,22,35,Secondary,touched,True
+contact,22,35,Secondary,in_target_polygon,False
+contact,22,35,Secondary,touch_site,퀸즈/브루클린
+contact,22,35,Secondary,distance_to_target_m,292.910431
+contact,22,35,Secondary,tas_mps,79.01415
+contact,22,35,Secondary,ground_speed_mps,80.9460449
+contact,22,35,Secondary,passed_faf,True
+contact,22,35,Secondary,crossed_threshold,False
+contact,22,35,Secondary,threshold_lateral_offset_m,0
+contact,22,35,Secondary,replans,0
+contact,22,40,Off,east_m,38.74616
+contact,22,40,Off,north_m,33.54894
+contact,22,40,Off,time_s,154.0551
+contact,22,40,Off,grade,B
+contact,22,40,Off,touched,True
+contact,22,40,Off,in_target_polygon,True
+contact,22,40,Off,touch_site,라과디아 04/22
+contact,22,40,Off,distance_to_target_m,0
+contact,22,40,Off,tas_mps,78.9953461
+contact,22,40,Off,ground_speed_mps,78.93905
+contact,22,40,Off,passed_faf,True
+contact,22,40,Off,crossed_threshold,True
+contact,22,40,Off,threshold_lateral_offset_m,-10.3398905
+contact,22,40,Off,replans,0
+contact,22,40,Primary,east_m,-772.212
+contact,22,40,Primary,north_m,-1283.49451
+contact,22,40,Primary,time_s,171.722046
+contact,22,40,Primary,grade,F (육지 충돌)
+contact,22,40,Primary,touched,True
+contact,22,40,Primary,in_target_polygon,False
+contact,22,40,Primary,touch_site,퀸즈/브루클린
+contact,22,40,Primary,distance_to_target_m,430.662354
+contact,22,40,Primary,tas_mps,79.58065
+contact,22,40,Primary,ground_speed_mps,82.01797
+contact,22,40,Primary,passed_faf,True
+contact,22,40,Primary,crossed_threshold,True
+contact,22,40,Primary,threshold_lateral_offset_m,-15.6530361
+contact,22,40,Primary,replans,0
+contact,22,40,Secondary,east_m,-845.514038
+contact,22,40,Secondary,north_m,-1387.85645
+contact,22,40,Secondary,time_s,171.942078
+contact,22,40,Secondary,grade,F (육지 충돌)
+contact,22,40,Secondary,touched,True
+contact,22,40,Secondary,in_target_polygon,False
+contact,22,40,Secondary,touch_site,퀸즈/브루클린
+contact,22,40,Secondary,distance_to_target_m,557.9885
+contact,22,40,Secondary,tas_mps,79.60563
+contact,22,40,Secondary,ground_speed_mps,81.5053
+contact,22,40,Secondary,passed_faf,True
+contact,22,40,Secondary,crossed_threshold,True
+contact,22,40,Secondary,threshold_lateral_offset_m,-12.427186
+contact,22,40,Secondary,replans,0
+contact,22,45,Off,east_m,-92.80708
+contact,22,45,Off,north_m,-140.667175
+contact,22,45,Off,time_s,145.73732
+contact,22,45,Off,grade,B
+contact,22,45,Off,touched,True
+contact,22,45,Off,in_target_polygon,True
+contact,22,45,Off,touch_site,라과디아 04/22
+contact,22,45,Off,distance_to_target_m,0
+contact,22,45,Off,tas_mps,79.311
+contact,22,45,Off,ground_speed_mps,79.2605
+contact,22,45,Off,passed_faf,True
+contact,22,45,Off,crossed_threshold,True
+contact,22,45,Off,threshold_lateral_offset_m,8.626389
+contact,22,45,Off,replans,0
+contact,22,45,Primary,east_m,-2251.79028
+contact,22,45,Primary,north_m,-3651.25513
+contact,22,45,Primary,time_s,172.022476
+contact,22,45,Primary,grade,F (육지 충돌)
+contact,22,45,Primary,touched,True
+contact,22,45,Primary,in_target_polygon,False
+contact,22,45,Primary,touch_site,퀸즈/브루클린
+contact,22,45,Primary,distance_to_target_m,3222.67261
+contact,22,45,Primary,tas_mps,79.7873
+contact,22,45,Primary,ground_speed_mps,82.28122
+contact,22,45,Primary,passed_faf,True
+contact,22,45,Primary,crossed_threshold,True
+contact,22,45,Primary,threshold_lateral_offset_m,3.7897377
+contact,22,45,Primary,replans,0
+contact,22,45,Secondary,east_m,-2309.47925
+contact,22,45,Secondary,north_m,-3732.73682
+contact,22,45,Secondary,time_s,173.6703
+contact,22,45,Secondary,grade,F (육지 충돌)
+contact,22,45,Secondary,touched,True
+contact,22,45,Secondary,in_target_polygon,False
+contact,22,45,Secondary,touch_site,퀸즈/브루클린
+contact,22,45,Secondary,distance_to_target_m,3322.34033
+contact,22,45,Secondary,tas_mps,79.825264
+contact,22,45,Secondary,ground_speed_mps,81.76048
+contact,22,45,Secondary,passed_faf,True
+contact,22,45,Secondary,crossed_threshold,True
+contact,22,45,Secondary,threshold_lateral_offset_m,0.00567826023
+contact,22,45,Secondary,replans,0
+contact,22,50,Off,east_m,-214.132721
+contact,22,50,Off,north_m,-390.7881
+contact,22,50,Off,time_s,141.668
+contact,22,50,Off,grade,F (육지 충돌)
+contact,22,50,Off,touched,True
+contact,22,50,Off,in_target_polygon,False
+contact,22,50,Off,touch_site,퀸즈/브루클린
+contact,22,50,Off,distance_to_target_m,3.76763678
+contact,22,50,Off,tas_mps,79.30935
+contact,22,50,Off,ground_speed_mps,79.25881
+contact,22,50,Off,passed_faf,True
+contact,22,50,Off,crossed_threshold,True
+contact,22,50,Off,threshold_lateral_offset_m,-6.17745447
+contact,22,50,Off,replans,0
+contact,22,50,Primary,east_m,-2233.50244
+contact,22,50,Primary,north_m,-3611.76831
+contact,22,50,Primary,time_s,164.374527
+contact,22,50,Primary,grade,F (육지 충돌)
+contact,22,50,Primary,touched,True
+contact,22,50,Primary,in_target_polygon,False
+contact,22,50,Primary,touch_site,퀸즈/브루클린
+contact,22,50,Primary,distance_to_target_m,3179.49146
+contact,22,50,Primary,tas_mps,80.0948257
+contact,22,50,Primary,ground_speed_mps,82.55934
+contact,22,50,Primary,passed_faf,True
+contact,22,50,Primary,crossed_threshold,True
+contact,22,50,Primary,threshold_lateral_offset_m,-4.17249346
+contact,22,50,Primary,replans,0
+contact,22,50,Secondary,east_m,-2190.46777
+contact,22,50,Secondary,north_m,-3536.05713
+contact,22,50,Secondary,time_s,164.576523
+contact,22,50,Secondary,grade,F (육지 충돌)
+contact,22,50,Secondary,touched,True
+contact,22,50,Secondary,in_target_polygon,False
+contact,22,50,Secondary,touch_site,퀸즈/브루클린
+contact,22,50,Secondary,distance_to_target_m,3092.483
+contact,22,50,Secondary,tas_mps,80.10916
+contact,22,50,Secondary,ground_speed_mps,82.03285
+contact,22,50,Secondary,passed_faf,True
+contact,22,50,Secondary,crossed_threshold,True
+contact,22,50,Secondary,threshold_lateral_offset_m,-4.33886337
+contact,22,50,Secondary,replans,0
+contact,Hudson,25,Off,east_m,-9504.472
+contact,Hudson,25,Off,north_m,484.958527
+contact,Hudson,25,Off,time_s,181.279816
+contact,Hudson,25,Off,grade,B
+contact,Hudson,25,Off,touched,True
+contact,Hudson,25,Off,in_target_polygon,True
+contact,Hudson,25,Off,touch_site,허드슨강
+contact,Hudson,25,Off,distance_to_target_m,0
+contact,Hudson,25,Off,tas_mps,78.7621841
+contact,Hudson,25,Off,ground_speed_mps,78.70136
+contact,Hudson,25,Off,passed_faf,False
+contact,Hudson,25,Off,crossed_threshold,False
+contact,Hudson,25,Off,threshold_lateral_offset_m,0
+contact,Hudson,25,Off,replans,0
+contact,Hudson,25,Primary,east_m,-10377.3447
+contact,Hudson,25,Primary,north_m,-468.42
+contact,Hudson,25,Primary,time_s,185.0205
+contact,Hudson,25,Primary,grade,B
+contact,Hudson,25,Primary,touched,True
+contact,Hudson,25,Primary,in_target_polygon,True
+contact,Hudson,25,Primary,touch_site,허드슨강
+contact,Hudson,25,Primary,distance_to_target_m,0
+contact,Hudson,25,Primary,tas_mps,79.3424759
+contact,Hudson,25,Primary,ground_speed_mps,82.08844
+contact,Hudson,25,Primary,passed_faf,False
+contact,Hudson,25,Primary,crossed_threshold,False
+contact,Hudson,25,Primary,threshold_lateral_offset_m,0
+contact,Hudson,25,Primary,replans,0
+contact,Hudson,25,Secondary,east_m,-10297.5381
+contact,Hudson,25,Secondary,north_m,-358.027374
+contact,Hudson,25,Secondary,time_s,184.772614
+contact,Hudson,25,Secondary,grade,B
+contact,Hudson,25,Secondary,touched,True
+contact,Hudson,25,Secondary,in_target_polygon,True
+contact,Hudson,25,Secondary,touch_site,허드슨강
+contact,Hudson,25,Secondary,distance_to_target_m,0
+contact,Hudson,25,Secondary,tas_mps,79.33299
+contact,Hudson,25,Secondary,ground_speed_mps,81.53135
+contact,Hudson,25,Secondary,passed_faf,False
+contact,Hudson,25,Secondary,crossed_threshold,False
+contact,Hudson,25,Secondary,threshold_lateral_offset_m,0
+contact,Hudson,25,Secondary,replans,0
+river,,,Off,max_absorbable_entry_m,550
+river,,,Off,estimated_budget_m,498.141418
+river,,,Off,last_success_m,550
+river,,,Off,first_failure_m,600
+river,,,Primary,max_absorbable_entry_m,500
+river,,,Primary,estimated_budget_m,467.5238
+river,,,Primary,last_success_m,500
+river,,,Primary,first_failure_m,550
+river,,,Secondary,max_absorbable_entry_m,500
+river,,,Secondary,estimated_budget_m,472.9854
+river,,,Secondary,last_success_m,500
+river,,,Secondary,first_failure_m,550
