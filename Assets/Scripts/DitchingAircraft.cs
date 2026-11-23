@@ -194,6 +194,7 @@ namespace Ditching
 
         // 최초 접수 순간 기록
         public float ImpactPitchDeg, ImpactRollDeg, ImpactSinkRate, ImpactAirspeed, ImpactTime;
+        public float ImpactGroundSpeed { get; private set; }
 
         Vector3 prevVelocity;
         bool fineStepActive;
@@ -207,7 +208,15 @@ namespace Ditching
         public float AverageGlideRatio3s { get; private set; }
 
         public float Altitude => Rb != null ? Rb.worldCenterOfMass.y - waterLevelY : 0f;
-        public float Airspeed => Rb != null ? Rb.linearVelocity.magnitude : 0f;
+        /// <summary>이번 비행에 적용하는 평균풍의 월드 속도 [m/s].</summary>
+        public Vector3 AmbientWindWorld { get; set; }
+        public bool HasAmbientWind => AmbientWindWorld.x != 0f || AmbientWindWorld.y != 0f || AmbientWindWorld.z != 0f;
+        public Vector3 AirVelocityWorld => Rb == null ? Vector3.zero
+            : HasAmbientWind ? Rb.linearVelocity - AmbientWindWorld : Rb.linearVelocity;
+        public float Airspeed => Rb != null
+            ? (HasAmbientWind ? (Rb.linearVelocity - AmbientWindWorld).magnitude : Rb.linearVelocity.magnitude)
+            : 0f;
+        public float GroundSpeed => Rb != null ? new Vector2(Rb.linearVelocity.x, Rb.linearVelocity.z).magnitude : 0f;
         public float SinkRate => Rb != null ? -Rb.linearVelocity.y : 0f;
         float desiredDt = 0.02f;
         public float DesiredFixedDelta => desiredDt;
@@ -625,6 +634,7 @@ namespace Ditching
                 ImpactRollDeg = RollDeg();
                 ImpactSinkRate = SinkRate;
                 ImpactAirspeed = Airspeed;
+                ImpactGroundSpeed = GroundSpeed;
                 EnergyAtTouch = MechanicalEnergy();
                 MaxAltitudeAfterTouch = LowestPointAltitude();
                 Debug.Log(string.Format(
@@ -779,6 +789,7 @@ namespace Ditching
                 // 상대풍 = 기체 속도 - 기류 속도. 난류 강도 0 이면 Sample 이 정확히 0 을 돌려주므로
                 // 이 항이 없던 때와 비트 단위로 같다.
                 Vector3 gustWorld = turbulence.Sample(s.localPos.x, SimTime);
+                if (HasAmbientWind) vWorld -= AmbientWindWorld;
                 Vector3 vBody = t.InverseTransformDirection(vWorld - gustWorld);
 
                 float defl = DeflectionRad(s);
@@ -1073,6 +1084,7 @@ namespace Ditching
             MaxAltitudeAfterTouch = 0f; ExitVerticalSpeed = 0f; EnergyAtTouch = 0f;
             lastFloorLogTime = -999f;
             ImpactPitchDeg = ImpactRollDeg = ImpactSinkRate = ImpactAirspeed = ImpactTime = 0f;
+            ImpactGroundSpeed = 0f;
             glidePositions.Clear(); glideSampleTimes.Clear();
             AverageGlideRatio3s = 0f; CurrentGlideRatio = 0f;
             prevVelocity = Rb != null ? Rb.linearVelocity : Vector3.zero;

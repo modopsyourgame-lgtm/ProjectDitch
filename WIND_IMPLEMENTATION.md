@@ -14,3 +14,28 @@
 풍속 +10m/s인 순풍 검증에서 변경 전 대기속도는 120.104118m/s였다. 기대값 110.113579m/s와 달랐고 동일 공기 초기속도로 한 스텝 진행한 뒤에도 공기 기준 속도 차이가 0.008205478m/s였다.
 
 바람 경로 검증의 수정 전 지상 종점 오차는 1,518.431m, 최종 지상항적 오차는 5.492325°였다. 9,000m 직선과 TAS 100m/s에서 10m/s 정풍과 순풍 모두 90초로 계산됐다. 기대값은 각각 100초와 81.8181839초다. [기준선 XML](Logs/archive/wind/before.xml.gz) · [추가 실패 검증 XML](Logs/archive/wind/additional-red.xml.gz)
+
+## 승인된 물리 파일 변경 범위
+
+| `DitchingAircraft.cs` 변경 후 줄 | 변경과 이유 |
+|---|---|
+| [197](Assets/Scripts/DitchingAircraft.cs#L197), [637](Assets/Scripts/DitchingAircraft.cs#L637), [1087](Assets/Scripts/DitchingAircraft.cs#L1087) | 접지 순간의 수평 GS를 TAS와 함께 저장하고 리셋한다. 수면 진입과 감속 판정의 입력은 기존 월드 속도다. |
+| [211–219](Assets/Scripts/DitchingAircraft.cs#L211-L219) | 회차 평균풍 벡터와 TAS·GS를 제공한다. 풍속 성분이 모두 0이면 기존 `Rb.linearVelocity.magnitude` 식을 실행한다. |
+| [792](Assets/Scripts/DitchingAircraft.cs#L792) | 공력 패널의 월드 점속도에서 평균풍을 뺀다. 평균풍이 0이면 이 뺄셈을 건너뛰고 난류 표본과 몸체 좌표계 변환을 기존 순서로 적용한다. |
+
+`Aero.cs`, `LandingJudge.cs`, 수면 힘, 에너지 가드의 식은 승인된 범위 밖이다.
+
+## 물리 변경 직후 무풍 검증
+
+풍장을 시나리오에 연결하기 전에 Unity 6000.3.14f1에서 바람 꺼짐 시험 14건을 실행했다. **14건 통과, 실패·스킵 0건.** 두 궤적의 접지·정지 값, 총 26,760스텝의 지문과 원시 기록 길이가 위 표와 일치했다. 136행의 float 출력은 IEEE 754 단정밀도 비트로 변환해 비교했다. 아래 수는 변경 전·후 실측의 일치 건수이며 기존 역사 상수에 대한 허용 오차는 원래 테스트의 것을 유지한다. [변경 직후 NUnit](Logs/archive/wind/physics-off.xml.gz) · [변경 전·후 전체 136행 대조표](Logs/archive/wind/calm-golden-before-after.csv)
+
+| 범위 | 비교 행 | 동일 | 차이 |
+|---|---:|---:|---:|
+| A320 출고·장부 정리 후·이전 스냅샷 | 81 | 81 | 0 |
+| 기체 제원 해시 | 2 | 2 | 0 |
+| B767 세 극선의 활공 기준 | 10 | 10 | 0 |
+| 김리 세 극선 Dubins | 6 | 6 | 0 |
+| T1B/T8B 조합표 수치 | 24 | 24 | 0 |
+| 조합표 라벨 | 8 | 8 | 0 |
+| T2A/T3/T45 공칭값 비교에 쓰이는 실측 | 5 | 5 | 0 |
+| **합계** | **136** | **136** | **0** |
