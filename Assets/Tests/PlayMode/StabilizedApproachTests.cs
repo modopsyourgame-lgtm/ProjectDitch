@@ -11,12 +11,12 @@ public class StabilizedApproachTests
     [TestCase(999f, false)]
     [TestCase(1000f, false)]
     [TestCase(1001f, true)]
-    public void T61_DescentLimit(float descentFpm, bool expectedUnstable)
+    public void T61_DescentLimit(float descentFpm, bool expectedExceeded)
     {
-        bool actual = StabilizedApproach.ExceedsDescentLimit(descentFpm);
+        bool actual = FafApproachMeasurement.ExceedsDescentLimit(descentFpm);
         TestContext.WriteLine(FormattableString.Invariant(
-            $"faf-limit|{descentFpm:R}|{expectedUnstable}|{actual}"));
-        Assert.That(actual, Is.EqualTo(expectedUnstable), $"FAF 강하율 {descentFpm} ft/min");
+            $"faf-limit|{descentFpm:R}|{expectedExceeded}|{actual}"));
+        Assert.That(actual, Is.EqualTo(expectedExceeded), $"FAF 강하율 {descentFpm} ft/min");
     }
 
     [TestCase(WindMode.Off)]
@@ -29,7 +29,7 @@ public class StabilizedApproachTests
         def.SelectedWind = mode;
         var runway = def.LandingSites.Single(site => site.runwayIdentOverride != null &&
             Array.IndexOf(site.runwayIdentOverride, "22") >= 0);
-        var mismatches = new List<float>();
+        var mismatches = new List<string>();
         using (DitchSimHarness.ScriptedPhysicsScope.Begin())
         {
             DitchSimHarness.SetPerturbation(1337, 0.05f, 0f);
@@ -41,11 +41,13 @@ public class StabilizedApproachTests
                     var result = ScenarioVerification.FlyStraight(def, runway, true, maxBankDeg: bank,
                         measureDubinsTracking: true, separateLandingBudget: true, runwayDirection: "RWY 22",
                         runwayTrace: line => crossedFaf |= line.StartsWith("[RWY] FAF ", StringComparison.Ordinal));
-                    var assessment = result.stabilizedApproach;
-                    var expected = !crossedFaf ? FafApproachStatus.NotReached
-                        : assessment.DescentFpm > 1000f ? FafApproachStatus.Unstable
-                        : FafApproachStatus.NoAssessedViolation;
-                    if (expected != assessment.Status) mismatches.Add(bank);
+                    var assessment = result.fafMeasurement;
+                    string expected = !crossedFaf ? "NotReached"
+                        : assessment.DescentFpm > 1000f ? "DescentLimitExceeded"
+                        : "DescentWithinLimit";
+                    if (expected != assessment.Status.ToString())
+                        mismatches.Add(FormattableString.Invariant(
+                            $"{bank:R}° / {assessment.DescentFpm:R} ft/min / 기대 {expected} / 실제 {assessment.Status} / 목표 접지 {result.reached}"));
                     TestContext.WriteLine(FormattableString.Invariant(
                         $"faf-run|{mode}|{bank:R}|{assessment.Status}|{result.flightTime:R}|{result.touchXZ.x:R}|{result.touchXZ.y:R}|{result.grade}|{result.reached}"));
                     if (assessment.HasSample)

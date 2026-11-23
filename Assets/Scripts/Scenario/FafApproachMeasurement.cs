@@ -2,15 +2,15 @@ using UnityEngine;
 
 namespace Ditching.Scenario
 {
-    public enum FafApproachStatus
+    public enum FafDescentStatus
     {
         NotApplicable,
         NotReached,
-        NoAssessedViolation,
-        Unstable
+        DescentWithinLimit,
+        DescentLimitExceeded
     }
 
-    public readonly struct StabilizedApproach
+    public readonly struct FafApproachMeasurement
     {
         const float MetersPerFoot = 0.3048f;
         const float KnotsPerMps = 3600f / 1852f;
@@ -18,8 +18,8 @@ namespace Ditching.Scenario
         // FSF ALAR Briefing Note 7.1, Table 1, item 5. 일반 기준이며 별도 브리핑 예외는 모델에 없다.
         const float DescentLimitFpm = 1000f;
 
-        public FafApproachStatus Status { get; }
-        public bool HasSample => Status == FafApproachStatus.NoAssessedViolation || Status == FafApproachStatus.Unstable;
+        public FafDescentStatus Status { get; }
+        public bool HasSample => Status == FafDescentStatus.DescentWithinLimit || Status == FafDescentStatus.DescentLimitExceeded;
         public float TimeSec { get; }
         public float AltitudeM { get; }
         public float AltitudeDeviationM => AltitudeM - ReferenceHeightM;
@@ -29,11 +29,11 @@ namespace Ditching.Scenario
         public float DescentFpm { get; }
         public float CrossTrackM { get; } // 착륙 방향 오른쪽이 양수.
 
-        internal static readonly StabilizedApproach AwaitingCrossing = new StabilizedApproach(FafApproachStatus.NotReached);
+        internal static readonly FafApproachMeasurement AwaitingCrossing = new FafApproachMeasurement(FafDescentStatus.NotReached);
 
-        StabilizedApproach(FafApproachStatus status) : this() => Status = status;
+        FafApproachMeasurement(FafDescentStatus status) : this() => Status = status;
 
-        StabilizedApproach(float timeSec, float altitudeM, Vector3 groundVelocity, Vector3 wind, float crossTrackM)
+        FafApproachMeasurement(float timeSec, float altitudeM, Vector3 groundVelocity, Vector3 wind, float crossTrackM)
         {
             TimeSec = timeSec;
             AltitudeM = altitudeM;
@@ -43,13 +43,12 @@ namespace Ditching.Scenario
             GroundSpeedMps = new Vector2(groundVelocity.x, groundVelocity.z).magnitude;
             DescentFpm = -groundVelocity.y * 60f / MetersPerFoot;
             CrossTrackM = crossTrackM;
-            // 이 활공 FAF에 적용할 고도·횡편차 허용치와 착륙 기준속도가 확보되면 판정에 추가한다.
-            Status = ExceedsDescentLimit(DescentFpm) ? FafApproachStatus.Unstable : FafApproachStatus.NoAssessedViolation;
+            Status = ExceedsDescentLimit(DescentFpm) ? FafDescentStatus.DescentLimitExceeded : FafDescentStatus.DescentWithinLimit;
         }
 
         public static bool ExceedsDescentLimit(float descentFpm) => descentFpm > DescentLimitFpm;
 
-        internal static StabilizedApproach AtCrossing(Vector2 faf, Vector2 direction, float datumY,
+        internal static FafApproachMeasurement AtCrossing(Vector2 faf, Vector2 direction, float datumY,
             Vector3 beforePosition, Vector3 afterPosition, Vector3 beforeVelocity, Vector3 afterVelocity,
             float beforeTime, float afterTime, Vector3 wind)
         {
@@ -61,7 +60,7 @@ namespace Ditching.Scenario
 
             float fraction = -before / (after - before);
             var right = new Vector2(direction.y, -direction.x);
-            return new StabilizedApproach(
+            return new FafApproachMeasurement(
                 Mathf.Lerp(beforeTime, afterTime, fraction),
                 Mathf.Lerp(beforePosition.y, afterPosition.y, fraction) - datumY,
                 Vector3.Lerp(beforeVelocity, afterVelocity, fraction), wind,
@@ -71,12 +70,12 @@ namespace Ditching.Scenario
         internal string Describe()
         {
             if (!HasSample) return "FAF 스테이션 미통과";
-            string outcome = Status == FafApproachStatus.Unstable
-                ? $"불안정 접근 (강하율 {DescentFpm:F1} > {DescentLimitFpm:F0} ft/min)"
+            string outcome = Status == FafDescentStatus.DescentLimitExceeded
+                ? $"강하율 기준 초과 ({DescentFpm:F1} > {DescentLimitFpm:F0} ft/min)"
                 : $"강하율 기준 이내 ({DescentFpm:F1} ft/min)";
             return $"{outcome} / {TimeSec:F3}s, 고도 {AltitudeM:F1}m (편차 {AltitudeDeviationM:+0.0;-0.0;0}m), " +
                 $"TAS {TrueAirspeedMps:F1}m/s, EAS {EquivalentAirspeedKt:F1}kt, GS {GroundSpeedMps:F1}m/s, " +
-                $"횡편차 {CrossTrackM:+0.0;-0.0;0}m / 고도·속도·횡편차 판정 보류";
+                $"횡편차 {CrossTrackM:+0.0;-0.0;0}m";
         }
     }
 }
