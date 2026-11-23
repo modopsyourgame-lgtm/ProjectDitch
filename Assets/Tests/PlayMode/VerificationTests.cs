@@ -1195,6 +1195,109 @@ public class VerificationTests
             $"자세계가 다른 HUD 요소와 {overlapPct:F2} % 겹친다.");
     }
 
+    [UnityTest, Order(163), Timeout(300000)]
+    public IEnumerator T59_ActiveFlightAlertsHud()
+    {
+        if (Application.isBatchMode)
+            Assert.Ignore("IMGUI 픽셀 검증은 창 모드에서 실행한다.");
+
+        yield return SceneManager.LoadSceneAsync("Hudson1549", LoadSceneMode.Single);
+        yield return null;
+        yield return new WaitForFixedUpdate();
+        yield return null;
+
+        var runner = Object.FindFirstObjectByType<ScenarioRunner>();
+        var scenarioHud = Object.FindFirstObjectByType<ScenarioHud>();
+        var aircraftHud = Object.FindFirstObjectByType<DitchingHud>();
+        var attitude = runner.Attitude;
+        var alerts = runner.FlightAlerts;
+        const System.Reflection.BindingFlags privateInstance =
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        var alertType = typeof(ScenarioFlightAlerts);
+        var setState = alertType.GetProperty(nameof(ScenarioFlightAlerts.State));
+        var refresh = alertType.GetMethod("Refresh", privateInstance);
+        var clips = (System.Collections.Generic.Dictionary<string, AudioClip>)
+            alertType.GetField("clips", privateInstance).GetValue(alerts);
+
+        float savedScale = Time.timeScale;
+        Time.timeScale = 0f;
+        runner.Chase.enabled = false;  // LateUpdate의 보간은 timeScale과 별개다.
+        runner.Margins.enabled = false;
+        try
+        {
+            clips["stall"] = null;  // 사용자 클립을 설치한 환경에서도 무음 HUD를 검증한다.
+            refresh.Invoke(alerts, new object[] { new FlightAlertSample(501f, 0f, 240f, 0f, 0f, false, false, false, true) });
+            refresh.Invoke(alerts, new object[] { new FlightAlertSample(499f, 3100f, 240f, 45f, 16f, false, false, false, true) });
+            alertType.GetProperty(nameof(ScenarioFlightAlerts.RadioAltitudeFeet)).SetValue(alerts, 499f);
+            var concurrent = alerts.State;
+            bool sound = alerts.GetComponent<AudioSource>().isPlaying;
+
+            // A: 3D 장면만. B: 자세계, 시나리오와 기체 HUD, 조작키. C: B + 경고.
+            attitude.enabled = scenarioHud.enabled = aircraftHud.enabled = false;
+            yield return null;
+            yield return new WaitForEndOfFrame();
+            var a = GrabScreen("warning_hud_a_scene.png");
+
+            attitude.enabled = scenarioHud.enabled = aircraftHud.enabled = true;
+            scenarioHud.flightAlerts = null;
+            yield return null;
+            yield return new WaitForEndOfFrame();
+            var b = GrabScreen("warning_hud_b_existing.png");
+
+            scenarioHud.flightAlerts = alerts;
+            yield return null;
+            yield return new WaitForEndOfFrame();
+            var c = GrabScreen("warning_hud_c_all.png");
+
+            // 우선 메시지를 고정한 채 동시 조건만 제거해 화면에 별도 표시되는지 확인한다.
+            setState.SetValue(alerts, new FlightAlertState(concurrent.Selected, concurrent.Selected, 0, concurrent.StickShaker));
+            yield return null;
+            yield return new WaitForEndOfFrame();
+            var single = GrabScreen("warning_hud_primary_only.png");
+
+            int warningPixels = 0, combinedOverlap = 0, attitudeOverlap = 0, simultaneousPixels = 0;
+            int width = Screen.width, height = Screen.height;
+            var center = attitude.CurrentGeometry().center;
+            float radius = attitude.radiusPx * 1.06f;
+            for (int i = 0; i < a.Length; i++)
+            {
+                if (Diff(b[i], c[i]) <= 0.02f) continue;
+                warningPixels++;
+                bool existingHud = Diff(a[i], b[i]) > 0.02f;
+                if (existingHud)
+                {
+                    combinedOverlap++;
+                    float dx = i % width - center.x;
+                    float dy = height - 1 - i / width - center.y;
+                    if (dx * dx + dy * dy <= radius * radius) attitudeOverlap++;
+                }
+                if (Diff(c[i], single[i]) > 0.02f) simultaneousPixels++;
+            }
+
+            float overlapPct = warningPixels == 0 ? 0f : 100f * combinedOverlap / warningPixels;
+            Emit($"=== T59 경고 HUD 픽셀 검증 ===\n" +
+                 $"  {width}x{height}, RA=499ft sink=3100fpm CAS=240kt bank=45° AoA=16°\n" +
+                 $"  선택={concurrent.Selected}, 활성={concurrent.Active}, 콜아웃={concurrent.CalloutFeet}ft, 재생={sound}\n" +
+                 $"  경고 {warningPixels}px, 기존 HUD와 겹침 {combinedOverlap}px ({overlapPct:F3} %), " +
+                 $"자세계 원 안 겹침 {attitudeOverlap}px, 동시 경고만 바꾼 픽셀 {simultaneousPixels}px\n");
+            Assert.That(concurrent.Active, Is.EqualTo(FlightAlert.Stall | FlightAlert.PullUp | FlightAlert.TooLowTerrain |
+                FlightAlert.AltitudeCallout | FlightAlert.SinkRate | FlightAlert.BankAngle));
+            Assert.That(concurrent.Selected, Is.EqualTo(FlightAlert.Stall));
+            Assert.That(sound, Is.False);
+            Assert.Greater(warningPixels, 0, "무음 경고 패널이 그려져야 한다.");
+            Assert.Greater(simultaneousPixels, 0, "우선 경고를 고정해도 동시 경고는 화면에 별도로 보여야 한다.");
+            Assert.Less(overlapPct, 1f, "경고가 자세계·시나리오 HUD·조작키와 겹친다.");
+        }
+        finally
+        {
+            scenarioHud.flightAlerts = alerts;
+            runner.Chase.enabled = true;
+            runner.Margins.enabled = true;
+            attitude.enabled = scenarioHud.enabled = aircraftHud.enabled = true;
+            Time.timeScale = savedScale;
+        }
+    }
+
     static float Diff(Color p, Color q)
         => Mathf.Sqrt((p.r - q.r) * (p.r - q.r) + (p.g - q.g) * (p.g - q.g) + (p.b - q.b) * (p.b - q.b));
 

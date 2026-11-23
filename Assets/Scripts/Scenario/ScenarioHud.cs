@@ -34,7 +34,7 @@ namespace Ditching.Scenario
         // T(자동테스트)는 SceneBootstrap 에만 있고 시나리오 씬에는 없으므로 넣지 않는다.
         const string KeyLine = "W/S 피치   A/D 롤   Q/E 요   G 기어   F 플랩   R 리셋";
 
-        GUIStyle style, warn, big, hint, hintBig, alertWarning, alertCaution;
+        GUIStyle style, warn, big, hint, hintBig, alertWarning, alertCaution, alertStatus, alertList;
 
         void EnsureStyles()
         {
@@ -51,7 +51,8 @@ namespace Ditching.Scenario
             alertWarning = new GUIStyle(big);
             alertWarning.normal.textColor = warn.normal.textColor;
             alertCaution = new GUIStyle(big);
-            alertCaution.normal.textColor = new Color(1f, 0.76f, 0.35f);
+            alertStatus = new GUIStyle(style) { alignment = TextAnchor.MiddleRight };
+            alertList = new GUIStyle(style) { wordWrap = true };
         }
 
         void OnGUI()
@@ -122,41 +123,101 @@ namespace Ditching.Scenario
             var below = new Vector3(pos.x, 0f, pos.z);
             var kind = terrain.Classify(below, out string belowName);
             GUI.Label(new Rect(x, y, 420, 22), $"기체 아래 : {belowName} ({KindName(kind)})", style);
-            if (flightAlerts != null && !aircraft.HasTouched) DrawFlightAlerts(x, y + 24f);
+            if (flightAlerts != null && !aircraft.HasTouched) DrawFlightAlerts(x, y + 24f, def.palette);
 
             DrawKeyHints();
 
             if (judge != null && judge.Resolved) DrawResult(def);
         }
 
-        void DrawFlightAlerts(float x, float y)
+        void DrawFlightAlerts(float x, float y, TerrainPalette palette)
         {
+            const float width = 410f;
+            const float labelWidth = 86f;
+            const float listWidth = width - labelWidth;
+            const float baseHeight = 55f;
             var state = flightAlerts.State;
-            GUI.Box(new Rect(x - 8f, y, 424f, 55f), GUIContent.none);
+            var playing = flightAlerts.PlayingAlert;
+            var primary = playing != FlightAlert.None ? playing : state.Selected;
+            int primaryFeet = playing != FlightAlert.None ? flightAlerts.PlayingCalloutFeet : state.CalloutFeet;
+            var otherAlerts = state.Active;
+            if (primary != FlightAlert.AltitudeCallout || primaryFeet == state.CalloutFeet)
+                otherAlerts &= ~primary;
+
+            var list = new StringBuilder();
+            var listContent = new GUIContent();
+            string line = "";
+            for (var next = FlightAlertLogic.HighestPriority(otherAlerts); next != FlightAlert.None;
+                 next = FlightAlertLogic.HighestPriority(otherAlerts))
+            {
+                string label = AlertText(next, state.CalloutFeet, state.StickShaker);
+                listContent.text = line.Length == 0 ? label : line + " · " + label;
+                if (line.Length > 0 && style.CalcSize(listContent).x > listWidth)
+                {
+                    list.AppendLine(line);
+                    line = label;
+                }
+                else line = listContent.text;
+                otherAlerts &= ~next;
+            }
+            listContent.text = list.Append(line).ToString();
+            float listHeight = list.Length == 0 ? 0f : alertList.CalcHeight(listContent, listWidth);
+
+            GUI.Box(new Rect(x - 8f, y, 424f, baseHeight + listHeight), GUIContent.none);
             string gear = flightAlerts.GearDown ? "DOWN" : "UP";
             string flaps = flightAlerts.LandingFlaps ? "LANDING" : "UP";
-            GUI.Label(new Rect(x, y + 3f, 420, 22),
+            GUI.Label(new Rect(x, y + 3f, width, 22),
                 $"전파고도 {flightAlerts.RadioAltitudeFeet:F0} ft   기어 {gear}   플랩 {flaps}", style);
 
-            string message = state.Selected switch
+            if (primary != FlightAlert.None)
             {
-                FlightAlert.Stall => state.StickShaker ? "STALL · STICK SHAKER" : "STALL",
+                alertCaution.normal.textColor = palette.groundMarker;
+                GUIStyle primaryStyle = primary switch
+                {
+                    FlightAlert.Stall or FlightAlert.PullUp => alertWarning,
+                    FlightAlert.AltitudeCallout => big,
+                    _ => alertCaution
+                };
+                string prefix = playing != FlightAlert.None ? "재생 중" : "우선";
+                GUI.Label(new Rect(x, y + 25f, width, 25),
+                    $"{prefix} · {AlertText(primary, primaryFeet, state.StickShaker)}", primaryStyle);
+            }
+            else if (flightAlerts.LastCalloutFeet > 0)
+            {
+                GUI.Label(new Rect(x, y + 25f, width, 25), $"최근 콜아웃 {flightAlerts.LastCalloutFeet} ft", style);
+            }
+
+            var clipAlert = primary;
+            int clipFeet = primaryFeet;
+            if (clipAlert == FlightAlert.None && flightAlerts.LastCalloutFeet > 0)
+            {
+                clipAlert = FlightAlert.AltitudeCallout;
+                clipFeet = flightAlerts.LastCalloutFeet;
+            }
+            if (playing == FlightAlert.None && clipAlert != FlightAlert.None &&
+                !flightAlerts.HasClip(clipAlert, clipFeet, state.StickShaker))
+                GUI.Label(new Rect(x, y + 3f, width, 22), "음성 클립 없음", alertStatus);
+
+            if (listHeight > 0f)
+            {
+                GUI.Label(new Rect(x, y + 50f, labelWidth, 22), "동시 발동", style);
+                GUI.Label(new Rect(x + labelWidth, y + 50f, listWidth, listHeight), listContent, alertList);
+            }
+        }
+
+        static string AlertText(FlightAlert alert, int calloutFeet, bool stickShaker)
+            => alert switch
+            {
+                FlightAlert.Stall => stickShaker ? "STALL · STICK SHAKER" : "STALL",
                 FlightAlert.PullUp => "PULL UP",
                 FlightAlert.TooLowTerrain => "TOO LOW TERRAIN",
                 FlightAlert.TooLowGear => "TOO LOW GEAR",
                 FlightAlert.TooLowFlaps => "TOO LOW FLAPS",
                 FlightAlert.SinkRate => "SINK RATE",
                 FlightAlert.BankAngle => "BANK ANGLE",
-                _ => flightAlerts.LastCalloutFeet > 0 ? $"최근 콜아웃 {flightAlerts.LastCalloutFeet} ft" : ""
+                FlightAlert.AltitudeCallout => $"고도 {calloutFeet} ft",
+                _ => ""
             };
-            GUIStyle alertStyle = state.Selected switch
-            {
-                FlightAlert.Stall or FlightAlert.PullUp => alertWarning,
-                FlightAlert.AltitudeCallout or FlightAlert.None => style,
-                _ => alertCaution
-            };
-            GUI.Label(new Rect(x, y + 25f, 420, 25), message, alertStyle);
-        }
 
         /// <summary>
         /// 조작키 안내. 하단에는 항상 띄우고, 시작 직후 몇 초는 화면 가운데에 크게 겹쳐 띄운다.

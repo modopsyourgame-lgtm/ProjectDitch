@@ -90,12 +90,14 @@ namespace Ditching.Scenario
             int callout = CrossedCallout(feet);
             if (callout != 0) active |= FlightAlert.AltitudeCallout;
 
+            return new FlightAlertState(active, HighestPriority(active), callout, stall && sample.HasStickShaker);
+        }
+
+        internal static FlightAlert HighestPriority(FlightAlert active)
+        {
             for (int bit = (int)FlightAlert.Stall; bit != 0; bit >>= 1)
-            {
-                if ((active & (FlightAlert)bit) != 0)
-                    return new FlightAlertState(active, (FlightAlert)bit, callout, stall && sample.HasStickShaker);
-            }
-            return default;
+                if ((active & (FlightAlert)bit) != 0) return (FlightAlert)bit;
+            return FlightAlert.None;
         }
 
         static FlightAlert DescentAlerts(float feet, float descentFpm)

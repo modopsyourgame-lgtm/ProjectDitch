@@ -18,6 +18,8 @@ namespace Ditching.Scenario
         public float RadioAltitudeFeet { get; private set; }
         public FlightAlertState State { get; private set; }
         public int LastCalloutFeet { get; private set; }
+        internal FlightAlert PlayingAlert => speaker != null && speaker.isPlaying ? playing : FlightAlert.None;
+        internal int PlayingCalloutFeet { get; private set; }
 
         readonly FlightAlertLogic logic = new FlightAlertLogic();
         readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
@@ -112,34 +114,45 @@ namespace Ditching.Scenario
             if (playing == FlightAlert.None) return;
             speaker.Stop();
             playing = FlightAlert.None;
+            PlayingCalloutFeet = 0;
         }
 
         void Speak(FlightAlertState state)
         {
-            string key = state.Selected switch
+            AudioClip clip = GetClip(state.Selected, state.CalloutFeet, state.StickShaker);
+            if (clip == null) return;
+
+            speaker.clip = clip;
+            speaker.loop = state.Selected == FlightAlert.PullUp || state.Selected == FlightAlert.Stall;
+            playing = state.Selected;
+            PlayingCalloutFeet = state.Selected == FlightAlert.AltitudeCallout ? state.CalloutFeet : 0;
+            speaker.Play();
+        }
+
+        internal bool HasClip(FlightAlert alert, int calloutFeet, bool stickShaker)
+            => GetClip(alert, calloutFeet, stickShaker) != null;
+
+        AudioClip GetClip(FlightAlert alert, int calloutFeet, bool stickShaker)
+        {
+            string key = alert switch
             {
-                FlightAlert.Stall => state.StickShaker ? "stick_shaker" : "stall",
+                FlightAlert.Stall => stickShaker ? "stick_shaker" : "stall",
                 FlightAlert.PullUp => "pull_up",
                 FlightAlert.TooLowTerrain => "too_low_terrain",
-                FlightAlert.AltitudeCallout => $"ra_{state.CalloutFeet}",
+                FlightAlert.AltitudeCallout => $"ra_{calloutFeet}",
                 FlightAlert.TooLowGear => "too_low_gear",
                 FlightAlert.TooLowFlaps => "too_low_flaps",
                 FlightAlert.SinkRate => "sink_rate",
                 FlightAlert.BankAngle => "bank_angle",
                 _ => null
             };
-            if (key == null) return;
+            if (key == null) return null;
             if (!clips.TryGetValue(key, out AudioClip clip))
             {
                 clip = Resources.Load<AudioClip>("FlightAlerts/" + key);
                 clips.Add(key, clip);
             }
-            if (clip == null) return;
-
-            speaker.clip = clip;
-            speaker.loop = state.Selected == FlightAlert.PullUp || state.Selected == FlightAlert.Stall;
-            playing = state.Selected;
-            speaker.Play();
+            return clip;
         }
     }
 }
