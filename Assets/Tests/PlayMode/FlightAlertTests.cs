@@ -1,3 +1,5 @@
+using System.Reflection;
+using Ditching;
 using Ditching.Scenario;
 using NUnit.Framework;
 using UnityEngine;
@@ -114,6 +116,39 @@ public class FlightAlertTests
         Assert.That(new[] { flight.Selected, touch.Selected }, Is.EqualTo(new[] { FlightAlert.Stall, FlightAlert.None }));
         Assert.That(touch.Active, Is.EqualTo(FlightAlert.None));
         Assert.That(touch.StickShaker, Is.False);
+    }
+
+    [TestCase(true, FlightAlert.PullUp, 1000, false)]
+    [TestCase(false, FlightAlert.None, 0, false)]
+    public void T60_HistoricalWarningAvailability(bool hudson, FlightAlert selected, int callout, bool shaker)
+    {
+        var def = hudson ? HudsonScenario.Create() : GimliScenario.Create();
+        var aircraft = DitchSimHarness.Create(def.StartPositionWorld, def.StartRotation, def.StartVelocityWorld,
+            def.AircraftOrDefault);
+        try
+        {
+            var terrain = aircraft.gameObject.AddComponent<TerrainField>();
+            terrain.Build(def);
+            var alerts = aircraft.gameObject.AddComponent<ScenarioFlightAlerts>();
+            alerts.terrain = terrain;
+            var refresh = typeof(ScenarioFlightAlerts).GetMethod("Refresh", BindingFlags.Instance | BindingFlags.NonPublic);
+            refresh.Invoke(alerts, new object[] { Sample(1001f, shaker: def.AircraftOrDefault.hasStickShaker) });
+            refresh.Invoke(alerts, new object[] { Sample(999f, shaker: def.AircraftOrDefault.hasStickShaker) });
+            var crossing = alerts.State;
+            refresh.Invoke(alerts, new object[] { Sample(499f, 3100f, 240f, 45f, 16f,
+                gear: false, flaps: false, shaker: def.AircraftOrDefault.hasStickShaker) });
+            var concurrent = alerts.State;
+            TestContext.WriteLine($"scenario={def.displayName} 1001->999ft callout={crossing.CalloutFeet}ft; " +
+                $"499ft 3100fpm 240kt bank=45° AoA=16° active={concurrent.Active} " +
+                $"selected={concurrent.Selected} shaker={concurrent.StickShaker}");
+            Assert.That(crossing.CalloutFeet, Is.EqualTo(callout));
+            Assert.That(concurrent.Selected, Is.EqualTo(selected));
+            Assert.That(concurrent.StickShaker, Is.EqualTo(shaker));
+            Assert.That(concurrent.Active.HasFlag(FlightAlert.Stall), Is.False);
+            Assert.That(concurrent.Active.HasFlag(FlightAlert.TooLowTerrain), Is.EqualTo(hudson));
+            Assert.That(concurrent.CalloutFeet, Is.Zero);
+        }
+        finally { DitchSimHarness.Destroy(aircraft); }
     }
 
     [TestCase(-50f, 140f, 79.75f, TerrainKind.Land)]
