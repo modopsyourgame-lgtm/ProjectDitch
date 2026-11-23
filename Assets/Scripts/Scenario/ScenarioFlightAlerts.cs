@@ -23,6 +23,8 @@ namespace Ditching.Scenario
 
         readonly FlightAlertLogic logic = new FlightAlertLogic();
         readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
+        static readonly FlightAlertEquipment DefaultEquipment = new FlightAlertEquipment();
+        static readonly FlightAlertConditions DefaultConditions = new FlightAlertConditions();
         DitchingAircraft aircraft;
         AudioSource speaker;
         FlightAlert playing;
@@ -74,7 +76,10 @@ namespace Ditching.Scenario
 
         void Refresh(FlightAlertSample sample)
         {
-            var next = logic.Update(sample);
+            var equipment = aircraft.Spec.alertEquipment ?? DefaultEquipment;
+            var conditions = terrain?.Definition?.alertConditions ?? DefaultConditions;
+            var available = conditions.AvailableFor(equipment);
+            var next = logic.Update(sample, available, conditions.CalloutsFor(equipment));
             if (next.Active != State.Active || next.CalloutFeet != 0)
             {
                 Debug.Log($"[Flight alert] t={aircraft.SimTime:F2}s RA={sample.RadioFeet:F1}ft " +
@@ -86,7 +91,7 @@ namespace Ditching.Scenario
             if (next.Selected == FlightAlert.AltitudeCallout) LastCalloutFeet = next.CalloutFeet;
             State = next;
 
-            if (!sample.Airborne ||
+            if (!sample.Airborne || (playing & ~available) != 0 ||
                 (playing != FlightAlert.AltitudeCallout && (playing & next.Active) == 0) ||
                 (int)next.Selected > (int)playing)
                 StopPlayback();

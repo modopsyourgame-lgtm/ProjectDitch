@@ -267,6 +267,14 @@ namespace Ditching.Scenario
 
             // 기상 — 지금은 무풍
             d.weather = new WeatherData { windMps = Vector3.zero, turbulenceMps = 0f };
+            // NTSB AAR-10/03 결론 14, CVR 15:29:14.9. 마지막 50/30ft 콜아웃은 구분 불가.
+            d.alertConditions = new FlightAlertConditions
+            {
+                power = FlightAlertPower.Main,
+                controlLaw = FlightControlLaw.Normal,
+                useScenarioCallouts = true,
+                scenarioCalloutsFeet = new[] { 1000 }
+            };
             return d;
         }
 

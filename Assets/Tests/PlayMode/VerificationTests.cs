@@ -1223,6 +1223,8 @@ public class VerificationTests
         Time.timeScale = 0f;
         runner.Chase.enabled = false;  // LateUpdate의 보간은 timeScale과 별개다.
         runner.Margins.enabled = false;
+        var savedConditions = runner.Definition.alertConditions;
+        runner.Definition.alertConditions = new FlightAlertConditions();  // 전체 경고를 켜는 픽셀 시험 입력.
         try
         {
             clips["stall"] = null;  // 사용자 클립을 설치한 환경에서도 무음 HUD를 검증한다.
@@ -1290,6 +1292,7 @@ public class VerificationTests
         }
         finally
         {
+            runner.Definition.alertConditions = savedConditions;
             scenarioHud.flightAlerts = alerts;
             runner.Chase.enabled = true;
             runner.Margins.enabled = true;

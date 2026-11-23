@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Ditching.Scenario
@@ -56,19 +57,17 @@ namespace Ditching.Scenario
 
     public sealed class FlightAlertLogic
     {
-        // Mode 6에 공개된 수치 콜아웃 중 이 시나리오에서 사용하는 음성 메뉴.
-        static readonly int[] CalloutGatesFeet = { 2500, 1000, 500, 400, 300, 200, 100, 50, 40, 30, 20, 10, 5 };
-
         float previousRadioFeet = float.NaN;
-        int crossedGates;
+        readonly HashSet<int> crossedGates = new HashSet<int>();
 
         public void Reset()
         {
             previousRadioFeet = float.NaN;
-            crossedGates = 0;
+            crossedGates.Clear();
         }
 
-        public FlightAlertState Update(FlightAlertSample sample)
+        public FlightAlertState Update(FlightAlertSample sample,
+            FlightAlert available = FlightAlertEquipment.All, IReadOnlyList<int> calloutGatesFeet = null)
         {
             if (!sample.Airborne)
             {
@@ -84,13 +83,15 @@ namespace Ditching.Scenario
             if (feet >= 5f && Mathf.Abs(sample.BankDegrees) > bankLimit)
                 active |= FlightAlert.BankAngle;
 
-            bool stall = AirfoilModel.IsStalled(sample.WingAlphaDegrees * Mathf.Deg2Rad);
-            if (stall) active |= FlightAlert.Stall;
-
-            int callout = CrossedCallout(feet);
+            if (AirfoilModel.IsStalled(sample.WingAlphaDegrees * Mathf.Deg2Rad)) active |= FlightAlert.Stall;
+            int callout = (available & FlightAlert.AltitudeCallout) != 0
+                ? CrossedCallout(feet, calloutGatesFeet ?? FlightAlertEquipment.StandardCalloutsFeet) : 0;
+            previousRadioFeet = feet;
             if (callout != 0) active |= FlightAlert.AltitudeCallout;
+            active &= available;
 
-            return new FlightAlertState(active, HighestPriority(active), callout, stall && sample.HasStickShaker);
+            return new FlightAlertState(active, HighestPriority(active), callout,
+                (active & FlightAlert.Stall) != 0 && sample.HasStickShaker);
         }
 
         internal static FlightAlert HighestPriority(FlightAlert active)
@@ -137,19 +138,15 @@ namespace Ditching.Scenario
             return feet < minClearance ? FlightAlert.TooLowTerrain : FlightAlert.None;
         }
 
-        int CrossedCallout(float feet)
+        int CrossedCallout(float feet, IReadOnlyList<int> gates)
         {
             int callout = 0;
-            for (int i = 0; i < CalloutGatesFeet.Length; i++)
+            for (int i = 0; i < gates.Count; i++)
             {
-                int bit = 1 << i;
-                int gate = CalloutGatesFeet[i];
-                if ((crossedGates & bit) != 0 || !(previousRadioFeet > gate && feet <= gate)) continue;
-                crossedGates |= bit;
-                // 한 스텝에서 여러 문턱을 통과하면 현재 높이에 가장 가까운 콜아웃을 사용한다.
-                callout = gate;
+                int gate = gates[i];
+                if (gate <= 0 || !(previousRadioFeet > gate && feet <= gate) || !crossedGates.Add(gate)) continue;
+                if (callout == 0 || gate < callout) callout = gate;
             }
-            previousRadioFeet = feet;
             return callout;
         }
     }

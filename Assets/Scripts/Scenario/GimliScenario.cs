@@ -228,6 +228,8 @@ namespace Ditching.Scenario
             });
 
             d.weather = new WeatherData { windMps = Vector3.zero, turbulenceMps = 0f };
+            // Board of Inquiry, Part III C.2 pp. 99–100: 주 전원 상실. 예비 전원의 경고 계통 확인 불가.
+            d.alertConditions = new FlightAlertConditions { power = FlightAlertPower.Standby };
 
             d.palette.gridSpacingM = GridSpacingM;
             d.palette.gridMajorEvery = GridMajorEvery;

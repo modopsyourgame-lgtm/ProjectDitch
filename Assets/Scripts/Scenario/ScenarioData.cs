@@ -464,6 +464,9 @@ namespace Ditching.Scenario
         [Header("기상")]
         public WeatherData weather = new WeatherData();
 
+        [Header("비행 경고 가용 조건")]
+        public FlightAlertConditions alertConditions = new FlightAlertConditions();
+
         [Header("표시 (판정에 관여하지 않음)")]
         public TerrainPalette palette = new TerrainPalette();
 

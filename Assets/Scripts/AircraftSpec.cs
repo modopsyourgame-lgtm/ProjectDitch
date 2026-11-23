@@ -1,4 +1,5 @@
 using System;
+using Ditching.Scenario;
 using UnityEngine;
 
 namespace Ditching
@@ -29,6 +30,7 @@ namespace Ditching
         [TextArea(2, 6)] public string notes;
         [Tooltip("실속 경고에 조종간 셰이커 음향을 쓰는 기체")]
         public bool hasStickShaker;
+        public FlightAlertEquipment alertEquipment = new FlightAlertEquipment();
 
         // ---------------------------------------------------------------- 질량·공력
         [Header("질량·공력")]
@@ -219,6 +221,8 @@ namespace Ditching
             {
                 displayName = "A320급 근사 (박스 프리미티브)",
                 notes = "명세 원문의 기체. 질량 60 t, 익폭 34 m, 전장 37 m, 날개 122 m^2, AR 9.5.",
+                // NTSB AAR-10/03 §1.6.3: 정상 조종법칙에는 받음각 보호가 유지된다.
+                alertEquipment = new FlightAlertEquipment { inhibitedInNormalLaw = FlightAlert.Stall },
                 // 접수 속도만 재유도 규칙(k x Vs)의 현재 값이며, 옛 황금값 재현 때는 RegressionInputs 가 옛 값(77.4)을 넣는다.
                 // 나머지는 전부 AircraftSpec 의 필드 기본값 = 옮기기 전 코드의 값이다.
                 touchdownSpeedMps = RegressionInputs.A320TouchdownMps ?? 80.0f,
