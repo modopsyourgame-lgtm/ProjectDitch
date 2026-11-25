@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 
@@ -15,6 +16,7 @@ namespace Ditching.Scenario
         [Tooltip("Dubins 여유 계산기. 없으면 표에 '계산중' 만 나온다.")]
         public DubinsMarginTracker margins;
         public ScenarioFlightAlerts flightAlerts;
+        public Texture2D overviewMap;
 
         [Header("지연 예산 (브리핑·결과 화면 전용, 상시 HUD 아님)")]
         [Tooltip("완벽하게 조종했을 때의 기하학적 상한. 검증 T25 실측값이며 " +
@@ -35,7 +37,15 @@ namespace Ditching.Scenario
         const string KeyLine = "W/S 피치   A/D 롤   Q/E 요   G 기어   F 플랩   R 리셋   휠 줌";
 
         GUIStyle style, warn, big, hint, hintBig, alertWarning, alertCaution, alertStatus, alertList;
-        GUIStyle windLabel, windSpeed;
+        GUIStyle windLabel, windSpeed, mapLabel;
+        readonly Dictionary<string, Vector2> overviewSites = new Dictionary<string, Vector2>();
+
+        void Start()
+        {
+            if (overviewMap == null || terrain?.Scenery == null) return;
+            foreach (var site in terrain.Definition.LandingSites)
+                overviewSites.TryAdd(ScenarioDefinition.GroupOf(site), site.Centroid());
+        }
 
         void EnsureStyles()
         {
@@ -56,6 +66,7 @@ namespace Ditching.Scenario
             alertList = new GUIStyle(style) { wordWrap = true };
             windLabel = new GUIStyle(style) { fontSize = 14, alignment = TextAnchor.MiddleCenter };
             windSpeed = new GUIStyle(big) { alignment = TextAnchor.MiddleCenter };
+            mapLabel = new GUIStyle(windLabel) { fontSize = 12 };
         }
 
         void OnGUI()
@@ -128,14 +139,54 @@ namespace Ditching.Scenario
             // 현재 기체 바로 아래의 지형
             var below = new Vector3(pos.x, 0f, pos.z);
             var kind = terrain.Classify(below, out string belowName);
-            GUI.Label(new Rect(x, y, 420, 22), $"기체 아래 : {belowName} ({KindName(kind)})", style);
+            GUI.Label(new Rect(x, y, 420, 22), $"판정 지형 · {belowName} ({KindName(kind)})", style);
             if (flightAlerts != null && !aircraft.HasTouched) DrawFlightAlerts(x, y + 24f, def.palette);
 
             DrawWindIndicator(def);
             DrawKeyHints();
+            DrawOverviewMap(def, pos);
 
             if (judge != null && judge.Resolved) DrawResult(def);
         }
+
+        void DrawOverviewMap(ScenarioDefinition def, Vector3 position)
+        {
+            var scenery = terrain.Scenery;
+            if (overviewMap == null || scenery == null || aircraft.HasTouched) return;
+            float size = OverviewSize();
+            var panel = new Rect(8f, Screen.height - 42f - size, size, size);
+            GUI.Box(panel, GUIContent.none);
+            var map = new Rect(panel.x + 4f, panel.y + 4f, size - 8f, size - 8f);
+            GUI.DrawTexture(map, overviewMap);
+
+            Vector2 Pixel(Vector2 xz)
+            {
+                Vector2 uv = scenery.MapUV(xz);
+                return new Vector2(map.x + uv.x * map.width, map.yMax - uv.y * map.height);
+            }
+
+            GUI.Label(new Rect(map.xMax - 21f, map.y, 20f, 19f), "N", mapLabel);
+            foreach (var site in overviewSites)
+            {
+                Vector2 point = Pixel(site.Value);
+                float labelWidth = mapLabel.CalcSize(new GUIContent(site.Key)).x;
+                float labelX = Mathf.Clamp(point.x - labelWidth * 0.5f, map.x, map.xMax - labelWidth);
+                GUI.Label(new Rect(labelX, point.y + 1f, labelWidth, 19f), site.Key, mapLabel);
+                Color previous = GUI.color;
+                GUI.color *= def.palette.outline;
+                GUI.DrawTexture(new Rect(point.x - 2f, point.y - 2f, 4f, 4f), Texture2D.whiteTexture);
+                GUI.color = previous;
+            }
+
+            var xz = new Vector2(position.x, position.z);
+            if (xz.x < scenery.mapMin.x || xz.x > scenery.mapMax.x || xz.y < scenery.mapMin.y || xz.y > scenery.mapMax.y)
+                return;
+            Vector3 forward = aircraft.transform.forward;
+            DrawArrow(Pixel(xz), Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg, 15f, def.palette.groundMarker);
+        }
+
+        static float OverviewSize() => Mathf.Clamp(Screen.height * 0.35f, 104f,
+            Mathf.Clamp(Screen.height - 292f, 104f, 220f));
 
         void DrawWindIndicator(ScenarioDefinition def)
         {
@@ -168,17 +219,24 @@ namespace Ditching.Scenario
             Matrix4x4 savedMatrix = GUI.matrix;
             Color savedColor = GUI.color;
             GUI.color *= color;
-            GUIUtility.RotateAroundPivot(clockwiseDeg, center);
-            GUI.DrawTexture(new Rect(center.x - 1.5f, center.y - length * 0.5f, 3f, length), Texture2D.whiteTexture);
-            var tip = new Vector2(center.x, center.y - length * 0.5f);
-            Matrix4x4 arrowMatrix = GUI.matrix;
-            GUIUtility.RotateAroundPivot(43f, tip);
-            GUI.DrawTexture(new Rect(tip.x - 1.5f, tip.y, 3f, length * 0.45f), Texture2D.whiteTexture);
-            GUI.matrix = arrowMatrix;
-            GUIUtility.RotateAroundPivot(-43f, tip);
-            GUI.DrawTexture(new Rect(tip.x - 1.5f, tip.y, 3f, length * 0.45f), Texture2D.whiteTexture);
-            GUI.matrix = savedMatrix;
+
+            float radians = clockwiseDeg * Mathf.Deg2Rad;
+            var forward = new Vector2(Mathf.Sin(radians), -Mathf.Cos(radians));
+            var side = new Vector2(-forward.y, forward.x);
+            Vector2 tip = center + forward * (length * 0.5f);
+            Vector2 barb = tip - forward * (length * 0.4f);
+            Stroke(center - forward * (length * 0.5f), tip);
+            Stroke(tip, barb + side * (length * 0.28f));
+            Stroke(tip, barb - side * (length * 0.28f));
             GUI.color = savedColor;
+
+            void Stroke(Vector2 start, Vector2 end)
+            {
+                Vector2 delta = end - start;
+                GUIUtility.RotateAroundPivot(Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg, start);
+                GUI.DrawTexture(new Rect(start.x, start.y - 1.5f, delta.magnitude, 3f), Texture2D.whiteTexture);
+                GUI.matrix = savedMatrix;
+            }
         }
 
         void DrawFlightAlerts(float x, float y, TerrainPalette palette)
@@ -278,8 +336,9 @@ namespace Ditching.Scenario
         void DrawKeyHints()
         {
             // 하단 상시 표시
-            GUI.Box(new Rect(4f, Screen.height - 32f, 510f, 28f), GUIContent.none);
-            GUI.Label(new Rect(12f, Screen.height - 28f, 502f, 22f), KeyLine, hint);
+            float hintWidth = hint.CalcSize(new GUIContent(KeyLine)).x;
+            GUI.Box(new Rect(4f, Screen.height - 32f, hintWidth + 16f, 28f), GUIContent.none);
+            GUI.Label(new Rect(12f, Screen.height - 28f, hintWidth, 22f), KeyLine, hint);
 
             // 시작 직후 큰 안내
             float t = aircraft != null ? aircraft.SimTime : 0f;
@@ -288,7 +347,8 @@ namespace Ditching.Scenario
             float fade = Mathf.Clamp01((keyHintBigSeconds - t) / Mathf.Max(0.01f, keyHintFadeSeconds));
             var prev = GUI.color;
 
-            float w = 660f, h = 164f;
+            float w = 660f, h = 126f;
+            if (overviewMap != null) w = Mathf.Min(w, Screen.width - 2f * (OverviewSize() + 16f));
             float bx = (Screen.width - w) * 0.5f;
             float by = Screen.height * 0.62f;
 
@@ -309,14 +369,10 @@ namespace Ditching.Scenario
             GUI.Label(new Rect(bx, by + 68f, w, 22f),
                 $"착륙 후보지 {siteCount} 곳. 화면 오른쪽 표에서 여유가 양수인 곳만 닿을 수 있다.", brief);
 
-            var line = new GUIStyle(hintBig) { fontSize = 22 };
-            line.normal.textColor = new Color(1f, 0.95f, 0.7f);
-            GUI.Label(new Rect(bx, by + 96f, w, 30f), KeyLine, line);
-
             var sub = new GUIStyle(hintBig) { fontSize = 15 };
             sub.normal.textColor = new Color(0.85f, 0.9f, 1f);
-            GUI.Label(new Rect(bx, by + 128f, w, 24f),
-                "우하단 자세계로 기울기를 잡는다 · 지면 격자 1 칸 = 1 km", sub);
+            string tip = overviewMap != null ? "왼쪽 지도에서 강과 착륙 후보지를 확인" : "우하단 자세계로 기울기를 확인";
+            GUI.Label(new Rect(bx, by + 96f, w, 24f), tip, sub);
 
             GUI.color = prev;
         }

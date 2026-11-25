@@ -1,8 +1,36 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 namespace Ditching.Scenario
 {
+    [Serializable]
+    internal sealed class TerrainScenery
+    {
+        public Vector2 mapMin;
+        public Vector2 mapMax;
+        public Vector2[] vertices;
+        public int[] triangles;
+
+        public Vector2 MapUV(Vector2 xz) => new Vector2(
+            Mathf.InverseLerp(mapMin.x, mapMax.x, xz.x),
+            Mathf.InverseLerp(mapMin.y, mapMax.y, xz.y));
+
+        public Mesh MakeLandMesh()
+        {
+            var positions = new Vector3[vertices.Length];
+            for (int i = 0; i < positions.Length; i++)
+                positions[i] = new Vector3(vertices[i].x, 0f, vertices[i].y);
+            var mesh = new Mesh { name = "Coastline land" };
+            if (positions.Length > ushort.MaxValue) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            mesh.vertices = positions;
+            mesh.triangles = triangles;
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+    }
+
     /// <summary>
     /// 시나리오 폴리곤의 판정 API 와 단색 렌더링.
     /// 텍스처·건물·나무 없음. 판정용 형상과 색만 있다.
@@ -18,6 +46,7 @@ namespace Ditching.Scenario
     public class TerrainField : MonoBehaviour
     {
         public ScenarioDefinition Definition { get; private set; }
+        internal TerrainScenery Scenery { get; private set; }
         readonly List<GameObject> meshObjects = new List<GameObject>();
 
         Shader unlit;
@@ -26,14 +55,21 @@ namespace Ditching.Scenario
 
         TerrainPalette Pal => Definition != null ? Definition.palette : new TerrainPalette();
 
-        public void Build(ScenarioDefinition def, Material sharedTemplate = null)
+        public void Build(ScenarioDefinition def, Material sharedTemplate = null, TextAsset coastlineAsset = null)
         {
             Definition = def;
+            Scenery = coastlineAsset != null ? JsonUtility.FromJson<TerrainScenery>(coastlineAsset.text) : null;
             foreach (var go in meshObjects) if (go != null) Destroy(go);
             meshObjects.Clear();
 
             var pal = def.palette;
             Bounds2(def, out Vector2 lo, out Vector2 hi);
+
+            if (Scenery != null)
+            {
+                BuildCoastline(def, pal, lo, hi);
+                return;
+            }
 
             // 1) 열린 수면 — 어느 폴리곤에도 속하지 않는 바다.
             //    강과 색조를 달리해 강 경계가 읽히게 한다. 지형 전체 범위보다 넉넉히 크게.
@@ -70,6 +106,19 @@ namespace Ditching.Scenario
 
             // 4) 지면 격자
             if (pal.showGrid) BuildGrid(lo, hi, pal);
+        }
+
+        void BuildCoastline(ScenarioDefinition def, TerrainPalette pal, Vector2 lo, Vector2 hi)
+        {
+            var horizon = Vector2.one * pal.cameraFarClipM;
+            AddMesh("Terrain_Water", QuadMesh(lo - horizon, hi + horizon), pal.water, -0.2f);
+            AddMesh("Terrain_Coastline", Scenery.MakeLandMesh(), pal.landTop, 0f);
+
+            // 판정 활주로의 위치는 공유하고 해안선 표시에 맞춰 높이만 낮춘다.
+            foreach (var runway in def.polygons)
+                if (runway.kind == TerrainKind.Runway)
+                    AddMesh("Terrain_" + runway.displayName, CapMesh(runway.pointsXZ),
+                        def.ColorFor(runway), pal.runwayLiftM + runway.renderY);
         }
 
         /// <summary>

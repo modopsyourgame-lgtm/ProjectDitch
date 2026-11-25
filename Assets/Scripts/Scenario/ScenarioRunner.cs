@@ -17,6 +17,12 @@ namespace Ditching.Scenario
         public float cameraHeight = 33f;
         public float cameraLookAhead = 12f;
 
+        [Header("표시 에셋")]
+        public GameObject aircraftVisual;
+        public Material aircraftVisualMaterial;
+        public TextAsset coastlineMesh;
+        public Texture2D overviewMap;
+
         public ScenarioDefinition Definition { get; private set; }
         public DitchingAircraft Aircraft { get; private set; }
         public TerrainField Terrain { get; private set; }
@@ -51,7 +57,7 @@ namespace Ditching.Scenario
             var go = new GameObject("Terrain");
             go.transform.SetParent(transform, false);
             Terrain = go.AddComponent<TerrainField>();
-            Terrain.Build(Definition);
+            Terrain.Build(Definition, coastlineAsset: coastlineMesh);
         }
 
         void BuildLight()
@@ -69,6 +75,7 @@ namespace Ditching.Scenario
             if (Aircraft != null) Destroy(Aircraft.gameObject);
 
             var go = AircraftBuilder.Build("Aircraft", Definition.AircraftOrDefault);
+            InstallAircraftVisual(go.transform);
             Aircraft = go.AddComponent<DitchingAircraft>();
             go.AddComponent<PilotInput>();
             // 하단 조작키 안내는 ScenarioHud 가 이 씬의 실제 바인딩으로 그린다.
@@ -103,8 +110,26 @@ namespace Ditching.Scenario
             shud.aircraft = Aircraft; shud.terrain = Terrain; shud.judge = Judge;
             shud.margins = Margins;
             shud.flightAlerts = FlightAlerts;
+            shud.overviewMap = overviewMap;
 
             ResetToStart();
+        }
+
+        void InstallAircraftVisual(Transform aircraftRoot)
+        {
+            if (aircraftVisual == null || aircraftVisual.GetComponentInChildren<MeshRenderer>() == null ||
+                aircraftVisual.GetComponentInChildren<Collider>(true) != null ||
+                aircraftVisual.GetComponentInChildren<Rigidbody>(true) != null)
+                return;
+
+            foreach (var renderer in aircraftRoot.GetComponentsInChildren<MeshRenderer>())
+                renderer.enabled = false;
+
+            var visual = Instantiate(aircraftVisual, aircraftRoot, false);
+            visual.name = "AircraftVisual";
+            if (aircraftVisualMaterial != null)
+                foreach (var renderer in visual.GetComponentsInChildren<MeshRenderer>())
+                    renderer.sharedMaterial = aircraftVisualMaterial;
         }
 
         public void ResetToStart()

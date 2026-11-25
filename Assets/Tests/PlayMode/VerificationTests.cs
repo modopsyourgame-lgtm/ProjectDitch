@@ -136,6 +136,51 @@ public class VerificationTests
         finally { Time.timeScale = savedScale; }
     }
 
+    [UnityTest]
+    public IEnumerator HudsonVisualAircraftPreservesColliderRig()
+    {
+        yield return SceneManager.LoadSceneAsync("Hudson1549", LoadSceneMode.Single);
+        yield return null;
+        var aircraft = Object.FindFirstObjectByType<ScenarioRunner>().Aircraft;
+        var colliders = aircraft.GetComponentsInChildren<Collider>();
+        var renderers = aircraft.GetComponentsInChildren<MeshRenderer>();
+        var primitive = aircraft.transform.Find("Fuselage").GetComponent<Renderer>();
+        int detailFaces = 0;
+        foreach (var renderer in renderers)
+            if (renderer.enabled && renderer.TryGetComponent<MeshFilter>(out var filter))
+                detailFaces += (int)filter.sharedMesh.GetIndexCount(0) / 3;
+        Emit($"[Hudson aircraft] {detailFaces} rendered triangles; {colliders.Length} colliders; box renderer {primitive.enabled}");
+        Assert.AreEqual(5, colliders.Length, "원래 충돌·관성 박스는 보존된다.");
+        Assert.Greater(detailFaces, 1000, "플레이 씬에서 세부 기체 외형을 렌더한다.");
+        Assert.IsFalse(primitive.enabled, "세부 외형을 박스가 가리지 않는다.");
+    }
+
+    [UnityTest]
+    public IEnumerator HudsonCoastlineRendersNorthOfLegacyLand()
+    {
+        yield return SceneManager.LoadSceneAsync("Hudson1549", LoadSceneMode.Single);
+        yield return null;
+        var terrain = Object.FindFirstObjectByType<TerrainField>();
+        var palette = terrain.Definition.palette;
+        var camera = RenderAudit.MakeOverheadCamera(Color.black, out var host);
+        try
+        {
+            camera.orthographicSize = 150f;
+            // 지리 데이터의 브롱크스 북쪽 육지와 워싱턴교 인근 강 중간을 따로 찍는다.
+            host.transform.position = new Vector3(4500f, 1000f, 16000f);
+            var land = RenderAudit.Capture(camera, palette, Color.black, "North Bronx", "hudson_bronx_sample.png");
+            host.transform.position = new Vector3(-6640f, 1000f, 8320f);
+            var river = RenderAudit.Capture(camera, palette, Color.black, "Hudson channel", "hudson_river_sample.png");
+            float waterPercent = river.buckets[2].Percent(river.totalPixels);
+            var legacySurface = terrain.Classify(new Vector3(4500f, 0f, 16000f), out _);
+            Emit($"[Hudson coastline] Bronx land {land.LandTopPercent:F2}%; Hudson water {waterPercent:F2}%; model surface {legacySurface}");
+            Assert.AreEqual(TerrainKind.Water, legacySurface, "표시 지리가 기존 착륙 판정을 바꾸지 않는다.");
+            Assert.IsTrue(waterPercent > 50f && land.LandTopPercent > 90f,
+                $"허드슨 수면 {waterPercent:F2}% (>50%), 브롱크스 육지 {land.LandTopPercent:F2}% (>90%).");
+        }
+        finally { Object.DestroyImmediate(host); }
+    }
+
     [Test, Order(0)]
     public void T0_AircraftSpec()
     {

@@ -2644,3 +2644,27 @@ FAF 열은 기존 첫 횡단면 계측이다. 모델의 1,000ft 기준에서 얼
 ### 30-4. 최종 표적 검증
 
 Unity 6000.3.14f1 PlayMode **18건 중 17통과, 기존 T50 1실패, 스킵 0건**이다. 새 경로 검증 8건(좌·우 각도 누적 2, B767 실비행 4, 범위 밖 지도·풍장 2), 허드슨 완주 T14, T41/T41L/T41M, T46 세 형상, 26,760스텝의 무풍 지문 2건이 모두 통과했다. 새 실비행 검증은 실제 데이터를 기록하고 인계 여부와 목표 접지 여부를 구분한다. 기존 T50의 주요 관측 **42줄**은 구현 전과 같았다. 물리 파일, 황금값과 기존 합격 기준은 바뀌지 않았다. [최종 NUnit 원본](Logs/archive/bl-006-a/final-guidance.xml.gz) · [새 검증](Assets/Tests/PlayMode/RunwayEnergyApproachTests.cs)
+
+## 31. 허드슨 플레이 피드백 — 카메라·기체·지형·바람 (2026-11-26)
+
+사용자가 직접 조종했을 때 좌뱅크와 카메라 기울기가 반대로 느껴졌고, 기체가 멀어 피치 자세와 강의 위치를 읽기 어려웠다. 카메라 시선축에 `RollDeg()`의 부호를 변환해 적용하고 카메라 오프셋만 보간했다. 기본 카메라 위치는 기체 뒤 84m·위 33m다. 마우스 휠로 줌을 조절한다. 상단 중앙 바람 화살촉은 공기가 불어가는 방향이며 기수(위쪽) 기준으로 따라 돈다. 바로 아래에 풍속을 kt로 표시하고, 무풍이면 `무풍`과 `0 kt`를 표시한다. `B`는 관측 14kt → 관측 12kt → 무풍 순으로 전환한다.
+
+셰이더와 텍스처를 포함한 [A320 외형](Assets/Art/Hudson/A320Hudson.obj)은 Meshy 모델을 Unity의 전방 +Z 축과 기존 37m 동체 길이·34m 익폭에 맞췄다. 생성 모델에 들어 있던 별개 착륙장치 메시 15개를 제거했다. `Hudson1549` 씬이 외형 에셋을 지정하고, 박스의 렌더러만 끈다. 물리용 박스 충돌체 5개는 그대로 쓴다. Meshy 텍스처 작업 ID는 `01a213de-a465-75db-a096-c9755c4b8d64`이다.
+
+[해안선](Assets/Art/Hudson/HudsonCoastline.json)과 왼쪽 아래 북쪽 기준 [지도](Assets/Art/Hudson/HudsonMap.png)는 미국 Census Bureau 자료에서 같은 육지·수면 경계를 추출했다. 2024년 1:500,000 행정경계 육지에서 TIGERweb Areal Hydrography의 강·수로·호수·만·하구를 빼고, 기존 LGA 기준 좌표계로 투영한 뒤 12m로 단순화했다. 현행 지도 자료로 시각화했으며 사고 당시 해안선을 별도 복원했다는 근거는 없다. 접근·접지와 전파고도에는 기존 시나리오 판정 폴리곤을 사용한다. [Census 행정경계](https://www.census.gov/geographies/mapping-files/2024/geo/carto-boundary-file.html) · [TIGERweb 수계](https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Hydro/MapServer/1)
+
+| 변경 전후 계측 | 변경 전 | 변경 후 |
+|---|---:|---:|
+| 좌뱅크 −30°에서 카메라 우측축 Y 성분 | −0.2584 | +0.2448 |
+| 날개 폭의 화면 가로 비율 | 5.29% | 20.25% |
+| 휠 올림·내림 거리, 입력 후 각 5프레임 | 359.62 → 361.88 → 363.40m | 90.25 → 79.37 → 86.01m |
+| 상단 중앙 무풍 표시 / 풍장 차분 / 기수 회전 차분 | 0 / 0 / 0px | 6,864 / 1,011 / 220px |
+| 브롱크스 북쪽 표본의 육지 픽셀 | 14.44% | 100.00% |
+| 허드슨강 표본의 수면 픽셀 | 47.55% | 98.53% |
+| 기체 렌더 삼각형 / 충돌체 | 60 / 5 | 9,577 / 5 |
+
+Unity 창 모드 표적 PlayMode **76/76 통과**. 허드슨 완주 T14, 물리 무풍 지문 2건, 경고 검증, T33/T34 지형, T37/T38 자세계와 T59 경고 HUD를 포함한다. T38 자세계 영역 겹침은 0.00%, T59의 다른 HUD와 겹친 경고 픽셀은 0개였다. 기존 적색 T50은 이번 표적 실행 범위 밖이다. [카메라·바람 변경 전 XML](Logs/archive/hudson-playtest/baseline.xml.gz) · [외형·지도 변경 전 XML](Logs/archive/hudson-playtest/assets-baseline.xml.gz) · [통합 XML](Logs/archive/hudson-playtest/final-ui.xml.gz)
+
+화살표 회전 캡처에서 화살촉과 양쪽 날개 부근의 색 픽셀 표본은 2/14/0에서 9/21/11로 바뀌었다. 세 선을 화면 좌표의 한 화살촉에 연결해 회전 시 떨어져 보이던 모양을 수정했다. 최종 바람과 겹침 표적 시험 3/3 통과. [화살표 최종 XML](Logs/archive/hudson-playtest/arrow-final.xml.gz)
+
+경고 음성은 `ScenarioFlightAlerts`가 [§22-4의 이름](#22-4-elevenlabs-클립-목록)으로 `Resources/FlightAlerts`의 Unity AudioClip을 읽고 우선순위대로 재생한다. 설치된 실제 클립은 0개다. 클립이 비어 있으면 발동 HUD와 로그가 남는다. 20개 음성·셰이커 효과 1개는 사용자 제공 대기다.
