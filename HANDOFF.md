@@ -12,7 +12,7 @@
 > **ProjectDitch**는 US Airways 1549(A320 허드슨)와 에어캐나다 143(B767 김리) 등 실제 사고를 플레이어가 직접 조종해 비상착륙하는 게임이다. Unity 6000.3.14f1, Windows `C:\Unity\ProjectDitch`. 결과는 힘 계산에서 나오게 하고 그래픽보다 물리 정밀도를 우선한다. 기체·시나리오 데이터는 분리하고 전용 분기를 피한다.
 > **역할** — Claude는 기획·범위·원인 분석·보고서 검토·프롬프트 작성(코드 직접 접근 없음), 코덱스는 저장소 작업·계측·테스트·커밋·푸시, 사용자는 결정·승인·육안 검수. 사용자가 코딩할 필요 없이 이어받을 수 있게 한다.
 > **Git** — `codex/scenario-aircraft-verification`에서 작업한다. 최신 테스트 기준 `b904536`, `master`/`origin/master`는 `fdc0913`이고 테스트 기준보다 33커밋 뒤인 조상이다. 문서 커밋의 최신 해시는 `git rev-parse HEAD`로 확인한다. 병합은 보류를 권고하며 결정은 사용자 몫이다.
-> **현재 재실행** — 전체 PlayMode 결과 수집 중. 창 모드 그래픽 T37·T38·T59는 3/3 통과. 의도된 적색 T50은 Dubins 여유 양수인데도 B767 김리 32L·32R, 위니펙 13/31·18/36이 FAF에서 1.66~4.86km 높아 목표 밖 접지한 사례다. T50 기준과 표본을 보존한다.
+> **현재 재실행** — 2026-11-25 Unity PlayMode 145건. 배치 141 통과·1 실패·3 스킵, 창 모드 T37·T38·T59 3/3 통과, 합산 고유 144 통과·1 실패·0 스킵. 유일한 적색 T50은 Dubins 여유 양수인데도 B767 김리 32L·32R, 위니펙 13/31·18/36이 FAF에서 1.66~4.86km 높아 목표 밖 접지한 사례다. T50 기준과 표본을 보존한다.
 > **방식** — Dubins 최단경로는 FAF까지의 최소 에너지 도달성을 추정한다. FAF는 현행 A320 5,330m, B767 5,080m로 1,000ft × 기체별 최적 L/D에서 재유도했다. 허드슨 수로는 중심선·남은 길이에 따른 에너지 흡수 예산으로 평가한다. 도달·접지·정지는 별도 지표다.
 > **완료** — 항력 이중 계상·미익 AR 교정, 실좌표·진방위·이설 진입단과 1549 FDR 시작 상태 반영, B767 실비행 제원 전달, 라과디아 중심선 추종과 허드슨 T14 복구, 경고·HUD·풍장 선택, FAF 강하율 진단. 근거는 `DITCHING_REPORT.md` §§10–28.
 > **바람** — 기본 꺼짐. 무풍 궤적 26,760스텝과 황금값 136/136 비트 보존 확인. 허드슨은 B로 FDR 324°/14kt·322°/12kt 일정 수평풍을 선택한다. 김리 35,000ft는 미확인. 22번 풍장 켬의 길이 초과는 진입 에너지 문제로, 직접 표류는 증가분의 2.8~5%다.
@@ -50,12 +50,12 @@
 
 ## [3] 현재 상태
 
-- **브랜치 및 최신 비교.** `codex/scenario-aircraft-verification`의 테스트 기준은 `b9045366adee4ade5da65d17a8e3e7be58d6c6d4`, 로컬·원격 `master`는 `fdc0913d708f5dcc3bcf7a0a3ac032dcb218a3e6`다. 인수인계 작성 전 원격 작업 브랜치도 같은 테스트 기준이었다. `git rev-list --left-right --count master...b904536`는 **0 / 33**. 인수인계 문서가 추가된 현재 HEAD·원격은 `git rev-parse HEAD`, `git ls-remote --heads origin master codex/scenario-aircraft-verification`로 조회한다.
+- **브랜치 및 최신 비교.** `codex/scenario-aircraft-verification`의 테스트 기준은 `b9045366adee4ade5da65d17a8e3e7be58d6c6d4`, 로컬·원격 `master`는 `fdc0913d708f5dcc3bcf7a0a3ac032dcb218a3e6`다. `master...b904536`는 **0 / 33**이다. 이후 문서 생성 `356dfee`, 그래픽 집계 `a0017b7`와 이 최종 기록이 추가됐다. 현재 문서 커밋 자체의 해시는 `git log -1 --format=%H -- HANDOFF.md`로, 원격은 `git ls-remote --heads origin master codex/scenario-aircraft-verification`로 확인한다.
 - **병합 판단.** fast-forward 가능한 관계다. T50의 착륙 실패와 사용자 직접 플레이 검수가 남아 **지금은 master 병합 보류를 권고**한다. 알려진 적색을 명시하고도 합칠지는 사용자가 정한다.
-- **현재 전체 PlayMode 재실행.** 진행 중. 전체 배치 결과 경로는 `Logs/handoff-20261125-121932/playmode-verified.xml`이다. 앞선 시도는 XML을 남기기 전에 종료되어 합계에서 제외한다. 현재 통과·실패·스킵 수는 판정 전까지 **미확인**이다. 별도 `b904536` 체크아웃의 창 모드 실행은 T37·T38·T59 **3건 통과, 실패·스킵 0건**이다. 원본은 같은 로컬 폴더의 `graphics-audit.xml`이다.
-- **의도된 적색.** `VerificationTests.T50_AutopilotReachesPositiveDubins`의 김리 32L·32R 및 위니펙 13/31·18/36은 최소 도달 에너지는 충분하고 경로를 완료했으나, FAF에서 **1,661~4,859m** 높아 목표 밖 접지했다. T50은 하나의 테스트다. 이 네 후보를 빼거나 기준을 완화할 수 없다. BL-006이 추적한다. [보고서 §20-3, 2128줄](DITCHING_REPORT.md#L2128) · [BL-006](BACKLOG.md#L156)
+- **현재 전체 PlayMode 재실행.** 2026-11-25 13:29–14:09 KST, Unity 6000.3.14f1, 필터 없는 그래픽 장치 배치 **145건 중 141 통과·1 실패·3 스킵**. 스킵은 IMGUI 캡처가 필요했던 T37·T38·T59다. 별도 `b904536` 체크아웃의 창 모드에서 이 세 건을 모두 통과했다. 테스트 이름으로 중복 제거한 집계는 **145건 중 144 통과·1 실패·0 스킵**이다. 원본은 로컬 `Logs/handoff-20261125-121932/`의 `playmode-with-graphics.xml`과 `graphics-audit.xml`이다. 앞선 중도 종료 실행은 최종 집계에서 제외했다.
+- **의도된 적색.** 유일한 실패인 `VerificationTests.T50_AutopilotReachesPositiveDubins`의 김리 32L·32R 및 위니펙 13/31·18/36은 계획뱅크 도달성 여유가 양수이고 각 후보에서 완료한 계획이 있었지만, FAF에서 **1,661~4,859m**의 잉여 고도를 남겨 목표 밖에 접지했다. 이번 이탈 거리는 순서대로 **85,191 / 85,561 / 28,609 / 36,621m**로 기존 기록을 재현했다. T50의 네 후보와 기준을 보존하고 BL-006에서 추적한다. [보고서 §20-3, 2128줄](DITCHING_REPORT.md#L2128) · [BL-006](BACKLOG.md#L156)
 - **바람 기본 꺼짐.** 기존 플레이·무풍 황금값과 비트 단위 재현을 보존하고, 착륙 단계 검증 후 1549 기본 전환을 다시 판단한다. FDR의 두 관측을 별개 일정 수평풍 근사로 선택한다(허드슨 B 선택, R은 유지). 35,000ft 김리 바람은 **미확인**이다. [보고서 §24-6, 2317줄](DITCHING_REPORT.md#L2317) · [바람 구현](WIND_IMPLEMENTATION.md#L45)
-- **재현 명령.** 저장소 루트에서 `unity test . --mode PlayMode --editor-version 6000.3.14f1 --output Logs/<고유경로>/playmode.xml -- -nographics -logFile Logs/<고유경로>/playmode.log`. 그래픽 보완은 동일 버전 `Unity.exe`에 `-projectPath`, `-runTests -testPlatform PlayMode -testFilter '<스킵된 테스트 이름을 |로 연결>' -testResults <별도 XML> -logFile <별도 로그>`를 사용한다. 그래픽 보완에서는 `-batchmode`, `-nographics`, `-quit`를 전달하지 않는다.
+- **재현 명령.** 저장소 루트에서 결과 폴더를 만든 뒤 `unity test . --mode PlayMode --editor-version 6000.3.14f1 --timeout 7200 --output Logs/<고유경로>/playmode.xml -- -logFile Logs/<고유경로>/playmode.log`. T34 때문에 `-nographics`를 생략한다. 그래픽 보완은 동일 버전 `Unity.exe`에 `-projectPath`, `-runTests -testPlatform PlayMode -testFilter '<스킵된 테스트 이름을 |로 연결>' -testResults <별도 XML> -logFile <별도 로그>`를 사용한다. 그래픽 보완에서는 `-batchmode`, `-nographics`, `-quit`를 전달하지 않는다.
 
 ## [4] 끝난 것 (요약)
 
@@ -126,6 +126,7 @@ BL-002·BL-004는 백로그에 완료 표기가 남은 이력이며 [4]에서 �
 | 김리 실비행이 A320으로 실행 | 공식 계산은 B767, 구 하네스 실제 비행은 기본 A320이었다. 기체 제원을 전달해 T54 두 경로를 검증했다. [§17, 1837줄](DITCHING_REPORT.md#L1837) |
 | 항상 통과하거나 일부만 실행하는 검증 | T32의 이전 상수표는 예산이 197m로 틀려도 성공 문구를 출력했다. 현재 함수는 실비행으로 경계를 재지만 T32 본체는 보고용이고 황금값 비교가 수치 단언을 담당한다. T14는 목표 내 접수와 등급을 단언하고 정지는 로그로 확인한다. T46·T44는 첫 단언이 뒤 극선을 가려 독립 실행으로 나눴다. [§§20–21, 2082·2140줄](DITCHING_REPORT.md#L2082) · [T32 이력과 실측](Assets/Scripts/Scenario/RiverCapacityVerification.cs#L260) · [황금값 단언](Assets/Scripts/GoldenValues.cs#L374) |
 | 표현 계층이 물리 결함처럼 보임 | 현재 지형 메시 감기·픽셀은 T33/T34, 허드슨 씬 존재는 씬 검증, 카메라 롤은 `ChaseCamera.rollFollow`에서 확인한다. 씬 부재와 메시 결함의 최초 수정 커밋은 **미확인**이다. [지형 코드](Assets/Scripts/Scenario/TerrainField.cs#L302) · [카메라 코드](Assets/Scripts/Scenario/ChaseCamera.cs#L30) |
+| 전체 PlayMode에 `-nographics` 사용 | 2026-11-25 실행에서 T34의 `RenderTexture.Create` 실패와 에디터 접근 위반을 확인했다. 3개 IMGUI 시험은 배치에서 별도 스킵 가드가 있다. 전체 배치에 그래픽 장치를 제공하고, 스킵된 IMGUI 시험은 창 모드로 보완한다. 에디터 충돌은 개별 테스트의 일반 단언 실패와 구분한다. [T34 렌더링 경로](Assets/Tests/PlayMode/VerificationTests.cs#L806) |
 | 극선 변경으로 황금값이 이동 | BL-002 CD0 장부와 BL-004 미익 AR은 원인을 확인한 의도적 재기준화다. 옛 극선, 파생 상수, 검증을 분리 보존했다. [§§10–11, 618·773줄](DITCHING_REPORT.md#L618) |
 | 1549는 RAT 단독이었다는 가정 | NTSB는 조기 APU가 주 전원과 정상 조종법칙 유지에 기여했다고 결론 냈다. 역사 경고와 게임의 명목 지원 목록을 구분한다. [1549 경고 근거](HUDSON_1549_ALERTS.md#L5) |
 
@@ -137,4 +138,4 @@ BL-002·BL-004는 백로그에 완료 표기가 남은 이력이며 [4]에서 �
 
 ## [11] 작업 기록
 
-- 2026-11-25 12:19 KST / 코덱스 / **진행 중** — 최초 인수인계 및 진입점 작성 / 문서 생성 `356dfee`, 테스트 기준 `b904536` / 창 모드 T37·T38·T59 3/3 통과. 첫 배치는 제한 시간 문제로 종료, 전체 창 모드는 중도 종료, 독립 배치는 IL 후처리기 연결 실패. Unity CLI의 필터 없는 전체 배치 재실행 결과 경로는 `Logs/handoff-20261125-121932/playmode-verified.xml` / BL-006 A 착수 승인 대기.
+- 2026-11-25 12:19–14:10 KST / 코덱스 / **완료** — 최초 인수인계 및 AGENTS·CLAUDE 진입점 작성, 현행 Unity PlayMode 전체 재실행 / 문서 생성 `356dfee`, 창 모드 체크포인트 `a0017b7`, 테스트 코드 기준 `b904536` / 배치 141 통과·1 실패·3 스킵, 창 모드 3/3 통과, 고유 145건 중 144 통과·T50 1 실패·0 스킵 / T50 적색 유지, BL-006 A 착수 승인·음성 클립·사용자 플레이 검수 대기. 무그래픽 T34 충돌 및 재현 방법은 [9]에 기록했다.
