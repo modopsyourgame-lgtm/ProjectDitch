@@ -13,9 +13,9 @@ namespace Ditching.Scenario
         public ScenarioAsset scenarioAsset;
 
         [Header("카메라")]
-        public float cameraDistance = 320f;
-        public float cameraHeight = 160f;
-        public float cameraLookAhead = 400f;
+        public float cameraDistance = 84f;
+        public float cameraHeight = 33f;
+        public float cameraLookAhead = 12f;
 
         public ScenarioDefinition Definition { get; private set; }
         public DitchingAircraft Aircraft { get; private set; }

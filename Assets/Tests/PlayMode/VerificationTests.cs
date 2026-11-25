@@ -26,6 +26,116 @@ public class VerificationTests
         Debug.Log("[Report] " + path);
     }
 
+    [UnityTest]
+    public IEnumerator HudsonChaseBankFollowsAircraft()
+    {
+        yield return SceneManager.LoadSceneAsync("Hudson1549", LoadSceneMode.Single);
+        yield return null;
+        var runner = Object.FindFirstObjectByType<ScenarioRunner>();
+        var leftBank = Quaternion.Euler(0f, 0f, 30f);
+        var aircraft = runner.Aircraft;
+        aircraft.transform.rotation = leftBank;
+        Physics.SyncTransforms();
+        runner.Chase.SnapToTarget();
+        float bank = aircraft.RollDeg();
+        float cameraRightY = runner.Chase.transform.right.y;
+        Emit($"[Hudson bank] aircraft {bank:F2}°, camera right.y {cameraRightY:F4}");
+        Assert.Less(bank, 0f);
+        Assert.Greater(cameraRightY, 0f, "기체 왼쪽 날개가 내려가면 카메라도 왼쪽으로 뱅크한다.");
+    }
+
+    [UnityTest]
+    public IEnumerator HudsonChaseFramesAircraft()
+    {
+        yield return SceneManager.LoadSceneAsync("Hudson1549", LoadSceneMode.Single);
+        yield return null;
+        var runner = Object.FindFirstObjectByType<ScenarioRunner>();
+        var target = runner.Aircraft.transform;
+        var camera = Camera.main;
+        camera.aspect = 16f / 9f;
+        runner.Chase.SnapToTarget();
+        float halfSpan = runner.Definition.AircraftOrDefault.wingTipX;
+        Vector3 left = camera.WorldToViewportPoint(target.position - target.right * halfSpan);
+        Vector3 right = camera.WorldToViewportPoint(target.position + target.right * halfSpan);
+        float span = Vector2.Distance(left, right);
+        Emit($"[Hudson framing] aircraft spans {span:P2} of viewport width; wing center y {(left.y + right.y) * 0.5f:F3}");
+        Assert.Greater(span, 0.15f, "기본 시야에서 양쪽 날개와 동체 자세를 읽을 수 있어야 한다.");
+        Assert.That(left.y, Is.InRange(0.2f, 0.8f));
+        Assert.That(right.y, Is.InRange(0.2f, 0.8f));
+    }
+
+    [UnityTest]
+    public IEnumerator HudsonMouseWheelChangesChaseDistance()
+    {
+        yield return SceneManager.LoadSceneAsync("Hudson1549", LoadSceneMode.Single);
+        yield return null;
+        var runner = Object.FindFirstObjectByType<ScenarioRunner>();
+        var mouse = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Mouse>();
+        try
+        {
+            float InitialDistance() => Vector3.Distance(runner.Chase.transform.position, runner.Aircraft.Rb.worldCenterOfMass);
+            float initial = InitialDistance();
+            UnityEngine.InputSystem.InputSystem.QueueDeltaStateEvent(mouse.scroll, new Vector2(0f, 120f));
+            for (int i = 0; i < 5; i++) yield return null;
+            float nearer = InitialDistance();
+            UnityEngine.InputSystem.InputSystem.QueueDeltaStateEvent(mouse.scroll, new Vector2(0f, -120f));
+            for (int i = 0; i < 5; i++) yield return null;
+            float farther = InitialDistance();
+            Emit($"[Hudson zoom] initial {initial:F2} m; wheel up {nearer:F2} m; wheel down {farther:F2} m");
+            Assert.Less(nearer, initial);
+            Assert.Greater(farther, nearer);
+        }
+        finally { UnityEngine.InputSystem.InputSystem.RemoveDevice(mouse); }
+    }
+
+    [UnityTest]
+    public IEnumerator HudsonWindIndicatorTracksAircraftHeading()
+    {
+        if (Application.isBatchMode) Assert.Ignore("IMGUI requires a windowed run.");
+        yield return SceneManager.LoadSceneAsync("Hudson1549", LoadSceneMode.Single);
+        yield return null;
+        var runner = Object.FindFirstObjectByType<ScenarioRunner>();
+        var hud = Object.FindFirstObjectByType<ScenarioHud>();
+        float savedScale = Time.timeScale;
+        Time.timeScale = 0f;
+        runner.Chase.enabled = false;
+        Camera.main.cullingMask = 0;
+        int width = Screen.width, height = Screen.height;
+        try
+        {
+            hud.enabled = false;
+            yield return null; yield return new WaitForEndOfFrame();
+            var scene = GrabScreen("hudson_hud_scene.png");
+
+            hud.enabled = true;
+            yield return null; yield return new WaitForEndOfFrame();
+            var calm = GrabScreen("hudson_hud_calm.png");
+
+            runner.Aircraft.AmbientWindWorld = runner.Definition.weather.WindFor(WindMode.Primary);
+            yield return null; yield return new WaitForEndOfFrame();
+            var windy = GrabScreen("hudson_hud_wind.png");
+
+            runner.Aircraft.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
+            yield return null; yield return new WaitForEndOfFrame();
+            var turned = GrabScreen("hudson_hud_turned.png");
+
+            int calmPixels = 0, windDifference = 0, turnDifference = 0;
+            for (int y = 0; y < 74; y++)
+                for (int x = width / 2 - 52; x < width / 2 + 52; x++)
+                {
+                    int i = (height - 1 - y) * width + x;
+                    if (Diff(scene[i], calm[i]) > 0.02f) calmPixels++;
+                    if (Diff(calm[i], windy[i]) > 0.02f) windDifference++;
+                    if (Diff(windy[i], turned[i]) > 0.02f) turnDifference++;
+                }
+            Emit($"[Hudson wind HUD] calm {calmPixels}; wind change {windDifference}; heading change {turnDifference} pixels");
+            Assert.Greater(calmPixels, 0, "상단 중앙에 무풍 상태가 보인다.");
+            Assert.Greater(windDifference, 0, "바람을 적용하면 화살표와 풍속이 보인다.");
+            Assert.Greater(turnDifference, 0, "기체가 돌면 상단 화살표도 방향을 바꾼다.");
+        }
+        finally { Time.timeScale = savedScale; }
+    }
+
     [Test, Order(0)]
     public void T0_AircraftSpec()
     {

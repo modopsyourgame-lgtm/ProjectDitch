@@ -248,9 +248,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Ditching::Ditching.Scenario.ChaseCamera
   target: {fileID: 0}
   aircraft: {fileID: 0}
-  distance: 320
-  height: 160
-  lookAheadM: 400
+  distance: 84
+  height: 33
+  lookAheadM: 12
   positionLerp: 0.1
   rotationLerp: 0.14
   followHeading: 1
@@ -353,9 +353,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Ditching::Ditching.Scenario.ScenarioRunner
   scenarioAsset: {fileID: 0}
-  cameraDistance: 320
-  cameraHeight: 160
-  cameraLookAhead: 400
+  cameraDistance: 84
+  cameraHeight: 33
+  cameraLookAhead: 12
 --- !u!4 &1557397496
 Transform:
   m_ObjectHideFlags: 0

@@ -32,9 +32,10 @@ namespace Ditching.Scenario
         //   W/S, A/D, Q/E : PilotInput.Update()
         //   R             : ScenarioRunner.LateUpdate()
         // T(자동테스트)는 SceneBootstrap 에만 있고 시나리오 씬에는 없으므로 넣지 않는다.
-        const string KeyLine = "W/S 피치   A/D 롤   Q/E 요   G 기어   F 플랩   R 리셋";
+        const string KeyLine = "W/S 피치   A/D 롤   Q/E 요   G 기어   F 플랩   R 리셋   휠 줌";
 
         GUIStyle style, warn, big, hint, hintBig, alertWarning, alertCaution, alertStatus, alertList;
+        GUIStyle windLabel, windSpeed;
 
         void EnsureStyles()
         {
@@ -53,6 +54,8 @@ namespace Ditching.Scenario
             alertCaution = new GUIStyle(big);
             alertStatus = new GUIStyle(style) { alignment = TextAnchor.MiddleRight };
             alertList = new GUIStyle(style) { wordWrap = true };
+            windLabel = new GUIStyle(style) { fontSize = 14, alignment = TextAnchor.MiddleCenter };
+            windSpeed = new GUIStyle(big) { alignment = TextAnchor.MiddleCenter };
         }
 
         void OnGUI()
@@ -68,16 +71,7 @@ namespace Ditching.Scenario
             float x = Screen.width - 430f;
             GUI.Box(new Rect(x - 8f, 8f, 424f, 150f), GUIContent.none);
             float y = 14f;
-            bool windSelectable = def.weather.HasWind(WindMode.Primary);
-            float titleWidth = 420f;
-            if (windSelectable)
-            {
-                var windLabel = new GUIContent($"B · {def.weather.WindLabel(def.SelectedWind)}");
-                float windWidth = alertStatus.CalcSize(windLabel).x;
-                titleWidth = 402f - windWidth;
-                GUI.Label(new Rect(x + 410f - windWidth, y, windWidth, 22), windLabel, alertStatus);
-            }
-            GUI.Label(new Rect(x, y, titleWidth, 24), def.displayName, big);
+            GUI.Label(new Rect(x, y, 420f, 24), def.displayName, big);
             y += 26;
             // 도달반경은 에너지 고도 기준이다 (GlideRing 과 같은 식). 기하 고도를 쓰면
             // 푸고이드 상승 중 반경이 커지는데 실제 도달 능력은 줄고 있다.
@@ -137,9 +131,54 @@ namespace Ditching.Scenario
             GUI.Label(new Rect(x, y, 420, 22), $"기체 아래 : {belowName} ({KindName(kind)})", style);
             if (flightAlerts != null && !aircraft.HasTouched) DrawFlightAlerts(x, y + 24f, def.palette);
 
+            DrawWindIndicator(def);
             DrawKeyHints();
 
             if (judge != null && judge.Resolved) DrawResult(def);
+        }
+
+        void DrawWindIndicator(ScenarioDefinition def)
+        {
+            const float width = 112f;
+            float y = Screen.width >= 1000 ? 8f : 256f;
+            var panel = new Rect((Screen.width - width) * 0.5f, y, width, 68f);
+            GUI.Box(panel, GUIContent.none);
+
+            Vector3 wind = aircraft.AmbientWindWorld;
+            var horizontalWind = new Vector2(wind.x, wind.z);
+            bool windy = horizontalWind.sqrMagnitude > 0f;
+            string label = windy ? "바람" : "무풍";
+            if (def.weather.HasWind(WindMode.Primary)) label = "B · " + label;
+            GUI.Label(new Rect(panel.x, y + 1f, width, 20f), label, windLabel);
+            if (windy)
+            {
+                float heading = Mathf.Atan2(aircraft.transform.forward.x, aircraft.transform.forward.z);
+                float bearing = Mathf.Atan2(wind.x, wind.z);
+                // 화살촉은 공기가 불어가는 방향이다. 기수 방위를 화면 위쪽으로 둔다.
+                DrawArrow(new Vector2(panel.center.x, y + 32f), (bearing - heading) * Mathf.Rad2Deg,
+                    25f, def.palette.groundMarker);
+            }
+            float knots = horizontalWind.magnitude * (3600f / 1852f);
+            GUI.Label(new Rect(panel.x, y + 45f, width, 22f), $"{knots:0.#} kt", windSpeed);
+        }
+
+        static void DrawArrow(Vector2 center, float clockwiseDeg, float length, Color color)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            Matrix4x4 savedMatrix = GUI.matrix;
+            Color savedColor = GUI.color;
+            GUI.color *= color;
+            GUIUtility.RotateAroundPivot(clockwiseDeg, center);
+            GUI.DrawTexture(new Rect(center.x - 1.5f, center.y - length * 0.5f, 3f, length), Texture2D.whiteTexture);
+            var tip = new Vector2(center.x, center.y - length * 0.5f);
+            Matrix4x4 arrowMatrix = GUI.matrix;
+            GUIUtility.RotateAroundPivot(43f, tip);
+            GUI.DrawTexture(new Rect(tip.x - 1.5f, tip.y, 3f, length * 0.45f), Texture2D.whiteTexture);
+            GUI.matrix = arrowMatrix;
+            GUIUtility.RotateAroundPivot(-43f, tip);
+            GUI.DrawTexture(new Rect(tip.x - 1.5f, tip.y, 3f, length * 0.45f), Texture2D.whiteTexture);
+            GUI.matrix = savedMatrix;
+            GUI.color = savedColor;
         }
 
         void DrawFlightAlerts(float x, float y, TerrainPalette palette)
