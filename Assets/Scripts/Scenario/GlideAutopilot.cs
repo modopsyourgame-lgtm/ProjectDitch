@@ -403,6 +403,19 @@ namespace Ditching.Scenario
             SteerToGroundTrack(headingDeg + interceptDeg);
         }
 
+        internal void FollowEnergyPath(Vector2 tangent, float crossTrackM, float curvaturePerM)
+        {
+            const float gravity = 9.81f;
+            float wn = 4f / GuidanceSettlingTimeSec;
+            float speed = ac.GroundSpeed;
+            float airspeed = ac.Airspeed;
+            float bankFeedForward = Mathf.Atan2(curvaturePerM * airspeed * airspeed, gravity) * Mathf.Rad2Deg;
+            float trackError = Mathf.DeltaAngle(GroundTrackDeg, WindKinematics.Heading(tangent));
+            float bankFeedback = wn * wn / gravity * Mathf.Rad2Deg * crossTrackM +
+                2f * GuidanceDampingRatio * wn * speed / gravity * trackError;
+            ApplyBankCommand(Mathf.Clamp(bankFeedForward + bankFeedback, -maxBankDeg, maxBankDeg));
+        }
+
         /// <summary>플레어. 목표 피치를 유지하고 롤은 수평으로.</summary>
         public void Flare(float thetaCmdDeg)
         {

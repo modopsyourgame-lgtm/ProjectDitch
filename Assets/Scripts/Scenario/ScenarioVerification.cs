@@ -63,7 +63,7 @@ namespace Ditching.Scenario
         // =====================================================================
         // 검증 3 / 4 : 자동조종 도달 시험
         // =====================================================================
-        public enum ApproachEndReason { Touchdown, TimeLimit, BelowSafetyAltitude }
+        public enum ApproachEndReason { Touchdown, TimeLimit, BelowSafetyAltitude, EnergyApproachUnavailable }
 
         public struct ApproachResult
         {
@@ -112,6 +112,12 @@ namespace Ditching.Scenario
             public float firstSiteExitTimeSec, altitudeAtFirstSiteExitM;
             public float thresholdCrossTrackM, firstGuidancePlanM;
             public bool thresholdCrossed;
+            public RunwayEnergyStatus energyApproachStatus;
+            public string energyApproachReason;
+            public int energyApproachReplans;
+            public float energyFirstPlanM, energyFirstPlanLossM, energyFirstPlanArrivalM, energyApproachFlownM;
+            public float energyMinFafM, energyMaxFafM, energyAtHandoffM, energyAtLastGateM;
+            public FafApproachMeasurement energyHandoff, energyLastGate;
         }
 
         sealed class RunwayTrace
@@ -265,7 +271,7 @@ namespace Ditching.Scenario
                                                  bool? useScenarioPoseForTarget = null,
                                                  System.Action<string> runwayTrace = null,
                                                  bool separateLandingBudget = false,
-                                                 string runwayDirection = null)
+                                                 string runwayDirection = null, bool useEnergyApproach = false)
         {
             var res = new ApproachResult { siteName = site.displayName };
 
@@ -387,6 +393,28 @@ namespace Ditching.Scenario
             bool trackFinalCenterline = haveGoal && site.kind == TerrainKind.Runway && site.trackFinalCenterline;
             float stepStartTime = 0f;
 
+            RunwayEnergyGuidance energyGuidance = null;
+            float energyGlideRangeM = 0f;
+            if (useEnergyApproach)
+            {
+                res.energyApproachStatus = RunwayEnergyStatus.UnsupportedApproach;
+                res.energyApproachReason = "requires a runway FAF in calm air";
+                if (haveGoal && site.kind == TerrainKind.Runway && !windy && fafD > 0f)
+                {
+                    float runwayAfterThreshold = effLen - site.DisplacedThresholdM(goalHeadingDeg);
+                    if (runwayAfterThreshold > 0f)
+                    {
+                        float referenceTas = bestSpeedForGoal *
+                            Mathf.Sqrt(Atmosphere.Density(startAlt) / Atmosphere.Density(res.fafRequiredAltM));
+                        var planner = new RunwayEnergyPlanner(def, tf, fafXZ, landDirXZ,
+                            fafD, runwayAfterThreshold, bestLDForGoal, referenceTas);
+                        energyGuidance = new RunwayEnergyGuidance(def, planner);
+                        energyGlideRangeM = Mathf.Max(0f, planner.Energy(startAlt, ac.Airspeed)) * bestLDForGoal;
+                        res.energyApproachReason = null;
+                    }
+                }
+            }
+
             float planLengthM = goal.pathLengthM;
             if (!haveGoal || useMaximumBankForTarget)
             {
@@ -398,6 +426,7 @@ namespace Ditching.Scenario
                 planLengthM = plan.valid ? plan.TotalLength : Vector2.Distance(fromXZ0, targetXZ);
             }
             float glideRangeM = Mathf.Max(0f, heForGoal) * bestLDForGoal;
+            if (energyGuidance != null) glideRangeM = Mathf.Max(glideRangeM, energyGlideRangeM);
             res.timeLimitSec = def.ApproachTimeLimitSec(site, planLengthM,
                 haveGoal && site.kind == TerrainKind.Runway, bestSpeedForGoal, glideRangeM, decisionDelaySec);
             if (windy)
@@ -409,7 +438,8 @@ namespace Ditching.Scenario
                     Mathf.Max(planLengthM / bestSpeedForGoal + finalTime, usableGlideTime);
             }
             bool belowSafetyAltitude = false;
-            while (!ac.HasTouched && ac.SimTime < res.timeLimitSec)
+            bool energyApproachUnavailable = useEnergyApproach && energyGuidance == null;
+            while (!energyApproachUnavailable && !ac.HasTouched && ac.SimTime < res.timeLimitSec)
             {
                 Vector3 p = ac.Rb.worldCenterOfMass;
 
@@ -474,10 +504,29 @@ namespace Ditching.Scenario
                     res.speedAtDecision = ac.Airspeed;
                     res.altitudeAtDecision = ac.Altitude;
                 }
+                else if (energyGuidance != null && energyGuidance.Status != RunwayEnergyStatus.HandedOff)
+                {
+                    if (!energyGuidance.Steer(ap, ac))
+                    {
+                        energyApproachUnavailable = true;
+                        break;
+                    }
+                    mode = "EnergyApproach";
+                    if (energyGuidance.Status == RunwayEnergyStatus.HandedOff)
+                    {
+                        ap.SteerFinal(targetXZ, goalHeadingDeg, true);
+                        mode = "FinalCenterline";
+                    }
+                }
                 else if (flareAtEnd && ac.LowestPointAltitude() <= flareAltitude)
                 {
                     ap.Flare(10f);
                     mode = "Flare";
+                }
+                else if (energyGuidance != null)
+                {
+                    ap.SteerFinal(targetXZ, goalHeadingDeg, true);
+                    mode = "FinalCenterline";
                 }
                 else if (!float.IsNaN(lockedHeading))
                 {
@@ -601,9 +650,30 @@ namespace Ditching.Scenario
             res.travelledKm = Vector3.Distance(new Vector3(start.x, 0, start.z), new Vector3(touch.x, 0, touch.z)) / 1000f;
             res.flownPathLengthM = flownLen;
             res.touched = ac.HasTouched;
+            if (useEnergyApproach && !res.touched) res.reached = false;
             res.flightSteps = r.steps;
             res.endReason = res.touched ? ApproachEndReason.Touchdown
+                : energyApproachUnavailable ? ApproachEndReason.EnergyApproachUnavailable
                 : belowSafetyAltitude ? ApproachEndReason.BelowSafetyAltitude : ApproachEndReason.TimeLimit;
+            if (energyGuidance != null)
+            {
+                bool endedBeforeHandoff = energyGuidance.Status == RunwayEnergyStatus.Following;
+                res.energyApproachStatus = endedBeforeHandoff
+                    ? RunwayEnergyStatus.EndedBeforeHandoff : energyGuidance.Status;
+                res.energyApproachReason = endedBeforeHandoff
+                    ? res.endReason.ToString() : energyGuidance.Reason;
+                res.energyApproachReplans = energyGuidance.Replans;
+                res.energyFirstPlanM = energyGuidance.FirstPlanLengthM;
+                res.energyFirstPlanLossM = energyGuidance.FirstPlanLossM;
+                res.energyFirstPlanArrivalM = energyGuidance.FirstPlanArrivalEnergyM;
+                res.energyApproachFlownM = energyGuidance.FlownDistanceM;
+                res.energyMinFafM = energyGuidance.MinimumEnergyM;
+                res.energyMaxFafM = energyGuidance.MaximumEnergyM;
+                res.energyAtHandoffM = energyGuidance.HandoffEnergyM;
+                res.energyAtLastGateM = energyGuidance.LastGateEnergyM;
+                res.energyHandoff = energyGuidance.Handoff;
+                res.energyLastGate = energyGuidance.LastGate;
+            }
             if (res.endReason == ApproachEndReason.TimeLimit)
                 Debug.Log($"[접근 종료] {site.displayName}: 시간 상한 도달 ({res.flightTime:F3}/{res.timeLimitSec:F3}s, {res.flightSteps} 스텝), 미접지");
             if (tracking != null)
