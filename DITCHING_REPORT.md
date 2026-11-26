@@ -2709,3 +2709,46 @@ E를 놓고 0.50초 후 러더는 여전히 +2.50°였고, 기체 요 각속도�
 ### 검증
 
 별도 Unity 6000.3.14f1 작업 폴더에서 변경 전 표적 시험 8건 중 조작 검증 2건이 실패했고, 계측 6건을 완료했다. 변경 후 창 모드 16/16 통과. 추적 카메라·휠·풍향 HUD, T38·T59 겹침 검증 0%, 무풍 궤적 지문 2건을 포함한다. 통합 실행에서 앞선 HUD 시험의 기체가 같은 위치에 남아 첫 계측과 충돌할 수 있어 계측 기체와 기존 씬 충돌체를 시험에서 분리했다. 독립 실행과 통합 실행의 요·롤·풍장 계측 30행이 일치했다. [변경 전 XML](Logs/archive/hudson-controls/input-baseline.xml.gz) · [최종 XML](Logs/archive/hudson-controls/final-ui.xml.gz)
+
+## 33. A320 요 감쇠와 허드슨 Q/E 해제 응답 (2026-11-26)
+
+**판정.** 허드슨의 최대 러더 명령 25°는 해당 속도대에서 공개된 A320 정상 러더 이동 한계를 넘는다. 실제 정상 조종법칙이 제공하는 능동 요 감쇠도 현재 모델에 없다. 두 차이는 반동을 키울 수 있다. 같은 입력 조건에서 실기와 게임을 대조할 공개 A320-214 응답이 확인되지 않아, 게임의 반대편 기수 편차가 실기보다 몇 도 큰지는 **미확인**이다.
+
+### 실기 설계와 시험 자료
+
+- Airbus는 A320 계열 기계식 러더의 조종사 입력 경로와 전기식 요 감쇠·선회 조화 보정을 구분한다. 정상 조종법칙의 자동 감쇠는 수동 비행에도 적용된다. 공식 A320-216 사고조사 보고서는 ELAC가 요 명령을 계산하고 FAC가 러더 액추에이터로 전달하는 경로를 설명한다. §1.6.5.5의 A320 한계 도표는 160kt부터 25°를 줄여 380kt에서 3.4°에 이른다. 이 도표는 속도 의존성과 25° 고정 입력의 불일치를 확인하는 데 사용했다. 사고형 A320-214의 중간 속도별 수치표와 정상법칙의 감쇠 이득·필터는 확보하지 못했다. [Airbus Use of Rudder](https://safetyfirst.airbus.com/use-of-rudder/?airbus-iframe=true&airbus-post=2049) · [NTSB 공개 US Airways Airbus FCOM](https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=.PDF&FileName=Operations%2FHuman+Performance+2X+-+Attachment+23%3A+Airbus+FCOM+1+Flight+Control+Normal+Law-Master.PDF&ID=40313401) · [KNKT PK-AXC 보고서 §§1.6.5.1·1.6.5.5–6](https://bea.aero/fileadmin/uploads/tx_elydbrapports/Final_Report_PK-AXC-reduite.pdf)
+- Airbus 연구진의 ICAS 2006 논문 Fig. 4에는 실비행 더치롤 자료가 있다. 공개 그림은 스포일러 펄스 시험이고 해당 기체 세부 형식 및 감쇠 상태를 A320-214 러더 해제 시험과 일치시킬 근거가 없다. TSB A08W0007에 공개된 250 KCAS의 최대 8.3°는 A319 값이다. KNKT 보고서의 ±5° 설명은 저하된 조종법칙 문맥의 감쇠 권한이며, 정상법칙의 이득이나 기수 반동 각도를 주지 않는다. [ICAS Fig. 4](https://www.icas.org/icas_archive/ICAS2006/PAPERS/092.PDF) · [TSB A08W0007 §Rudder Control System](https://www.tsb.gc.ca/eng/rapports-reports/aviation/2008/a08w0007/a08w0007.html) · [KNKT §1.6.5.2](https://bea.aero/fileadmin/uploads/tx_elydbrapports/Final_Report_PK-AXC-reduite.pdf)
+- CS 25.181(b)는 조종 입력을 놓은 상태에서 횡방향·방향 진동이 감쇠해야 한다고 요구한다. FAA AC 25-7D §7.4.2.2는 대표 비행시험으로 러더 더블릿을 설명한다. EASA CS-FSTD(A)의 러더 응답 허용차는 기준 자료와 시뮬레이터 사이의 차이에 적용하므로, 그 숫자로 이 게임의 4° 반동을 판정할 수 없다. [EASA CS 25.181](https://www.easa.europa.eu/en/document-library/easy-access-rules/online-publications/easy-access-rules-large-aeroplanes-cs-25?page=9) · [FAA AC 25-7D §7.4](https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_25-7D.pdf) · [EASA CS-FSTD(A) Appendix 1, 2.c.(6)–(7)](https://www.easa.europa.eu/en/downloads/46529/en)
+
+### 사고기 N106US의 FDR 대조
+
+10B 원본 CSV에서 채널별 빈 셀을 제외하고 `EST`를 그대로 사용했다. 시간 구간은 시작 포함·끝 제외이고, 각 채널에서 동시 표본으로 보간하지 않고 최대 절댓값을 직접 셌다. 러더 조종면·페달은 0.5초, 자기 기수는 1초 간격으로 기록됐고, 독립적인 기체축 요 각속도 채널은 없다. 페달 각도와 실제 조종면 각도는 별도였다. [FDR 10A 표 1·도표 9](https://data.ntsb.gov/Docket/Document/docBLOB?ID=40312608) · [FDR 10B ZIP](https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=zip&FileName=Flight+Data+Recorder+10B+-+Attachment+1+-+Tabular+Data-Master&ID=40311997) · [성능 그룹 Fig. 14](https://data.ntsb.gov/Docket/Document/docBLOB?ID=40322563)
+
+| EST 구간 | 채널별 유효 표본 수 | 실제 러더 최대 절댓값 | 페달 최대 절댓값 |
+|---|---:|---:|---:|
+| 15:27:11–15:27:31 | 각 40 | 0.79° | 0.62° |
+| 15:27:11–15:29:48, 첫 슬랫 전개 전 | 각 314 | 3.08° | 2.46° |
+| 15:27:11–15:30:43, 마지막 접수 무렵까지 | 각 424 | 4.57° | 5.10° |
+
+시작 20초 두 요 감쇠 고장 채널은 각 40개 모두 `Not Fault`였다. 전체 구간에서 1번의 `Fault` 표본은 15:28:50.803·15:28:51.303 두 개, 2번은 0개였다. 간헐 플래그로 감쇠 명령의 크기나 정확한 활성 전환을 복원할 수 없다. NTSB 결론 14는 조기 APU 기동이 정상 조종법칙 유지에 기여했다고 설명한다. FDR에는 게임처럼 실제 러더를 25°로 4초간 지령한 뒤 놓는 구간이 없으므로 위 최대 편향은 사고 당시 입력 규모의 대조 자료다. [NTSB 결론 14](https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR1003.pdf) · [FDR 원본](https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=zip&FileName=Flight+Data+Recorder+10B+-+Attachment+1+-+Tabular+Data-Master&ID=40311997)
+
+### 물리 변경 없이 입력 크기만 비교
+
+같은 허드슨 무풍 시작 상태와 최적 활공 트림에서 실제 물리 스텝을 사용했다. 피치·롤 입력은 0이다. `yawInput`에 목표 편향을 현행 25°로 나눈 값을 주고, 200스텝(4초) 뒤에 0으로 바꿨다. 다른 입력 크기로 쓴 0.79°는 충돌 직후 20초의 실제 러더 최대 절댓값이다. 4초간 일정한 0.79°는 크기만 대조하기 위한 **가상 입력**이다. 두 경우 모두 20ms마다 13초까지 계측했고, 합계 1,302행이다. 표의 기수는 시작 방위 대비다. [모델 시계열 CSV](Logs/archive/a320-yaw/model-rudder-pulses.csv.gz)
+
+| 모델 계측 | 25° 명령 | 0.79° 명령 |
+|---|---:|---:|
+| 실제 조종면이 목표에 처음 도달한 시각 / 속도(EAS) | 0.56초 / 217.93kt | 0.02초 / 219.36kt |
+| 해제 직전 실제 러더 / 속도(EAS) | 25.00° / 207.58kt | 0.79° / 211.04kt |
+| 해제 직전 기수 | +9.10° | +0.28° |
+| 해제 후 실제 러더 중립까지 | 0.56초 | 0.02초 |
+| 해제 이후 첫 반대편 기수 극값 / 해제로부터 시각 | −4.71° / 2.34초 | −0.17° / 2.04초 |
+
+앞선 §32의 −3.98°는 해제 2초 시점이다. 더 촘촘한 표본으로 첫 극값은 −4.71°였다. 이때 지상 진행 방향은 시작 대비 +0.36°였다. 따라서 반동은 기체 방향에서 크게 나타났고, 입력 규모만 줄일 때 모델에서도 반동이 작아졌다. 이 비교는 실제 A320이 −0.17°만 튄다는 진술이나 감쇠 계수의 식별로 쓸 수 없다. 속도는 모델 대기에서 산출한 EAS이며 FDR IAS·실기 CAS 스케줄과 구분한다. 약 208~218kt EAS에서 25°가 계속 적용된다는 결과는 이 시험 속도대가 A320의 25° 저속 구간과 맞지 않는다는 판단을 뒷받침한다.
+
+### 승인 전 검토할 변경 위치
+
+1. **러더 이동 제한을 먼저 분리한다.** `AircraftSpec.cs`의 `rudderAuthorityDeg`는 현재 속도와 무관한 최대치다. A320ceo에 적용할 출처 있는 CAS별 이동 한계를 기체 데이터로 두고, `DitchingAircraft.cs`의 `UpdateActuators()`에서 러더 목표에 적용하는 게 첫 변경 후보다. 모터 속도 한계와 공력 계산은 현행 경로를 사용한다. 160·380kt 사이의 곡선을 직선으로 채우거나 A319의 8.3°·고장법칙의 ±5°를 가져오면 근거가 달라진다. 실제 자료와 일치하는 입력 조건부터 만들면 반동에서 러더 입력 크기의 효과를 가를 수 있다.
+2. **감쇠는 별도 변경으로 다룬다.** `ApplyAerodynamics()`는 각 패널의 `GetPointVelocity()`에서 회전 성분을 읽으므로 수동 공력의 복원·감쇠가 이미 있다. `UpdateActuators()`는 페달 지령과 편향 속도만 처리하며, `HudsonScenario.cs`의 정상법칙 설정은 경고 가용성에 쓰인다. 향후 실기 자료가 확보되면 정상 전원·FAC/조종법칙 가용성을 기체·시나리오 데이터로 두고, 러더 목표에 능동 보정을 합성하는 위치를 `UpdateActuators()`에서 검토한다. 기준 자료는 CAS·형상·중량·CG와 감쇠 상태가 명시된 A320-214 실기 또는 검증 가능한 기준 시계열이어야 한다. 같은 러더 입력에서 조종면 각도, 기체축 요율, 횡슬립, 뱅크, 첫 반대편 극값과 감쇠 시간을 대조한다. 감쇠 이득·필터·한계는 미확인 상태로 보류한다.
+
+Unity 6000.3.14f1 별도 작업 폴더에서 읽기용 계측 두 경우를 완료했다. FDR ZIP SHA-256은 `25bba32b9ea537e4eee18b7d0747113caefd0d0a6ecba97a987888eb516bf9f9`다. 이번 커밋은 문서와 계측 시계열로 구성된다.
