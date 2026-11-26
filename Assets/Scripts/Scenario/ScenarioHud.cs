@@ -34,7 +34,7 @@ namespace Ditching.Scenario
         //   W/S, A/D, Q/E : PilotInput.Update()
         //   R             : ScenarioRunner.LateUpdate()
         // T(자동테스트)는 SceneBootstrap 에만 있고 시나리오 씬에는 없으므로 넣지 않는다.
-        const string KeyLine = "W/S 피치   A/D 롤   Q/E 요   G 기어   F 플랩   R 리셋   휠 줌";
+        const string KeyLine = "W 기수↓   S 기수↑   A/D 선회   Q/E 요   G 기어   F 플랩   R 리셋   휠 줌   우클릭+드래그 시점";
 
         GUIStyle style, warn, big, hint, hintBig, alertWarning, alertCaution, alertStatus, alertList;
         GUIStyle windLabel, windSpeed, mapLabel;

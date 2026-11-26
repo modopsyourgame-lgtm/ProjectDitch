@@ -5,6 +5,8 @@ using Ditching.Scenario;
 using NUnit.Framework;
 using UnityEngine;
 using System.Collections;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
@@ -87,6 +89,192 @@ public class VerificationTests
         }
         finally { UnityEngine.InputSystem.InputSystem.RemoveDevice(mouse); }
     }
+
+    [UnityTest]
+    public IEnumerator HudsonRightDragOrbitsAircraftAndReturnsOnRelease()
+    {
+        yield return SceneManager.LoadSceneAsync("Hudson1549", LoadSceneMode.Single);
+        yield return null;
+        var runner = Object.FindFirstObjectByType<ScenarioRunner>();
+        var camera = Camera.main;
+        var mouse = InputSystem.AddDevice<Mouse>();
+        var savedUpdateMode = InputSystem.settings.updateMode;
+        var savedBackground = InputSystem.settings.backgroundBehavior;
+        InputSystem.settings.updateMode = InputSettings.UpdateMode.ProcessEventsManually;
+        InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+        InputSystem.EnableDevice(mouse);
+        var cameraFrame = typeof(ChaseCamera).GetMethod("LateUpdate",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        try
+        {
+            runner.Chase.SnapToTarget();
+            Vector3 focus = runner.Aircraft.Rb.worldCenterOfMass;
+            Vector3 Offset() => camera.transform.position - focus;
+            Vector3 initial = Offset();
+            Vector3 framed = camera.WorldToViewportPoint(focus);
+
+            Frame(0, new Vector2(320f, 90f));
+            float idleMovement = Vector3.Distance(Offset(), initial);
+
+            Frame(2, Vector2.zero); // MouseState bit 1 is the right button.
+            float pressMovement = Vector3.Distance(Offset(), initial);
+
+            Frame(2, new Vector2(320f, 90f));
+            Vector3 orbit = Offset();
+            float sideAngle = Vector3.Angle(Vector3.ProjectOnPlane(initial, Vector3.up),
+                Vector3.ProjectOnPlane(orbit, Vector3.up));
+            float elevationChange = Mathf.Asin(orbit.normalized.y) - Mathf.Asin(initial.normalized.y);
+            float focusShift = Vector2.Distance(framed, camera.WorldToViewportPoint(focus));
+
+            Frame(0, Vector2.zero);
+            for (int i = 0; i < 72; i++) cameraFrame.Invoke(runner.Chase, null);
+            float returnError = Vector3.Distance(Offset(), initial);
+            Emit($"[Hudson orbit] idle {idleMovement:F3}m press {pressMovement:F3}m side {sideAngle:F2}° " +
+                $"elevation {elevationChange * Mathf.Rad2Deg:F2}° focus drift {focusShift:F4} " +
+                $"return error {returnError:F3}m");
+
+            Assert.Less(idleMovement, 0.1f);
+            Assert.Less(pressMovement, 0.1f);
+            Assert.Greater(sideAngle, 70f);
+            Assert.Greater(Mathf.Abs(elevationChange * Mathf.Rad2Deg), 10f);
+            Assert.Less(focusShift, 0.01f);
+            Assert.Less(returnError, 0.25f);
+        }
+        finally
+        {
+            InputSystem.RemoveDevice(mouse);
+            InputSystem.settings.updateMode = savedUpdateMode;
+            InputSystem.settings.backgroundBehavior = savedBackground;
+        }
+
+        void Frame(ushort buttons, Vector2 delta)
+        {
+            InputSystem.QueueStateEvent(mouse, new MouseState { buttons = buttons, delta = delta });
+            InputSystem.Update();
+            mouse.MakeCurrent();
+            Assert.AreEqual(buttons != 0, mouse.rightButton.isPressed);
+            Assert.AreEqual(delta, mouse.delta.ReadValue());
+            // 캡처가 없는 에디터 업데이트가 가상 장치 상태를 덮기 전에 실제 카메라 프레임을 실행한다.
+            cameraFrame.Invoke(runner.Chase, null);
+        }
+    }
+
+    [UnityTest]
+    public IEnumerator HudsonPitchKeysUseWDownAndSUp()
+    {
+        yield return SceneManager.LoadSceneAsync("Hudson1549", LoadSceneMode.Single);
+        yield return null;
+        var aircraft = Object.FindFirstObjectByType<ScenarioRunner>().Aircraft;
+        var keyboard = InputSystem.AddDevice<Keyboard>();
+        var savedUpdateMode = InputSystem.settings.updateMode;
+        var savedBackground = InputSystem.settings.backgroundBehavior;
+        InputSystem.settings.updateMode = InputSettings.UpdateMode.ProcessEventsManually;
+        InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+        InputSystem.EnableDevice(keyboard);
+        var pilot = aircraft.GetComponent<PilotInput>();
+        var pilotFrame = typeof(PilotInput).GetMethod("Update",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        try
+        {
+            float w = Press(Key.W);
+            float s = Press(Key.S);
+            float both = Press(Key.W, Key.S);
+            Emit($"[Hudson pitch input] W {w:+0;-0;0}, S {s:+0;-0;0}, W+S {both:+0;-0;0}");
+            Assert.AreEqual(-1f, w);
+            Assert.AreEqual(1f, s);
+            Assert.AreEqual(0f, both);
+        }
+        finally
+        {
+            InputSystem.RemoveDevice(keyboard);
+            InputSystem.settings.updateMode = savedUpdateMode;
+            InputSystem.settings.backgroundBehavior = savedBackground;
+        }
+
+        float Press(params Key[] keys)
+        {
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(keys));
+            InputSystem.Update();
+            keyboard.MakeCurrent();
+            Assert.IsTrue(keyboard[keys[0]].isPressed, "가상 키 이벤트가 먼저 입력 장치에 도달해야 한다.");
+            pilotFrame.Invoke(pilot, null);
+            return aircraft.pitchInput;
+        }
+    }
+
+    [TestCase(-1f, 0f)]
+    [TestCase(1f, 0f)]
+    [TestCase(0f, 1f)]
+    public void HudsonManualControlResponse(float yaw, float roll)
+    {
+        using var physics = DitchSimHarness.ScriptedPhysicsScope.Begin();
+        var scenario = HudsonScenario.Create();
+        var aircraft = CreateHudsonMeasurementAircraft(scenario);
+        try
+        {
+            aircraft.EnsureGlidePolar();
+            aircraft.elevatorTrimDeg = aircraft.BestGlideTrimDeg;
+            var result = new RunResult();
+            float heading0 = Heading(aircraft.transform.forward);
+            float track0 = Heading(aircraft.Rb.linearVelocity);
+            aircraft.yawInput = yaw;
+            aircraft.rollInput = roll;
+            for (int step = 1; step <= 400; step++)
+            {
+                // 롤은 1초만 넣어 약 25도까지 뱅크하고, 러더는 4초 유지 후 중립으로 둔다.
+                if (step == (yaw == 0f ? 51 : 201)) aircraft.yawInput = aircraft.rollInput = 0f;
+                Assert.IsTrue(DitchSimHarness.Step(aircraft, result));
+                if (step is 25 or 50 or 100 or 200 or 225 or 250 or 300 or 400)
+                {
+                    float nose = Mathf.DeltaAngle(heading0, Heading(aircraft.transform.forward));
+                    float track = Mathf.DeltaAngle(track0, Heading(aircraft.Rb.linearVelocity));
+                    Vector3 bodyRate = aircraft.transform.InverseTransformDirection(aircraft.Rb.angularVelocity);
+                    Emit($"[Hudson control] yaw={yaw:+0;-0;0} roll={roll:+0;-0;0} t={aircraft.SimTime:F2}s " +
+                        $"nose={nose:+0.00;-0.00;0}° track={track:+0.00;-0.00;0}° bank={aircraft.RollDeg():F2}° " +
+                        $"rudder={aircraft.RudderDeg:F2}° body yaw rate={bodyRate.y * Mathf.Rad2Deg:F2}°/s");
+                }
+            }
+        }
+        finally { DitchSimHarness.Destroy(aircraft); }
+    }
+
+    [TestCase(WindMode.Off)]
+    [TestCase(WindMode.Primary)]
+    [TestCase(WindMode.Secondary)]
+    public void HudsonManualWindComparison(WindMode mode)
+    {
+        using var physics = DitchSimHarness.ScriptedPhysicsScope.Begin();
+        var scenario = HudsonScenario.Create();
+        scenario.SelectedWind = mode;
+        var aircraft = CreateHudsonMeasurementAircraft(scenario);
+        try
+        {
+            aircraft.EnsureGlidePolar();
+            aircraft.elevatorTrimDeg = aircraft.BestGlideTrimDeg;
+            Vector3 start = aircraft.Rb.position;
+            Emit($"[Hudson wind flight] {mode} at start TAS={aircraft.Airspeed * 3600f / 1852f:F2}kt " +
+                $"GS={aircraft.GroundSpeed * 3600f / 1852f:F2}kt track={Heading(aircraft.Rb.linearVelocity):F2}°");
+            var result = new RunResult();
+            for (int step = 0; step < 750; step++) Assert.IsTrue(DitchSimHarness.Step(aircraft, result));
+            Vector3 movement = aircraft.Rb.position - start;
+            Emit($"[Hudson wind flight] {mode} t={aircraft.SimTime:F2}s east={movement.x:F2}m north={movement.z:F2}m " +
+                $"TAS={aircraft.Airspeed * 3600f / 1852f:F2}kt GS={aircraft.GroundSpeed * 3600f / 1852f:F2}kt");
+        }
+        finally { DitchSimHarness.Destroy(aircraft); }
+    }
+
+    static DitchingAircraft CreateHudsonMeasurementAircraft(ScenarioDefinition scenario)
+    {
+        // 창 모드에서는 앞선 HUD 검증이 같은 좌표에 플레이 기체를 남길 수 있다.
+        var existing = Object.FindObjectsByType<Collider>(FindObjectsSortMode.None);
+        var aircraft = DitchSimHarness.CreateScenario(scenario);
+        foreach (var probeCollider in aircraft.GetComponentsInChildren<Collider>())
+            foreach (var sceneCollider in existing)
+                if (sceneCollider.enabled) Physics.IgnoreCollision(probeCollider, sceneCollider);
+        return aircraft;
+    }
+
+    static float Heading(Vector3 direction) => Mathf.Repeat(Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg, 360f);
 
     [UnityTest]
     public IEnumerator HudsonWindIndicatorTracksAircraftHeading()

@@ -101,7 +101,7 @@ namespace Ditching
 
             if (showKeyHints)
                 GUI.Label(new Rect(8, Screen.height - 26, 700, 22),
-                    "W/S 피치   A/D 롤   Q/E 요   R 리셋   T 자동테스트", style);
+                    "W 기수↓   S 기수↑   A/D 선회   Q/E 요   R 리셋   T 자동테스트", style);
         }
     }
 }
