@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 namespace Ditching
 {
     /// <summary>
-    /// Pitch = W/S, Roll = A/D, Yaw = Q/E.
+    /// Pitch = W (기수 하강) / S (기수 상승), Roll = A/D, Yaw = Q/E.
     /// 이 프로젝트는 activeInputHandler=1 (New Input System 전용) 이므로 Keyboard.current 를 쓴다.
     /// </summary>
     public class PilotInput : MonoBehaviour
@@ -29,8 +29,8 @@ namespace Ditching
             var kb = Keyboard.current;
             if (kb != null)
             {
-                if (kb.wKey.isPressed) tp += 1f;
-                if (kb.sKey.isPressed) tp -= 1f;
+                if (kb.wKey.isPressed) tp -= 1f;
+                if (kb.sKey.isPressed) tp += 1f;
                 if (kb.dKey.isPressed) tr += 1f;
                 if (kb.aKey.isPressed) tr -= 1f;
                 if (kb.eKey.isPressed) ty += 1f;

@@ -39,6 +39,14 @@ namespace Ditching.Scenario
         Vector3 offset;
         float zoom = 1f;
 
+        const float OrbitDegreesPerPixel = 0.28f;
+        const float MaxOrbitElevation = 75f;
+        bool orbiting;
+        bool ownsCursorLock;
+        CursorLockMode previousCursorLock;
+        float orbitAzimuth, orbitElevation, orbitBaseRadius;
+        Quaternion orbitFraming;
+
         void Awake()
         {
             cam = GetComponent<Camera>();
@@ -49,17 +57,26 @@ namespace Ditching.Scenario
         {
             if (target == null) return;
 
-            float scroll = Mouse.current?.scroll.ReadValue().y ?? 0f;
+            var mouse = Mouse.current;
+            float previousZoom = zoom;
+            float scroll = mouse?.scroll.ReadValue().y ?? 0f;
             if (InputSystem.settings.scrollDeltaBehavior == InputSettings.ScrollDeltaBehavior.KeepPlatformSpecificInputRange &&
                 Application.platform is RuntimePlatform.WindowsEditor or RuntimePlatform.WindowsPlayer)
                 scroll /= 120f;
             zoom = Mathf.Clamp(zoom * Mathf.Exp(-0.18f * Mathf.Clamp(scroll, -4f, 4f)), 0.58f, 3.5f);
-            PlaceCamera(false);
+            PlaceCamera(false, mouse, previousZoom);
         }
 
-        public void SnapToTarget() => PlaceCamera(true);
+        public void SnapToTarget() => PlaceCamera(true, null, zoom);
 
-        void PlaceCamera(bool snap)
+        void OnDisable() => EndOrbit();
+
+        void OnApplicationFocus(bool focused)
+        {
+            if (!focused) EndOrbit();
+        }
+
+        void PlaceCamera(bool snap, Mouse mouse, float previousZoom)
         {
             if (target == null) return;
             cam.fieldOfView = fieldOfView;
@@ -74,6 +91,13 @@ namespace Ditching.Scenario
 
             // 기체의 월드 이동은 즉시 따르고, 기체 기준 카메라 오프셋만 보간한다.
             Vector3 desiredOffset = (-fwd * distance + Vector3.up * height) * zoom;
+            if (mouse?.rightButton.isPressed == true)
+            {
+                PlaceOrbit(mouse, focus, fwd, desiredOffset, previousZoom);
+                return;
+            }
+
+            EndOrbit();
             offset = snap ? desiredOffset : Vector3.Slerp(offset, desiredOffset, positionLerp);
             transform.position = focus + offset;
 
@@ -83,6 +107,47 @@ namespace Ditching.Scenario
             float roll = aircraft != null ? -aircraft.RollDeg() * rollFollow : 0f;
             Quaternion desiredRotation = level * Quaternion.AngleAxis(roll, Vector3.forward);
             transform.rotation = snap ? desiredRotation : Quaternion.Slerp(transform.rotation, desiredRotation, rotationLerp);
+        }
+
+        void PlaceOrbit(Mouse mouse, Vector3 focus, Vector3 heading, Vector3 chaseOffset, float previousZoom)
+        {
+            bool starting = !orbiting;
+            if (starting)
+            {
+                Vector3 initial = offset.sqrMagnitude > 0f ? offset : chaseOffset;
+                Vector3 horizontal = Vector3.ProjectOnPlane(initial, Vector3.up);
+                orbitAzimuth = Vector3.SignedAngle(-heading, horizontal, Vector3.up);
+                orbitElevation = Mathf.Atan2(initial.y, horizontal.magnitude) * Mathf.Rad2Deg;
+                orbitBaseRadius = initial.magnitude / previousZoom;
+                // 처음 우클릭할 때 기체가 있던 화면 위치를 공전 중에도 유지한다.
+                orbitFraming = Quaternion.Inverse(Quaternion.LookRotation(-initial, Vector3.up)) * transform.rotation;
+                orbiting = true;
+                if (!Application.isBatchMode && Application.isFocused)
+                {
+                    previousCursorLock = Cursor.lockState;
+                    Cursor.lockState = CursorLockMode.Locked;
+                    ownsCursorLock = true;
+                }
+            }
+
+            Vector2 delta = starting ? Vector2.zero : mouse.delta.ReadValue();
+            orbitAzimuth = Mathf.Repeat(orbitAzimuth - delta.x * OrbitDegreesPerPixel, 360f);
+            orbitElevation = Mathf.Clamp(orbitElevation + delta.y * OrbitDegreesPerPixel,
+                -MaxOrbitElevation, MaxOrbitElevation);
+
+            float elevation = orbitElevation * Mathf.Deg2Rad;
+            Vector3 outward = Quaternion.AngleAxis(orbitAzimuth, Vector3.up) * -heading;
+            offset = (outward * Mathf.Cos(elevation) + Vector3.up * Mathf.Sin(elevation)) * (orbitBaseRadius * zoom);
+            transform.SetPositionAndRotation(focus + offset,
+                Quaternion.LookRotation(-offset, Vector3.up) * orbitFraming);
+        }
+
+        void EndOrbit()
+        {
+            orbiting = false;
+            if (!ownsCursorLock) return;
+            if (Cursor.lockState == CursorLockMode.Locked) Cursor.lockState = previousCursorLock;
+            ownsCursorLock = false;
         }
     }
 }
