@@ -71,7 +71,7 @@
 | 지형 메시 감기 수정의 범위 | `Triangulate()`가 (x,z) CCW로 정규화해 법선이 −Y가 되고 수평 메시 13개가 배면 컬링됐다. **삼각형 인덱스만 뒤집고 정점 순서는 건드리지 않았다** — `TryGetStripCenterline`이 `PolygonBuilder.Strip`의 정점 순서에 의존하므로 792.7m 흡수 예산이 조용히 바뀔 수 있었다. 표시 결함을 고칠 때 그 자료를 읽는 계산이 있는지 본다. 픽셀 감사 결과 육지 상단 0.00% → 64.61%다. |
 | 없는 씬을 플레이하고 있었음 | `SetupScenarioScene()`이 아무도 누르지 않는 `[MenuItem]`이어서 `Hudson1549.unity`가 존재하지 않았고 사용자는 몇 주간 `Ditching.unity`를 조종했다. `-executeMethod`로 생성했고 T29가 파일을 디스크에서 불러 확인한다. 사람 확인을 요청할 때는 그 자산이 실제로 있는지 먼저 본다. |
 | 카메라가 롤을 따르지 않음 | `Quaternion.LookRotation(..., Vector3.up)`이 어떤 뱅크에서도 수평선을 수평으로 유지해 "몇 초 만에 뒤집힌다"는 체감의 직접 원인이었다. 시선축을 중심으로 월드 업을 회전시켜 `rollFollow = 0.5`를 넣었다. Slerp는 피치에서 롤 아닌 성분을 섞으므로 쓰지 않는다. |
-| 저장소와 작업 위치 | 몇 달간 Git 저장소 자체가 없었고 초기화 커밋은 `a1c9cde`다. 코덱스가 다른 폴더(ProjectCargo)에서 열린 적이 있는데 양쪽 `git log`로 작업이 ProjectDitch에 들어간 것을 확인했다 — Git이 있어서 확인이 가능했다. 작업 시작 전 `git -C C:\Unity\ProjectDitch rev-parse --show-toplevel`과 브랜치를 확인한다. |
+| 저장소와 작업 위치 | 몇 달간 Git 저장소 자체가 없었고 초기화 커밋은 `a1c9cde`다. 코덱스가 다른 폴더(ProjectCargo)에서 열린 적이 있는데 양쪽 `git log`로 작업이 ProjectDitch에 들어간 것을 확인했다 — Git이 있어서 확인이 가능했다. 작업 시작 전 `git -C D:\Unity\ProjectDitch rev-parse --show-toplevel`과 브랜치를 확인한다. |
 
 ## 블록 9 — [11] 맨 위
 
