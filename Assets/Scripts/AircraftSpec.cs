@@ -107,6 +107,8 @@ namespace Ditching
         public float elevatorAuthorityDeg = 20f;
         public float aileronAuthorityDeg = 16f;
         public float rudderAuthorityDeg = 25f;
+        [Tooltip("정상 러더 이동 한계. 오름차순 x=KCAS, y=최대 편향 [deg]. 비어 있으면 속도 제한 없음.")]
+        public Vector2[] rudderTravelLimitByKcas;
 
         [Header("조종면 효율 tau (부분시위 플랩)")]
         [Tooltip("유효 받음각 변화 = tau x 편향각. 박판익 이론 tau = 1 - (θf - sinθf)/π, θf = acos(2·cf/c - 1). " +
@@ -169,6 +171,22 @@ namespace Ditching
         /// <summary>익폭 [m] = 2 x wingTipX.</summary>
         public float WingSpan => wingTipX * 2f;
 
+        internal float RudderTravelLimitDeg(float kcas)
+        {
+            Vector2 previous = rudderTravelLimitByKcas[0];
+            if (kcas <= previous.x) return previous.y;
+
+            for (int i = 1; i < rudderTravelLimitByKcas.Length; i++)
+            {
+                Vector2 next = rudderTravelLimitByKcas[i];
+                if (kcas <= next.x)
+                    return Mathf.Lerp(previous.y, next.y, Mathf.InverseLerp(previous.x, next.x, kcas));
+                previous = next;
+            }
+
+            return previous.y;
+        }
+
         /// <summary>
         /// 모든 수치 필드를 결정적으로 해시한다. A320 spec 을 조용히 고치면 검증에서 잡히게 하기 위한 것.
         /// (물리 파일 md5 검사와 같은 발상.)
@@ -196,6 +214,15 @@ namespace Ditching
             F(hullDisplacementVolume); F(waterDragCoefficient); F(slammingCoefficient); F(areaScale); F(touchdownSpeedMps);
             F(limitNose); F(limitForwardFuselage); F(limitCenterFuselage); F(limitAftFuselageTail); F(limitLeftWing); F(limitRightWing);
             F(gradeA_MaxG); F(gradeB_MaxG); F(gradeC_MaxG); F(catastrophicG); F(stopSpeed);
+            if (rudderTravelLimitByKcas != null && rudderTravelLimitByKcas.Length > 0)
+            {
+                I(rudderTravelLimitByKcas.Length);
+                foreach (Vector2 point in rudderTravelLimitByKcas)
+                {
+                    F(point.x);
+                    F(point.y);
+                }
+            }
             return h;
         }
     }
@@ -215,6 +242,21 @@ namespace Ditching
     /// </summary>
     public static class A320Spec
     {
+        public static AircraftSpec CreateA320214()
+        {
+            AircraftSpec spec = Create();
+            // SR Technics, ATA 27-20-2, table 2 (A320). §33 of DITCHING_REPORT.md records applicability.
+            spec.rudderTravelLimitByKcas = new[]
+            {
+                new Vector2(160f, 25f),
+                new Vector2(200f, 14.5f),
+                new Vector2(240f, 8.8f),
+                new Vector2(320f, 4.8f),
+                new Vector2(380f, 3.4f),
+            };
+            return spec;
+        }
+
         public static AircraftSpec Create()
         {
             return new AircraftSpec

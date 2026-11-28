@@ -155,7 +155,7 @@ namespace Ditching.Scenario
                 startRollDeg = 0f,
                 startClockTime = StartClock,
                 finalApproachFixDistanceM = RegressionInputs.HudsonFafM ?? FafDistanceM,
-                aircraft = A320Spec.Create()
+                aircraft = A320Spec.CreateA320214()
             };
 
             d.failures.Add(new FailureEvent { kind = FailureKind.BothEnginesOut, timeSeconds = 0f });

@@ -16,7 +16,7 @@ namespace Ditching.Scenario
 
         /// <summary>
         /// 활공 극선에서 최적 L/D 와 최적 활공속도를 뽑는다.
-        /// 기체는 시나리오가 지정한 spec 으로 만든다 (허드슨 = A320Spec.Create() 이므로 spec 인자가 없던 때와 같은 객체).
+        /// 기체는 시나리오가 지정한 spec 으로 만든다.
         /// 최적 활공속도는 시작 고도의 공기밀도에서 계산된 진대기속도다.
         /// </summary>
         public static void Probe(ScenarioDefinition def, out float bestLD, out float bestSpeed)

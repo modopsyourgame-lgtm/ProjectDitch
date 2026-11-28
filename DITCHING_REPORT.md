@@ -2762,3 +2762,24 @@ NTSB DCA19LA134 공개기록의 American Airlines A319/A320/A321 운항 매뉴�
 사용자는 Q/E를 놓을 때마다 기체가 반대쪽으로 한 번 튀며 다른 문제는 없다고 보고했다. 같은 무풍 시작에서 Q와 E를 각각 4초 유지한 시험을 다시 실행했다. 해제 직전 기수는 초기 방위 기준 Q −9.10°·E +9.10°였다. 해제 1초 뒤 러더는 양쪽 모두 0.00°였으며, 해제 2초 뒤 기수는 Q +3.98°·E −3.98°, 지상 진행 방향은 Q −0.67°·E +0.67°였다. 3건이 통과했고 기존 출력 24행과 일치했다. 이 시험의 통과는 계측이 끝났음을 뜻하며, 반동 허용치를 판정하는 단언은 없다. [NUnit 원본](Logs/archive/hudson-controls/recheck-20261128.xml.gz)
 
 N106US의 Airbus 착수 시뮬레이션 메모도 확인했다. 이 메모는 FDR의 러더 페달 지령을 모델 입력에 포함하고, 공개 비교 결과는 종축과 받음각 보호에 집중한다. 208~218kt EAS 구간에 대응하는 CAS별 제한값이나 동일 입력 해제 후 요 응답은 확인하지 못했다. [Airbus D070ME0936142 §§3–4](https://data.ntsb.gov/Docket/Document/docBLOB?ID=40321524)
+
+### A320-214의 속도별 러더 이동 한계 적용 (2026-11-28)
+
+사용자는 기체별 근거가 확보되면 속도별 러더 이동 한계를 적용하고 같은 Q/E 해제 시험을 다시 실행하는 범위를 승인했다. CIAIAC IN-029/2006 §1.6.1은 조사 기체 EC-JDK의 제작번호를 MSN 1769로 밝힌다. Airbus 정비계획 문서는 같은 MSN을 CFM56 장착 A320-214로 식별한다. CIAIAC Fig. 2에서 이 조사에 쓰인 A320 도표는 160 KCAS까지 25°, 380 KCAS에서 3.4°이며 중간 구간은 곡선이다. SR Technics ATA 27-20-2 표 2와 CFM56 계열 정비 교육 자료 ATA 27 p.80의 A320 행이 같은 양 끝값과 중간 표본을 제공한다. 이를 N106US와 같은 형식의 정상 러더 한계에 적용할 근거로 사용했다. N106US 전용 FAC 프로그램의 수치표와 연속식은 미확인이다. [CIAIAC IN-029/2006 §1.6.1·Fig. 2](https://skybrary.aero/sites/default/files/bookshelf/2141.pdf#page=24) · [Airbus 정비계획 문서](https://portail-navigabilite.online/espace_inspecteurs/uploads/mpda320v1_r47_i00.pdf) · [SR Technics ATA 27 표 2](https://www.scribd.com/document/338238166/27-beamer) · [CFM56 정비 교육 자료 ATA 27 p.80](https://de.scribd.com/document/722075561/A320-ATA-27-B1-Flight-Controls)
+
+| KCAS | 160 이하 | 200 | 240 | 320 | 380 이상 |
+|---|---:|---:|---:|---:|---:|
+| 최대 러더 편향 | 25° | 14.5° | 8.8° | 4.8° | 3.4° |
+
+허드슨이 선택하는 A320-214 제원에 이 표본을 넣었다. 표본 사이를 구간별 선형으로 보간하고 양 끝 이후에는 끝값을 쓴다. 정상 조종에서 페달 명령을 환산한 목표각에 양방향 한계를 적용하고 기존 액추에이터 속도를 사용한다. 대기 상대속도와 고도에서 ISA 아음속 피토관 압력비를 구해 CAS로 환산한다. 이 환산은 러더 제한에만 쓰인다. [Airbus 기계식 러더 설명](https://safetyfirst.airbus.com/use-of-rudder/?airbus-iframe=true&airbus-post=2049) · [NASA 표준 대기 및 대기속도](https://ntrs.nasa.gov/api/citations/20120003268/downloads/20120003268.pdf?attachment=true)
+
+동일 무풍 시작 상태에서 Q 또는 E를 4초 유지한 뒤 해제했다. 절댓값은 좌우에서 같았다. 편차의 기준은 시험 시작 방위다.
+
+| 계측 항목 | 변경 전 | 변경 후 |
+|---|---:|---:|
+| 해제 직전 실제 러더 절댓값 | 25.00° | 12.73° |
+| 해제 직전 입력 방향 기수 편차 | 9.10° | 4.66° |
+| 해제 2초 뒤 반대 방향 기수 편차 | 3.98° | 2.57° |
+| 첫 반대편 최대 편차 / 해제로부터 시각 | 4.71° / 2.34초 | 2.69° / 2.18초 |
+
+첫 최대 편차가 2.02°(42.9%) 감소했다. 변경 전 추가한 200~240 KCAS 편향 범위 단언은 Q/E 2건에서 25.0°로 실패했고, 롤 대조는 통과했다. 변경 후 Q/E·롤, 세 풍장 비행, T14 완주, T29 씬 로드, T42·T43 제원 해시, 무풍 궤적 지문 2건을 포함한 12건이 모두 통과했다. 전체 PlayMode는 실행하지 않았다. 남은 반동의 주관적 크기는 직접 조종으로 확인한다. [변경 전 XML](Logs/archive/a320-yaw/limiter-before.xml.gz) · [변경 후 XML](Logs/archive/a320-yaw/limiter-after.xml.gz)

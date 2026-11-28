@@ -219,20 +219,51 @@ public class VerificationTests
             float track0 = Heading(aircraft.Rb.linearVelocity);
             aircraft.yawInput = yaw;
             aircraft.rollInput = roll;
+            const int releaseStep = 200;
+            float rudderAtRelease = 0f;
+            float releaseTime = 0f;
+            float firstOppositePeak = 0f;
+            float peakTime = float.NaN;
+            bool peakPassed = false;
             for (int step = 1; step <= 400; step++)
             {
                 // 롤은 1초만 넣어 약 25도까지 뱅크하고, 러더는 4초 유지 후 중립으로 둔다.
-                if (step == (yaw == 0f ? 51 : 201)) aircraft.yawInput = aircraft.rollInput = 0f;
+                if (step == (yaw == 0f ? 51 : releaseStep + 1)) aircraft.yawInput = aircraft.rollInput = 0f;
                 Assert.IsTrue(DitchSimHarness.Step(aircraft, result));
+                float nose = Mathf.DeltaAngle(heading0, Heading(aircraft.transform.forward));
+                if (step == releaseStep)
+                {
+                    rudderAtRelease = aircraft.RudderDeg;
+                    releaseTime = aircraft.SimTime;
+                }
+                if (yaw != 0f && step > releaseStep && !peakPassed)
+                {
+                    float oppositeHeading = -yaw * nose;
+                    if (oppositeHeading > firstOppositePeak)
+                    {
+                        firstOppositePeak = oppositeHeading;
+                        peakTime = aircraft.SimTime - releaseTime;
+                    }
+                    else if (firstOppositePeak > 0f && oppositeHeading < firstOppositePeak)
+                    {
+                        peakPassed = true;
+                    }
+                }
                 if (step is 25 or 50 or 100 or 200 or 225 or 250 or 300 or 400)
                 {
-                    float nose = Mathf.DeltaAngle(heading0, Heading(aircraft.transform.forward));
                     float track = Mathf.DeltaAngle(track0, Heading(aircraft.Rb.linearVelocity));
                     Vector3 bodyRate = aircraft.transform.InverseTransformDirection(aircraft.Rb.angularVelocity);
                     Emit($"[Hudson control] yaw={yaw:+0;-0;0} roll={roll:+0;-0;0} t={aircraft.SimTime:F2}s " +
                         $"nose={nose:+0.00;-0.00;0}° track={track:+0.00;-0.00;0}° bank={aircraft.RollDeg():F2}° " +
                         $"rudder={aircraft.RudderDeg:F2}° body yaw rate={bodyRate.y * Mathf.Rad2Deg:F2}°/s");
                 }
+            }
+            if (yaw != 0f)
+            {
+                Emit($"[Hudson yaw release] yaw={yaw:+0;-0} rudder={rudderAtRelease:F2}° " +
+                    $"opposite peak={firstOppositePeak:F2}° at {peakTime:F2}s after release");
+                Assert.That(Mathf.Abs(rudderAtRelease), Is.InRange(8.8f, 14.5f),
+                    "허드슨의 해제 시점은 SR Technics A320 러더 한계표의 200~240 KCAS 구간이다.");
             }
         }
         finally { DitchSimHarness.Destroy(aircraft); }

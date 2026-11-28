@@ -809,7 +809,37 @@ namespace Ditching
         {
             ElevatorDeg = Mathf.MoveTowards(ElevatorDeg, pitchInput * elevatorAuthorityDeg, elevatorRateDegPerSec * dt);
             AileronDeg  = Mathf.MoveTowards(AileronDeg,  rollInput  * aileronAuthorityDeg,  aileronRateDegPerSec  * dt);
-            RudderDeg   = Mathf.MoveTowards(RudderDeg,   yawInput   * rudderAuthorityDeg,   rudderRateDegPerSec   * dt);
+            float rudderTarget = yawInput * rudderAuthorityDeg;
+            if (rudderTarget != 0f && Spec.rudderTravelLimitByKcas is { Length: > 0 })
+            {
+                float rudderLimit = Spec.RudderTravelLimitDeg(CalibratedAirspeedKnots());
+                rudderTarget = Mathf.Clamp(rudderTarget, -rudderLimit, rudderLimit);
+            }
+            RudderDeg = Mathf.MoveTowards(RudderDeg, rudderTarget, rudderRateDegPerSec * dt);
+        }
+
+        // 이상적인 아음속 피토관 충격압을 ISA 해면 속도로 환산한다. 공력의 밀도 모델은 별도다.
+        float CalibratedAirspeedKnots()
+        {
+            const double seaLevelTemperatureK = 288.15;
+            const double lapseRateKPerM = 0.0065;
+            const double tropopauseM = 11000.0;
+            const double gravityOverAirGasConstant = 9.80665 / 287.05287;
+            const double seaLevelSoundSpeedMps = 340.294;
+            const double knotsPerMps = 3600.0 / 1852.0;
+
+            double altitudeM = System.Math.Max(0.0, Altitude);
+            double temperatureK = seaLevelTemperatureK - lapseRateKPerM * System.Math.Min(altitudeM, tropopauseM);
+            double temperatureRatio = temperatureK / seaLevelTemperatureK;
+            double pressureRatio = System.Math.Pow(temperatureRatio, gravityOverAirGasConstant / lapseRateKPerM);
+            if (altitudeM > tropopauseM)
+                pressureRatio *= System.Math.Exp(-gravityOverAirGasConstant * (altitudeM - tropopauseM) / temperatureK);
+
+            double seaLevelMach = Airspeed / seaLevelSoundSpeedMps;
+            double machSquared = seaLevelMach * seaLevelMach / temperatureRatio;
+            double impactPressureRatio = pressureRatio * (System.Math.Pow(1.0 + 0.2 * machSquared, 3.5) - 1.0);
+            double calibratedMachSquared = 5.0 * (System.Math.Pow(1.0 + impactPressureRatio, 2.0 / 7.0) - 1.0);
+            return (float)(seaLevelSoundSpeedMps * System.Math.Sqrt(calibratedMachSquared) * knotsPerMps);
         }
 
         public float DeflectionRad(AeroSurface s)
