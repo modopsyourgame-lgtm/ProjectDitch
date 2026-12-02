@@ -2783,3 +2783,109 @@ N106US의 Airbus 착수 시뮬레이션 메모도 확인했다. 이 메모는 FD
 | 첫 반대편 최대 편차 / 해제로부터 시각 | 4.71° / 2.34초 | 2.69° / 2.18초 |
 
 첫 최대 편차가 2.02°(42.9%) 감소했다. 변경 전 추가한 200~240 KCAS 편향 범위 단언은 Q/E 2건에서 25.0°로 실패했고, 롤 대조는 통과했다. 변경 후 Q/E·롤, 세 풍장 비행, T14 완주, T29 씬 로드, T42·T43 제원 해시, 무풍 궤적 지문 2건을 포함한 12건이 모두 통과했다. 전체 PlayMode는 실행하지 않았다. 남은 반동의 주관적 크기는 직접 조종으로 확인한다. [변경 전 XML](Logs/archive/a320-yaw/limiter-before.xml.gz) · [변경 후 XML](Logs/archive/a320-yaw/limiter-after.xml.gz)
+
+## 34. T50의 BL-006 A 실행 경로와 에너지 가드 로그 조사 (2026-12-02)
+
+기준 `77cbd24`, Unity 6000.3.14f1 PlayMode. 두 개의 임시 작업 트리에서 동일 커밋을 사용했다. 계측 로그와 로그 무시 해제는 각 임시 작업 트리에만 적용했다.
+
+### [1] T50에서 BL-006 A가 실행되는가
+
+현행 T50 원본 실행에서 네 이탈 거리와 2026-11-25 결과가 모두 일치했다. 과거 NUnit 원본과 비교하면 네 실패 행의 전체 단언 메시지와 테스트 출력의 T50 보고 구간 69줄이 일치했다. 이에 따라 **현행 T50 호출이 BL-006 A의 잉여 에너지 판단 분기에 진입하지 않는다**는 가설을 세웠다. [2026-11-25 기준 원본](Logs/archive/bl-006-a/baseline.xml.gz) · [현행 T50 원본](Logs/archive/diagnostics-20261202/t50-stock.xml.gz)
+
+| B767 후보 | 2026-11-25 목표 밖 접지 거리 (m) | 2026-12-02 현행 T50 (m) | 차이 (m) |
+|---|---:|---:|---:|
+| 김리 32L | 85,191 | 85,191 | 0 |
+| 김리 32R | 85,561 | 85,561 | 0 |
+| 위니펙 13/31 | 28,609 | 28,609 | 0 |
+| 위니펙 18/36 | 36,621 | 36,621 | 0 |
+
+가설을 확인했다. 임시 진입 로그에서 **9개 현행 T50 후보 모두 `useEnergyApproach=false`**, B767 네 후보 모두 목표 선택 성공·무풍·FAF 거리 5,080m·질량 88,000kg이었다. 네 후보 모두 `NotRequested`로 끝났다. `if (useEnergyApproach)` 안의 초기화, `RunwayEnergyGuidance.Steer` 진입, 추가 소진 선회 계획 및 비행은 각각 **0회**였다. T50이 `FlyStraight`의 기본 인수를 사용한 결과다. [T50 호출부](Assets/Scripts/Scenario/ScenarioVerification.cs#L844) · [분기 계측 원본](Logs/archive/diagnostics-20261202/t50-instrumented.xml.gz)
+
+같은 김리 시나리오·조종 상한 35°/35°/50°/35°를 사용하는 기존 A 검증 4건을 별도로 실행해 `useEnergyApproach=true`에서 네 후보 모두 초기화와 유도에 들어가는 것을 확인했다. 잉여 고도는 공통 1,000ft(304.8m) 기준이다. 현행 열은 T50의 최초 FAF 평면 통과, A 열은 마지막 정렬 직선의 FAF 통과다. 위니펙 13/31은 A에서 48.63초에 횡편차 118,774m로 평면을 먼저 가로질렀으므로, 실제 인계를 판단한 1,500.41초 표본을 썼다. 마지막 열의 에너지 편차는 속도 보정을 포함해 A 하한 304.6953m와 비교한 값이다.
+
+| 후보 | 현행 T50 FAF 고도 / 잉여 (m) | A 적용 대조 FAF 고도 / 잉여 (m) | A FAF 에너지 / 하한 대비 (m) | A FAF 인계 및 접지 |
+|---|---:|---:|---:|---|
+| 김리 32L | 5,143.1 / +4,838.3 | 408.4 / +103.6 | 423.23 / +118.54 | 인계, 목표 밖 2,313.8m |
+| 김리 32R | 5,163.6 / +4,858.8 | 409.0 / +104.2 | 423.79 / +119.10 | 인계, 목표 밖 2,323.7m |
+| 위니펙 13/31 | 1,965.8 / +1,661.0 | 279.7 / −25.1 | 292.15 / −12.55 | 인계 거절, 미접지 |
+| 위니펙 18/36 | 2,471.3 / +2,166.5 | 322.8 / +18.0 | 333.29 / +28.59 | 인계, 목표 안 0m |
+
+| 후보 | A에서 선택한 추가 소진 기동, 계획 / 완주 | A 전체 선회 원호, 계획 / 완주 | 재계획 요청 / 교체 경로 |
+|---|---|---:|---:|
+| 김리 32L | 레이스트랙 2 / 2바퀴(180° 원호 4 / 4) | 6 / 6 | 0 / 0 |
+| 김리 32R | 레이스트랙 2 / 2바퀴(180° 원호 4 / 4) | 6 / 6 | 0 / 0 |
+| 위니펙 13/31 | 원형 1 / 1바퀴 후 우회 경로 1 / 1개 비행 | 7 / 5(초기 3 / 1, 교체 4 / 4) | 2 / 1 |
+| 위니펙 18/36 | 레이스트랙 2 / 2바퀴(180° 원호 4 / 4) | 6 / 6 | 0 / 0 |
+
+계획 수는 선택된 계획의 원호를 합산했다. 완주는 경로 추종 커서가 해당 원호의 종료 조건을 통과한 횟수다. 13/31은 첫 원형 완주 후 재계획으로 초기 연결 원호 2개를 끝내지 않았고, 대체 우회의 원호 4개를 모두 끝냈다. 마지막 FAF 인계 판정 후 두 번째 재계획 요청에서는 새 경로가 없었다. 시험 집계는 원본 T50 1실패, 계측 실행 5통과·기존 T50 1실패다. 5통과에는 A 검증 4건과 다음 기체 초기화 계측 1건이 들어 있다.
+
+#### 시나리오 입력 전달 경로 전수 대조
+
+`ScenarioDefinition`의 저장 필드와 풍장 선택, 그 아래 `WeatherData`·`TerrainPolygon`·`FailureEvent`의 전달 경로를 `VerifyAutopilotReachesPositiveDubins` → `Probe` / `FlyStraight` → `CreateScenario` / `TerrainField.Build` 순서로 확인했다. 아래 표는 하네스의 기체 초기화 및 T50 전체 호출을 포함한다.
+
+| 시나리오 입력 | T50에서의 소비 경로 |
+|---|---|
+| `startPositionXZ`, `startAltitudeM` | `StartPositionWorld` → 극선 프로브와 `CreateScenario`의 기체 위치. 도달성의 초기 XZ·에너지에도 사용. |
+| `startHeadingDeg`, `startPitchDeg`, `startRollDeg` | `StartRotation` → 기체 회전과 `StartAirVelocityWorld`. 도달성의 초기 방위는 `startHeadingDeg`, 실비행의 목표 재선택은 초기 항적을 사용. |
+| `startAirspeedMps` | `StartAirVelocityWorld` → 프로브. `StartVelocityWorld` → 실비행. 초기 에너지 판정에도 사용. |
+| `aircraft` | `AircraftOrDefault` → 프로브 및 실비행 `AircraftBuilder.Build` → `AircraftSpecHolder` → `DitchingAircraft.Spec`. 접지속도는 시간 예산에도 사용. |
+| `SelectedWind`, `weather.windMps`, `weather.secondaryWindMps` | 선택한 풍장의 X/Z가 `StartVelocityWorld`와 `AmbientWindWorld`에 전달되고 유도와 도달성에 사용. `WindFor`가 공통으로 Y를 0으로 만든다. 현행 김리는 `Off`. |
+| `polygons`: `pointsXZ`, `kind`, `isLandingSite`, `preferredHeadingDeg` | 후보 열거·목표 방위 및 진입축, `MakeTerrain` → `TerrainField.Build`, 폴리곤 거리·접지·등급. |
+| `polygons`: `runwayIdentOverride`, `runwayIdentHeadingDeg`, `runwayDisplacedThresholdM` | `DubinsReachability`에서 방향과 진입단을 선택할 때 사용. 김리의 현재 후보는 오버라이드를 지정하지 않는다. |
+| `finalApproachFixDistanceM`, 폴리곤의 `fafDistanceOverrideM` | `FafDistanceFor` → 도달성, 비행의 FAF 기하·필요 고도·시간 예산. 김리 기본 5,080m. |
+| `finalApproachInterceptAngleDeg`, `centerlineCaptureToleranceM`, 폴리곤의 `trackFinalCenterline` | T50에서 요격각과 포착 허용값은 진단에 사용. `trackFinalCenterline`은 기존 최종 유도 분기에 전달되며 김리 네 후보에서는 기본값 `false`. A 명시 선택 시 요격각과 포착 허용값은 인계 판정에 사용. |
+| 시나리오 `displayName`, `notes`, `startClockTime`, 풍장의 `windLabel`·`secondaryWindLabel`·`windUnavailableReason` | 표시·기록용 메타데이터. T50은 자체 묶음 라벨과 후보 이름을 출력한다. |
+| 폴리곤의 `displayName`, `siteGroup`, `overrideColor`, `color`, `renderY`, 시나리오 `palette` | 이름·그룹은 평가 결과와 지형 섹션에 전달된다. 색·높이·격자는 `TerrainField`에 전달되며 `landHeightM`·`renderY`는 지형 표시 고도를 읽는 경로에도 남는다. 카메라 거리·마커 속성은 플레이 표시에서 소비된다. |
+
+**누락 또는 비모델링 목록**
+
+1. **`weather.turbulenceMps`는 실비행 하네스에서 누락된다.** `ScenarioRunner.ResetToStart`는 시나리오 값을 적용하지만 `DitchSimHarness.CreateScenario`가 호출하는 `Create`는 하네스 전역 `Turbulence`를 사용한다. 김리 시나리오와 현재 T50 전역 설정은 둘 다 0이다. 시나리오에 1.25m/s, 전역에 0.375m/s를 준 계측에서 무풍·두 풍장 모두 실제 기체에 0.375m/s가 들어갔다.
+2. **`failures[].kind`, `failures[].timeSeconds`는 고장 이벤트로 적용되지 않는다.** 하네스에는 고장 타이머가 없고, 플레이에서도 이 목록은 로그로만 읽힌다. 현재 두 시나리오의 유일한 이벤트인 `BothEnginesOut @ 0s`는 처음부터 추력이 없는 모델과 겹친다.
+3. **`alertConditions`는 지형의 `Definition`에 남지만 T50에서 평가되지 않는다.** `ScenarioFlightAlerts`를 만드는 플레이 경로와 달리 `FlyStraight`는 경고 컴포넌트를 생성하지 않는다. 김리의 `Standby` 전원 조건은 T50 물리 입력으로 쓰이지 않는다.
+4. **`weather.seaLevelTempC`, `weather.seaLevelPressureHpa`는 모델 전체에서 미사용이다.** 공력 밀도는 `Atmosphere.Density`의 고정 모델로 계산하고 `CreateScenario`에는 두 값의 전달 경로가 없다.
+
+현행 T50에서 두 경로에 모두 적용되는 항목으로 보이는 대칭 공차도 구분했다. 상위 T50이 0.05°를 설정하지만 `Probe`는 자체 프로브 이후 전역 공차를 0°로 돌린다. 뒤따르는 T50 `CreateScenario`의 실제 제조 공차는 0°다. 이는 시나리오 필드가 아닌 하네스 전역 설정 순서다.
+
+별도 초기화 계측에서 현행 B767 제원은 동일 객체였고 지정/실제 질량은 **88,000/88,000kg**, TAS는 **212/212m/s**, 회전·지상속도 벡터·풍장 전달 오차는 **0**이었다. 다른 위치·고도·자세 및 TAS 100m/s를 지정한 계측에서는 세 풍장 모두 TAS **100/100m/s**, 회전·지상속도·선택 풍장 오차 **0**, 적용 풍장 `(0,0,0)` / `(3,0,−5)` / `(−4,0,6)`m/s였다. PhysX 동기화 뒤 지정 위치와 강체 위치의 거리 차이는 현행 시작에서 0.00488m, 다른 시작에서 0.00061m였다. [초기화 계측 원본](Logs/archive/diagnostics-20261202/t50-instrumented.xml.gz)
+
+### [2] 로그 무시를 끈 26개 테스트의 에너지 가드
+
+현재 PlayMode 소스에서 `LogAssert.ignoreFailingMessages = true`를 사용하고 메서드 본문에 단언이 없는 메서드가 26개였다. `VerificationTests` 24개와 `WindPhysicsTests.DumpSupplementalGoldenMeasurements`, `ObservedWindMeasurements.CompareObservedHudsonWind`가 해당한다. 마지막 메서드를 무풍·주 관측풍·보조 관측풍으로 펼치면 NUnit 케이스는 28개다. 예를 들어 T26·T29는 이 선별 조건에 해당하지 않는다.
+
+임시 복사본에서 해당 대입만 `false`로 바꾸고 기존 테스트 본문을 실행했다. 테스트 전체에 붙인 Unity 동기 로그 콜백이 `[EnergyGuard]` `LogError`를 발행 순간에 한 번씩 기록했다. 시각의 기준은 벽시계가 아닌 개별 비행의 `SimTime`이며, 증가분은 가드가 기록한 부력 일을 뺀 역학 에너지 증가량(J)이다. 원래 가드의 문턱은 500J, 덤프 한도는 기체당 20건이다. 캡 경고도 따로 집계했다.
+
+
+**결과는 28건 모두 에너지 가드 `LogError` 0회, 덤프 한도 경고 0회**다. 발동이 없어 기록할 시각과 에너지 증가량은 없다. 동기 콜백의 TSV와 에디터 로그에서 각각 가드 기록이 0개임을 확인했다. NUnit은 **27통과·1실패·0스킵**이다. `T10_FlareReachability`는 269.22초에 전체 플레어 계측표와 최종 요약을 출력한 뒤 프레임워크 기본 한도 180초 초과로 실패했다. 이 케이스의 가드 오류도 0회다. 실행 구간은 11:59:53–13:11:05 KST다. [NUnit 원본](Logs/archive/diagnostics-20261202/energy-strict.xml.gz) · [발행 이벤트 TSV](Logs/archive/diagnostics-20261202/energy-events.tsv)
+
+| 테스트 케이스 | 결과 | 가드 LogError (회) | 발동 시각 (s) | 순 에너지 증가 (J) |
+|---|---|---:|---|---|
+| `CompareObservedHudsonWind(Off)` | 통과 | 0 | — | — |
+| `CompareObservedHudsonWind(Primary)` | 통과 | 0 | — | — |
+| `CompareObservedHudsonWind(Secondary)` | 통과 | 0 | — | — |
+| `T9_ControlAuthority` | 통과 | 0 | — | — |
+| `T10_FlareReachability` | 시간 제한 실패 | 0 | — | — |
+| `T10B_FlareFineScan` | 통과 | 0 | — | — |
+| `T10C1_FlareAttitudeHoldGains` | 통과 | 0 | — | — |
+| `T10C2_FlareWindowLower` | 통과 | 0 | — | — |
+| `T10C3_FlareWindowUpper` | 통과 | 0 | — | — |
+| `T12_ScenarioApproaches` | 통과 | 0 | — | — |
+| `T15_DecisionDelay` | 통과 | 0 | — | — |
+| `T16_GlideRingEnergy` | 통과 | 0 | — | — |
+| `T17_BankSweep` | 통과 | 0 | — | — |
+| `T18_DecisionDelayAtBestBank` | 통과 | 0 | — | — |
+| `T19_FafSensitivity` | 통과 | 0 | — | — |
+| `T20_InterceptAngleSweep` | 통과 | 0 | — | — |
+| `T22_DubinsReachability` | 통과 | 0 | — | — |
+| `T23_DubinsDSensitivity` | 통과 | 0 | — | — |
+| `T24_DubinsGeometryDataSensitivity` | 통과 | 0 | — | — |
+| `T25_DubinsDecisionDelay` | 통과 | 0 | — | — |
+| `T27_HudsonDelayDiscrepancy` | 통과 | 0 | — | — |
+| `T28_DubinsDelayFineScan` | 통과 | 0 | — | — |
+| `T30_DubinsHudCost` | 통과 | 0 | — | — |
+| `T31_RiverAbsorbCapacity` | 통과 | 0 | — | — |
+| `T32_AbsorbCriterionMatchesMeasurement` | 통과 | 0 | — | — |
+| `T51_DubinsFollowDiagnostic` | 통과 | 0 | — | — |
+| `T40_GoldenDump` | 통과 | 0 | — | — |
+| `DumpSupplementalGoldenMeasurements` | 통과 | 0 | — | — |
+
+**제안.** 별도 승인 시 이 26개 메서드의 일괄 로그 무시를 제거하고, 측정 의도와 검증할 기준이 정해진 항목부터 수치 단언을 추가한다. T10 실행 시간 실패는 가드 판정과 별도로 검토한다.
