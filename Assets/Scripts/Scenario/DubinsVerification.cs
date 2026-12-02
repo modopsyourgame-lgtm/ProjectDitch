@@ -11,7 +11,7 @@ namespace Ditching.Scenario
     /// </summary>
     public static class DubinsVerification
     {
-        public static readonly float[] Banks = { 20f, 25f, 30f, 35f, 40f, 45f, 50f };
+        public static readonly float[] Banks = DubinsReachability.StandardBankLimits;
         static readonly float[] Ds = { 3000f, 3500f, 4000f, 4630f, 5000f, 5330f, 5500f, 6000f };
 
         /// <summary>

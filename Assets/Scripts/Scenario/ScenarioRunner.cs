@@ -7,6 +7,7 @@ namespace Ditching.Scenario
     /// 시나리오 데이터를 읽어 씬을 구성한다. 시나리오별 분기는 없다.
     /// scenarioAsset 이 비어 있으면 기본으로 1549 데이터를 쓴다.
     /// </summary>
+    [DefaultExecutionOrder(-10)] // Write automatic control inputs before the aircraft physics step.
     public class ScenarioRunner : MonoBehaviour
     {
         [Tooltip("비워 두면 HudsonScenario.Create() 를 쓴다.")]
@@ -31,6 +32,13 @@ namespace Ditching.Scenario
         public DubinsMarginTracker Margins { get; private set; }
         public AttitudeIndicator Attitude { get; private set; }
         public ScenarioFlightAlerts FlightAlerts { get; private set; }
+        internal string AutomaticApproachMessage { get; private set; }
+        internal RunwayEnergyStatus AutomaticApproachStatus => runwayGuidance?.Status ?? RunwayEnergyStatus.NotRequested;
+
+        PilotInput pilotInput;
+        GlideAutopilot automaticPilot;
+        RunwayEnergyGuidance runwayGuidance;
+        float automaticRunwayHeading;
 
         [Header("Dubins 여유 표시 (표시 전용, 판정 무관)")]
         [Tooltip("전체 재계산 주기 [s]. 근거는 검증 T30 의 실측 비용에 있다.")]
@@ -72,12 +80,13 @@ namespace Ditching.Scenario
 
         public void SpawnAircraft()
         {
+            CancelAutomaticApproach();
             if (Aircraft != null) Destroy(Aircraft.gameObject);
 
             var go = AircraftBuilder.Build("Aircraft", Definition.AircraftOrDefault);
             InstallAircraftVisual(go.transform);
             Aircraft = go.AddComponent<DitchingAircraft>();
-            go.AddComponent<PilotInput>();
+            pilotInput = go.AddComponent<PilotInput>();
             // 하단 조작키 안내는 ScenarioHud 가 이 씬의 실제 바인딩으로 그린다.
             // DitchingHud 의 것은 T(자동테스트)를 포함하는데 이 씬에는 T 가 없다.
             go.AddComponent<DitchingHud>().showKeyHints = false;
@@ -111,6 +120,7 @@ namespace Ditching.Scenario
             shud.margins = Margins;
             shud.flightAlerts = FlightAlerts;
             shud.overviewMap = overviewMap;
+            shud.runner = this;
 
             ResetToStart();
         }
@@ -134,6 +144,8 @@ namespace Ditching.Scenario
 
         public void ResetToStart()
         {
+            CancelAutomaticApproach();
+            AutomaticApproachMessage = null;
             var ac = Aircraft;
             ac.EnsureBuilt();
             ac.enabled = true;
@@ -168,6 +180,67 @@ namespace Ditching.Scenario
             Definition.SelectedWind = Definition.weather.HasWind(mode) ? mode : WindMode.Off;
             ResetToStart();
             Margins?.Invalidate();
+        }
+
+        internal bool TryStartAutomaticApproach()
+        {
+            if (Aircraft == null || Aircraft.HasTouched || runwayGuidance != null) return false;
+
+            float bestSpeed = Aircraft.BestGlideSpeed();
+            float bestLD = Aircraft.BestGlideLD;
+            float energy = DubinsReachability.EnergyHeight(Aircraft.Altitude, Aircraft.Airspeed, bestSpeed);
+            Vector2 position = WindKinematics.Horizontal(Aircraft.Rb.worldCenterOfMass);
+            var autopilot = new GlideAutopilot(Aircraft);
+            DubinsMargin bestGoal = default;
+            TerrainPolygon runway = null;
+            foreach (var site in Definition.LandingSites)
+            {
+                if (!RunwayEnergyGuidance.Supports(site, Aircraft)) continue;
+                var goal = DubinsReachability.BestPlanningBank(Definition, site, position, autopilot.AirTrackDeg,
+                    energy, bestLD, bestSpeed, out float bank);
+                if (!goal.valid || !(goal.marginM > 0f) || (runway != null && goal.marginM <= bestGoal.marginM)) continue;
+                runway = site;
+                bestGoal = goal;
+                autopilot.maxBankDeg = bank;
+            }
+
+            runwayGuidance = runway == null ? null : RunwayEnergyGuidance.Create(Definition, Terrain, runway, bestGoal, Aircraft);
+            if (runwayGuidance == null)
+            {
+                AutomaticApproachMessage = Aircraft.HasAmbientWind ? "무풍에서 자동 접근 가능" : "자동 접근 가능한 활주로 없음";
+                return false;
+            }
+
+            automaticPilot = autopilot;
+            automaticRunwayHeading = bestGoal.goalHeadingDeg;
+            pilotInput.enabled = false;
+            AutomaticApproachMessage = $"자동 접근 · {runway.displayName}";
+            return true;
+        }
+
+        internal void CancelAutomaticApproach()
+        {
+            if (runwayGuidance == null) return;
+            runwayGuidance = null;
+            automaticPilot = null;
+            if (pilotInput != null) pilotInput.enabled = true;
+            if (Aircraft != null) Aircraft.pitchInput = Aircraft.rollInput = Aircraft.yawInput = 0f;
+            AutomaticApproachMessage = null;
+        }
+
+        void OnDisable() => CancelAutomaticApproach();
+
+        void FixedUpdate()
+        {
+            if (runwayGuidance == null || !Aircraft.enabled) return;
+            if (Aircraft.HasTouched)
+            {
+                CancelAutomaticApproach();
+                return;
+            }
+            if (runwayGuidance.SteerApproach(automaticPilot, Aircraft, automaticRunwayHeading, true, 30f, out _)) return;
+            CancelAutomaticApproach();
+            AutomaticApproachMessage = "자동 접근 종료 · 수동 조종";
         }
 
         void BuildCamera()
@@ -240,6 +313,11 @@ namespace Ditching.Scenario
                 ResetToStart();
                 return;
             }
+            if (runwayGuidance != null && (kb.pKey.wasPressedThisFrame || kb.wKey.isPressed || kb.sKey.isPressed ||
+                kb.aKey.isPressed || kb.dKey.isPressed || kb.qKey.isPressed || kb.eKey.isPressed))
+                CancelAutomaticApproach();
+            else if (kb.pKey.wasPressedThisFrame)
+                TryStartAutomaticApproach();
             if (FlightAlerts == null || Aircraft.HasTouched) return;
             if (kb.gKey.wasPressedThisFrame) FlightAlerts.GearDown = !FlightAlerts.GearDown;
             if (kb.fKey.wasPressedThisFrame) FlightAlerts.LandingFlaps = !FlightAlerts.LandingFlaps;

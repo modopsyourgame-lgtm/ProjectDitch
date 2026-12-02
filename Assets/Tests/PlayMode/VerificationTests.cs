@@ -848,6 +848,31 @@ public class VerificationTests
     /// 추종으로 고치기 전에는 이 시험이 적색이었다(T14 가 B->F 로 깨졌던 것과 같은 증상 — 허드슨강조차
     /// 실제로는 못 갔다). 고친 뒤 녹색을 확인한다.
     /// </summary>
+    [UnityTest, Order(124)]
+    public IEnumerator HudsonSceneCanStartAndCancelAutomaticRunwayApproach()
+    {
+        yield return SceneManager.LoadSceneAsync("Hudson1549", LoadSceneMode.Single);
+        yield return null;
+        var runner = Object.FindFirstObjectByType<ScenarioRunner>();
+        var pilot = runner.Aircraft.GetComponent<PilotInput>();
+        Assert.That(pilot.enabled, Is.True);
+        runner.ResetToStart();
+        try
+        {
+            Assert.That(runner.TryStartAutomaticApproach(), Is.True, runner.AutomaticApproachMessage);
+            Assert.That(pilot.enabled, Is.False);
+            yield return new WaitForFixedUpdate();
+            TestContext.WriteLine($"scenario-automatic|{runner.AutomaticApproachStatus}|{runner.AutomaticApproachMessage}");
+            Assert.That(runner.AutomaticApproachStatus, Is.EqualTo(RunwayEnergyStatus.Following));
+            runner.CancelAutomaticApproach();
+            Assert.That(pilot.enabled, Is.True);
+        }
+        finally
+        {
+            runner.ResetToStart();
+        }
+    }
+
     [Test, Order(123), Timeout(600000)]
     public void T50_AutopilotReachesPositiveDubins()
     {

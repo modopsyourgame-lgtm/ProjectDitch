@@ -57,6 +57,23 @@ namespace Ditching.Scenario
     /// </summary>
     public static class DubinsReachability
     {
+        internal static readonly float[] StandardBankLimits = { 20f, 25f, 30f, 35f, 40f, 45f, 50f };
+
+        internal static DubinsMargin BestPlanningBank(ScenarioDefinition definition, TerrainPolygon site,
+            Vector2 position, float heading, float energy, float bestLD, float bestSpeed, out float bank)
+        {
+            DubinsMargin best = default;
+            bank = StandardBankLimits[0];
+            foreach (float limit in StandardBankLimits)
+                foreach (var candidate in EvaluateSite(definition, site, position, heading, energy, bestLD, bestSpeed, limit))
+                    if (candidate.valid && (!best.valid || candidate.marginM > best.marginM))
+                    {
+                        best = candidate;
+                        bank = limit;
+                    }
+            return best;
+        }
+
         // =====================================================================
         // 평가
         // =====================================================================

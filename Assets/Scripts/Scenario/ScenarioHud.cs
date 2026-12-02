@@ -17,6 +17,7 @@ namespace Ditching.Scenario
         public DubinsMarginTracker margins;
         public ScenarioFlightAlerts flightAlerts;
         public Texture2D overviewMap;
+        internal ScenarioRunner runner;
 
         [Header("지연 예산 (브리핑·결과 화면 전용, 상시 HUD 아님)")]
         [Tooltip("완벽하게 조종했을 때의 기하학적 상한. 검증 T25 실측값이며 " +
@@ -32,7 +33,7 @@ namespace Ditching.Scenario
 
         // 실제 바인딩과 일치해야 한다.
         //   W/S, A/D, Q/E : PilotInput.Update()
-        //   R             : ScenarioRunner.LateUpdate()
+        //   R, P          : ScenarioRunner.LateUpdate()
         // T(자동테스트)는 SceneBootstrap 에만 있고 시나리오 씬에는 없으므로 넣지 않는다.
         const string KeyLine = "W 기수↓   S 기수↑   A/D 선회   Q/E 요   G 기어   F 플랩   R 리셋   휠 줌   우클릭+드래그 시점";
 
@@ -336,9 +337,12 @@ namespace Ditching.Scenario
         void DrawKeyHints()
         {
             // 하단 상시 표시
-            float hintWidth = hint.CalcSize(new GUIContent(KeyLine)).x;
+            string keyLine = runner == null ? KeyLine : KeyLine + "   P 자동 접근";
+            if (!string.IsNullOrEmpty(runner?.AutomaticApproachMessage))
+                keyLine += $"   {runner.AutomaticApproachMessage}";
+            float hintWidth = hint.CalcSize(new GUIContent(keyLine)).x;
             GUI.Box(new Rect(4f, Screen.height - 32f, hintWidth + 16f, 28f), GUIContent.none);
-            GUI.Label(new Rect(12f, Screen.height - 28f, hintWidth, 22f), KeyLine, hint);
+            GUI.Label(new Rect(12f, Screen.height - 28f, hintWidth, 22f), keyLine, hint);
 
             // 시작 직후 큰 안내
             float t = aircraft != null ? aircraft.SimTime : 0f;

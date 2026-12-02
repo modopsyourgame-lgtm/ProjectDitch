@@ -87,6 +87,7 @@ namespace Ditching.Scenario
         int reserveSegment;
         bool midLegChecked;
         bool previousShortfall;
+        float distanceOnReplacedPlansM;
         Vector2 previousPosition;
         Vector3 previousVelocity;
         float previousAltitudeM, previousTimeSec;
@@ -99,6 +100,11 @@ namespace Ditching.Scenario
         internal float FirstPlanLossM { get; private set; }
         internal float FirstPlanArrivalEnergyM { get; private set; }
         internal float FlownDistanceM { get; private set; }
+        internal float PlannedDistanceAtProjectionM { get; private set; }
+        internal float CommittedDistanceM { get; private set; }
+        internal int MeasuredPlans { get; private set; }
+        internal int CompletedPlans { get; private set; }
+        internal float InitialGlideRangeM { get; private set; }
         internal float MinimumEnergyM => planner.MinimumEnergyM;
         internal float MaximumEnergyM => planner.MaximumEnergyM;
         internal FafApproachMeasurement Handoff { get; private set; } = FafApproachMeasurement.AwaitingCrossing;
@@ -106,13 +112,61 @@ namespace Ditching.Scenario
         internal float HandoffEnergyM { get; private set; }
         internal float LastGateEnergyM { get; private set; } = float.NaN;
 
-        internal RunwayEnergyGuidance(ScenarioDefinition definition, RunwayEnergyPlanner planner)
+        RunwayEnergyGuidance(ScenarioDefinition definition, RunwayEnergyPlanner planner)
         {
             this.definition = definition;
             this.planner = planner;
         }
 
-        internal bool Steer(GlideAutopilot autopilot, DitchingAircraft aircraft)
+        internal static bool Supports(TerrainPolygon site, DitchingAircraft aircraft)
+            => site.kind == TerrainKind.Runway && !aircraft.HasAmbientWind;
+
+        internal static RunwayEnergyGuidance Create(ScenarioDefinition definition, TerrainField terrain,
+            TerrainPolygon site, DubinsMargin goal, DitchingAircraft aircraft)
+        {
+            float fafDistance = definition.FafDistanceFor(site);
+            if (!goal.valid || !Supports(site, aircraft) || fafDistance <= 0f) return null;
+
+            float length = site.TryGetRunwayEnds(out _, out _, out float runwayLength)
+                ? runwayLength : goal.remainingAlongM;
+            float runwayAfterThreshold = length - site.DisplacedThresholdM(goal.goalHeadingDeg);
+            if (runwayAfterThreshold <= 0f) return null;
+
+            float bestLD = aircraft.BestGlideLD;
+            float fafAltitude = fafDistance / Mathf.Max(0.01f, bestLD);
+            float startAltitude = aircraft.Altitude;
+            float referenceTas = aircraft.BestGlideSpeed() *
+                Mathf.Sqrt(Atmosphere.Density(startAltitude) / Atmosphere.Density(fafAltitude));
+            var planner = new RunwayEnergyPlanner(definition, terrain, goal.goalXZ,
+                WindKinematics.Track(goal.goalHeadingDeg), fafDistance, runwayAfterThreshold, bestLD, referenceTas);
+            return new RunwayEnergyGuidance(definition, planner)
+            {
+                InitialGlideRangeM = Mathf.Max(0f, planner.Energy(startAltitude, aircraft.Airspeed)) * bestLD
+            };
+        }
+
+        internal bool SteerApproach(GlideAutopilot autopilot, DitchingAircraft aircraft, float runwayHeading,
+            bool flareAtEnd, float flareAltitude, out string mode)
+        {
+            bool onFinal = Status == RunwayEnergyStatus.HandedOff;
+            mode = "EnergyApproach";
+            if (!onFinal && !Steer(autopilot, aircraft)) return false;
+            if (Status != RunwayEnergyStatus.HandedOff) return true;
+
+            if (onFinal && flareAtEnd && aircraft.LowestPointAltitude() <= flareAltitude)
+            {
+                autopilot.Flare(10f);
+                mode = "Flare";
+            }
+            else
+            {
+                autopilot.SteerFinal(planner.Faf, runwayHeading, true);
+                mode = "FinalCenterline";
+            }
+            return true;
+        }
+
+        bool Steer(GlideAutopilot autopilot, DitchingAircraft aircraft)
         {
             Vector3 worldPosition = aircraft.Rb.worldCenterOfMass;
             var position = new Vector2(worldPosition.x, worldPosition.z);
@@ -132,6 +186,7 @@ namespace Ditching.Scenario
             if (cursor != null)
             {
                 bool valid = cursor.Sample(position, travel);
+                if (valid) PlannedDistanceAtProjectionM = distanceOnReplacedPlansM + cursor.ProgressM;
                 float threshold = Mathf.Max(GlideAutopilot.CrossTrackReplanFloorM,
                     GlideAutopilot.CrossTrackReplanFractionOfRadius * cursor.Active.radius);
                 if (!valid || Mathf.Abs(cursor.CrossTrackM) > threshold)
@@ -157,6 +212,7 @@ namespace Ditching.Scenario
                         previousTimeSec, time, Vector3.zero);
                     if (crossing.HasSample)
                     {
+                        CompletedPlans++;
                         LastGate = crossing;
                         float fraction = (crossing.TimeSec - previousTimeSec) / (time - previousTimeSec);
                         var atGate = Vector3.Lerp(previousVelocity, velocity, fraction);
@@ -194,6 +250,9 @@ namespace Ditching.Scenario
                 autopilot.diagnosticLog?.Invoke(
                     $"[Energy approach] t={time:F3}s {replan}: {Status}, energy={energy:F2}m{planDescription}");
                 if (plan == null) return false;
+                distanceOnReplacedPlansM = PlannedDistanceAtProjectionM;
+                MeasuredPlans++;
+                CommittedDistanceM += plan.LengthM;
                 committedPlan = plan;
                 reserveSegment = 0;
                 midLegChecked = false;
