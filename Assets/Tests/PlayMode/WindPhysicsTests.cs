@@ -9,6 +9,30 @@ using UnityEngine.TestTools;
 
 public class WindPhysicsTests
 {
+    [TestCase(0.625f, 0f)]
+    [TestCase(0f, 0.25f)]
+    public void ScenarioAircraftUsesScenarioTurbulence(float scenarioIntensity, float globalIntensity)
+    {
+        var scenario = GimliScenario.Create();
+        scenario.weather.turbulenceMps = scenarioIntensity;
+        float savedIntensity = DitchSimHarness.Turbulence;
+        DitchSimHarness.Turbulence = globalIntensity;
+        DitchingAircraft aircraft = null;
+        try
+        {
+            aircraft = DitchSimHarness.CreateScenario(scenario);
+            TestContext.WriteLine(FormattableString.Invariant(
+                $"scenario-turbulence|{scenarioIntensity:R}|{globalIntensity:R}|{aircraft.turbulence.intensity:R}"));
+            Assert.That(aircraft.turbulence.intensity, Is.EqualTo(scenarioIntensity));
+            Assert.That(DitchSimHarness.Turbulence, Is.EqualTo(globalIntensity));
+        }
+        finally
+        {
+            DitchSimHarness.Destroy(aircraft);
+            DitchSimHarness.Turbulence = savedIntensity;
+        }
+    }
+
     [Test]
     public void DumpSupplementalGoldenMeasurements()
     {

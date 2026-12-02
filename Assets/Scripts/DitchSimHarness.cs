@@ -169,6 +169,7 @@ namespace Ditching
             var aircraft = Create(scenario.StartPositionWorld, scenario.StartRotation, scenario.StartVelocityWorld,
                 scenario.AircraftOrDefault);
             aircraft.AmbientWindWorld = scenario.ActiveWindWorld;
+            aircraft.turbulence.intensity = scenario.weather.turbulenceMps;
             return aircraft;
         }
 
