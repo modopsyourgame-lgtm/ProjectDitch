@@ -415,7 +415,8 @@ public class VerificationTests
     }
 
     /// <summary>플레어 도달성 — 측정과 보고만. 결과가 나빠도 계수를 건드리지 않는다.</summary>
-    [Test, Order(91)]
+    // 단독 실행 96.989380, 97.462742, 97.854346초. 최댓값의 2배를 밀리초로 올림했다.
+    [Test, Order(91), Timeout(195709)]
     [NoEnergyGuardErrors]
     public void T10_FlareReachability()
     {
