@@ -5,7 +5,6 @@ using Ditching;
 using Ditching.Scenario;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.TestTools;
 
 public class WindPhysicsTests
 {
@@ -34,6 +33,7 @@ public class WindPhysicsTests
     }
 
     [Test]
+    [NoEnergyGuardErrors]
     public void DumpSupplementalGoldenMeasurements()
     {
         using var physics = DitchSimHarness.ScriptedPhysicsScope.Begin();
@@ -41,10 +41,8 @@ public class WindPhysicsTests
         bool sync = DitchSimHarness.SyncOnCreate;
         bool adaptive = DitchSimHarness.AdaptiveSubstep;
         bool cap = DitchSimHarness.CapSlamming;
-        bool ignoreLogs = LogAssert.ignoreFailingMessages;
         try
         {
-            LogAssert.ignoreFailingMessages = true;
             DitchSimHarness.CapSlamming = true;
             DitchSimHarness.LegacyPerSurfaceCd0 = true;
             DitchSimHarness.SyncOnCreate = false;
@@ -74,7 +72,6 @@ public class WindPhysicsTests
         }
         finally
         {
-            LogAssert.ignoreFailingMessages = ignoreLogs;
             DitchSimHarness.SyncOnCreate = sync;
             DitchSimHarness.AdaptiveSubstep = adaptive;
             DitchSimHarness.CapSlamming = cap;

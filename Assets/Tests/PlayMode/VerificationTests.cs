@@ -408,20 +408,18 @@ public class VerificationTests
 
     /// <summary>1단계 : 조종 권한 측정만. 판정하지 않는다.</summary>
     [Test, Order(90)]
+    [NoEnergyGuardErrors]
     public void T9_ControlAuthority()
     {
-        LogAssert.ignoreFailingMessages = true;
-        try { Emit(Verification.MeasureControlAuthority()); }
-        finally { LogAssert.ignoreFailingMessages = false; }
+        Emit(Verification.MeasureControlAuthority());
     }
 
     /// <summary>플레어 도달성 — 측정과 보고만. 결과가 나빠도 계수를 건드리지 않는다.</summary>
     [Test, Order(91)]
+    [NoEnergyGuardErrors]
     public void T10_FlareReachability()
     {
-        LogAssert.ignoreFailingMessages = true;
-        try { Emit(Verification.VerifyFlare(out _, out _)); }
-        finally { LogAssert.ignoreFailingMessages = false; }
+        Emit(Verification.VerifyFlare(out _, out _));
     }
 
     // -------------------------------------------------------------------------
@@ -433,35 +431,31 @@ public class VerificationTests
     // -------------------------------------------------------------------------
 
     [Test, Order(93), Timeout(300000)]
+    [NoEnergyGuardErrors]
     public void T10C1_FlareAttitudeHoldGains()
     {
-        LogAssert.ignoreFailingMessages = true;
-        try { Emit(Verification.VerifyFlareAttitudeHoldGains()); }
-        finally { LogAssert.ignoreFailingMessages = false; }
+        Emit(Verification.VerifyFlareAttitudeHoldGains());
     }
 
     [Test, Order(94), Timeout(300000)]
+    [NoEnergyGuardErrors]
     public void T10C2_FlareWindowLower()
     {
-        LogAssert.ignoreFailingMessages = true;
-        try { Emit(Verification.VerifyFlareAttitudeHoldWindow(5f, 47f, out _, out _, out _, out _)); }
-        finally { LogAssert.ignoreFailingMessages = false; }
+        Emit(Verification.VerifyFlareAttitudeHoldWindow(5f, 47f, out _, out _, out _, out _));
     }
 
     [Test, Order(95), Timeout(300000)]
+    [NoEnergyGuardErrors]
     public void T10C3_FlareWindowUpper()
     {
-        LogAssert.ignoreFailingMessages = true;
-        try { Emit(Verification.VerifyFlareAttitudeHoldWindow(48f, 90f, out _, out _, out _, out _)); }
-        finally { LogAssert.ignoreFailingMessages = false; }
+        Emit(Verification.VerifyFlareAttitudeHoldWindow(48f, 90f, out _, out _, out _, out _));
     }
 
     [Test, Order(92)]
+    [NoEnergyGuardErrors]
     public void T10B_FlareFineScan()
     {
-        LogAssert.ignoreFailingMessages = true;
-        try { Emit(Verification.VerifyFlareFineScan(out _, out _)); }
-        finally { LogAssert.ignoreFailingMessages = false; }
+        Emit(Verification.VerifyFlareFineScan(out _, out _));
     }
 
     [Test, Order(100)]
@@ -477,15 +471,11 @@ public class VerificationTests
     }
 
     [Test, Order(101)]
+    [NoEnergyGuardErrors]
     public void T12_ScenarioApproaches()
     {
-        LogAssert.ignoreFailingMessages = true;
-        try
-        {
-            Emit(ScenarioVerification.VerifyApproaches());
-            Emit(ScenarioVerification.VerifyTurnBack());
-        }
-        finally { LogAssert.ignoreFailingMessages = false; }
+        Emit(ScenarioVerification.VerifyApproaches());
+        Emit(ScenarioVerification.VerifyTurnBack());
     }
 
     [Test, Order(102)]
@@ -516,47 +506,39 @@ public class VerificationTests
     }
 
     [Test, Order(104), Timeout(600000)]
+    [NoEnergyGuardErrors]
     public void T15_DecisionDelay()
     {
-        LogAssert.ignoreFailingMessages = true;
-        try { Emit(ScenarioVerification.VerifyDecisionDelay(out _)); }
-        finally { LogAssert.ignoreFailingMessages = false; }
+        Emit(ScenarioVerification.VerifyDecisionDelay(out _));
     }
 
     [Test, Order(105)]
+    [NoEnergyGuardErrors]
     public void T16_GlideRingEnergy()
     {
-        LogAssert.ignoreFailingMessages = true;
-        try { Emit(ScenarioVerification.VerifyGlideRingEnergy()); }
-        finally { LogAssert.ignoreFailingMessages = false; }
+        Emit(ScenarioVerification.VerifyGlideRingEnergy());
     }
 
     [Test, Order(106), Timeout(600000)]
+    [NoEnergyGuardErrors]
     public void T17_BankSweep()
     {
-        LogAssert.ignoreFailingMessages = true;
-        try { Emit(ScenarioVerification.VerifyBankSweep(out _)); }
-        finally { LogAssert.ignoreFailingMessages = false; }
+        Emit(ScenarioVerification.VerifyBankSweep(out _));
     }
 
     [Test, Order(107), Timeout(600000)]
+    [NoEnergyGuardErrors]
     public void T18_DecisionDelayAtBestBank()
     {
-        LogAssert.ignoreFailingMessages = true;
-        try
-        {
-            // 뱅크 스윕 실측 최적값 : 허드슨 20, 라과디아 50, 테터보로 30
-            Emit(ScenarioVerification.VerifyDecisionDelayAtBank(new[] { 20f, 50f, 30f }, out _));
-        }
-        finally { LogAssert.ignoreFailingMessages = false; }
+        // 뱅크 스윕 실측 최적값 : 허드슨 20, 라과디아 50, 테터보로 30
+        Emit(ScenarioVerification.VerifyDecisionDelayAtBank(new[] { 20f, 50f, 30f }, out _));
     }
 
     [Test, Order(108), Timeout(600000)]
+    [NoEnergyGuardErrors]
     public void T19_FafSensitivity()
     {
-        LogAssert.ignoreFailingMessages = true;
-        try { Emit(ScenarioVerification.VerifyFafSensitivity(new[] { 20f, 50f, 30f })); }
-        finally { LogAssert.ignoreFailingMessages = false; }
+        Emit(ScenarioVerification.VerifyFafSensitivity(new[] { 20f, 50f, 30f }));
     }
 
     /// <summary>
@@ -572,45 +554,40 @@ public class VerificationTests
     }
 
     [Test, Order(111)]
+    [NoEnergyGuardErrors]
     public void T22_DubinsReachability()
     {
-        LogAssert.ignoreFailingMessages = true;
-        try { Emit(DubinsVerification.VerifyDubinsReachability(out _)); }
-        finally { LogAssert.ignoreFailingMessages = false; }
+        Emit(DubinsVerification.VerifyDubinsReachability(out var margins));
+        var expected = GoldenValues.A320;
+        Assert.That(margins["허드슨강"], Is.EqualTo(expected.dubinsHudsonM).Within(GoldenValues.Tolerance));
+        Assert.That(margins["라과디아"], Is.EqualTo(expected.dubinsLgaM).Within(GoldenValues.Tolerance));
+        Assert.That(margins["테터보로"], Is.EqualTo(expected.dubinsTebM).Within(GoldenValues.Tolerance));
     }
 
     [Test, Order(112)]
+    [NoEnergyGuardErrors]
     public void T23_DubinsDSensitivity()
     {
-        LogAssert.ignoreFailingMessages = true;
-        try { Emit(DubinsVerification.VerifyDubinsDSensitivity()); }
-        finally { LogAssert.ignoreFailingMessages = false; }
+        Emit(DubinsVerification.VerifyDubinsDSensitivity());
     }
 
     [Test, Order(113)]
+    [NoEnergyGuardErrors]
     public void T24_DubinsGeometryDataSensitivity()
     {
-        LogAssert.ignoreFailingMessages = true;
-        try
-        {
-            // [BL-005, 2026-09-22] 실측 좌표 폭(±30 m/±2 deg, 가정값)이 지금 쓰는 표. 옛 지도-눈대중 폭(±300/±10)은
-            // 역사 비교용으로 같이 낸다 — 좌표를 실측으로 바꾼 뒤에도 결론이 어떻게 달라졌는지 보이도록.
-            Emit(DubinsVerification.VerifyGeometryDataSensitivity());
-            Emit(DubinsVerification.VerifyLegacyGeometryDataSensitivity());
-        }
-        finally { LogAssert.ignoreFailingMessages = false; }
+        // [BL-005, 2026-09-22] 실측 좌표 폭(±30 m/±2 deg, 가정값)이 지금 쓰는 표. 옛 지도-눈대중 폭(±300/±10)은
+        // 역사 비교용으로 같이 낸다 — 좌표를 실측으로 바꾼 뒤에도 결론이 어떻게 달라졌는지 보이도록.
+        Emit(DubinsVerification.VerifyGeometryDataSensitivity());
+        Emit(DubinsVerification.VerifyLegacyGeometryDataSensitivity());
     }
 
     [Test, Order(114)]
+    [NoEnergyGuardErrors]
     public void T25_DubinsDecisionDelay()
     {
-        LogAssert.ignoreFailingMessages = true;
-        try
-        {
-            Emit(DubinsVerification.VerifyDubinsDecisionDelay());
-            Emit(GoldenValues.CompareDubinsBankBases());
-        }
-        finally { LogAssert.ignoreFailingMessages = false; }
+        Emit(DubinsVerification.VerifyDubinsDecisionDelay(out float lgaCrossSec));
+        Emit(GoldenValues.CompareDubinsBankBases());
+        Assert.That(lgaCrossSec, Is.EqualTo(GoldenValues.A320.lgaDelayCrossSec).Within(GoldenValues.Tolerance));
     }
 
     /// <summary>
@@ -656,19 +633,17 @@ public class VerificationTests
     }
 
     [Test, Order(116), Timeout(600000)]
+    [NoEnergyGuardErrors]
     public void T27_HudsonDelayDiscrepancy()
     {
-        LogAssert.ignoreFailingMessages = true;
-        try { Emit(DubinsVerification.VerifyHudsonDelayDiscrepancy()); }
-        finally { LogAssert.ignoreFailingMessages = false; }
+        Emit(DubinsVerification.VerifyHudsonDelayDiscrepancy());
     }
 
     [Test, Order(117), Timeout(300000)]
+    [NoEnergyGuardErrors]
     public void T28_DubinsDelayFineScan()
     {
-        LogAssert.ignoreFailingMessages = true;
-        try { Emit(DubinsVerification.VerifyDubinsDelayFineScan()); }
-        finally { LogAssert.ignoreFailingMessages = false; }
+        Emit(DubinsVerification.VerifyDubinsDelayFineScan());
     }
 
     // =========================================================================
@@ -764,27 +739,29 @@ public class VerificationTests
     }
 
     [Test, Order(118), Timeout(300000)]
+    [NoEnergyGuardErrors]
     public void T30_DubinsHudCost()
     {
-        LogAssert.ignoreFailingMessages = true;
-        try { Emit(RiverCapacityVerification.VerifyHudCost(out _, out _)); }
-        finally { LogAssert.ignoreFailingMessages = false; }
+        Emit(RiverCapacityVerification.VerifyHudCost(out _, out _));
     }
 
     [Test, Order(119), Timeout(300000)]
+    [NoEnergyGuardErrors]
     public void T31_RiverAbsorbCapacity()
     {
-        LogAssert.ignoreFailingMessages = true;
-        try { Emit(RiverCapacityVerification.Verify(out _)); }
-        finally { LogAssert.ignoreFailingMessages = false; }
+        Emit(RiverCapacityVerification.Verify(out float maximum));
+        Assert.That(maximum, Is.EqualTo(GoldenValues.A320.riverMaxAbsorbM).Within(GoldenValues.Tolerance));
     }
 
     [Test, Order(120), Timeout(300000)]
+    [NoEnergyGuardErrors]
     public void T32_AbsorbCriterionMatchesMeasurement()
     {
-        LogAssert.ignoreFailingMessages = true;
-        try { Emit(RiverCapacityVerification.VerifyAbsorbCriterion()); }
-        finally { LogAssert.ignoreFailingMessages = false; }
+        Emit(RiverCapacityVerification.VerifyAbsorbCriterion(out float budget, out float lastOk, out float firstFail));
+        var expected = GoldenValues.A320;
+        Assert.That(budget, Is.EqualTo(expected.absorbBudgetM).Within(GoldenValues.Tolerance));
+        Assert.That(lastOk, Is.EqualTo(expected.absorbLastOkM).Within(GoldenValues.Tolerance));
+        Assert.That(firstFail, Is.EqualTo(expected.absorbFirstFailM).Within(GoldenValues.Tolerance));
     }
 
     /// <summary>
@@ -1049,11 +1026,10 @@ public class VerificationTests
     /// <summary>[14-c] 진단 전용 — 판정하지 않는다. SteerAlongDubins 재계산 로그를 허드슨(대조군)과
     /// 라과디아(T50 실패 사례) 사이에서 비교해 "해 형식 불안정" 가설을 확인만 한다.</summary>
     [Test, Order(124), Timeout(300000)]
+    [NoEnergyGuardErrors]
     public void T51_DubinsFollowDiagnostic()
     {
-        LogAssert.ignoreFailingMessages = true;
-        try { Emit(ScenarioVerification.VerifyDubinsFollowDiagnostic()); }
-        finally { LogAssert.ignoreFailingMessages = false; }
+        Emit(ScenarioVerification.VerifyDubinsFollowDiagnostic());
     }
 
     /// <summary>
@@ -1707,19 +1683,17 @@ public class VerificationTests
     // 황금값 — 기체 데이터 분리 전후 비트 동일성
     // =========================================================================
 
-    /// <summary>현재 코드의 전정밀 값을 덤프한다. 상수를 채울 때만 쓴다.</summary>
+    /// <summary>현재 코드의 전정밀 값을 출력하고 보존된 출고 스냅샷과 대조한다.</summary>
     [Test, Order(200), Timeout(600000)]
+    [NoEnergyGuardErrors]
     public void T40_GoldenDump()
     {
-        LogAssert.ignoreFailingMessages = true;
-        try
-        {
-            var s = GoldenValues.Measure();
-            Emit(GoldenValues.Dump(s));
-            // 재기준화 보고 : 이전(미익 CD0 이중 계상) / 장부 정리 후 / 출고(BL-004, 지금 측정) 세 열
-            Emit(GoldenValues.SideBySide3(GoldenValues.A320Legacy, GoldenValues.A320LedgerOnly, s));
-        }
-        finally { LogAssert.ignoreFailingMessages = false; }
+        var s = GoldenValues.Measure();
+        Emit(GoldenValues.Dump(s));
+        // 재기준화 보고 : 이전(미익 CD0 이중 계상) / 장부 정리 후 / 출고(BL-004, 지금 측정) 세 열
+        Emit(GoldenValues.SideBySide3(GoldenValues.A320Legacy, GoldenValues.A320LedgerOnly, s));
+        string comparison = GoldenValues.Compare(s, GoldenValues.A320, out int failures);
+        Assert.That(failures, Is.Zero, comparison);
     }
 
     /// <summary>
@@ -2043,11 +2017,10 @@ public class VerificationTests
     }
 
     [Test, Order(109), Timeout(600000)]
+    [NoEnergyGuardErrors]
     public void T20_InterceptAngleSweep()
     {
-        LogAssert.ignoreFailingMessages = true;
-        try { Emit(ScenarioVerification.VerifyInterceptAngleSweep(new[] { 20f, 50f, 30f })); }
-        finally { LogAssert.ignoreFailingMessages = false; }
+        Emit(ScenarioVerification.VerifyInterceptAngleSweep(new[] { 20f, 50f, 30f }));
     }
 
     [Test, Order(8)]

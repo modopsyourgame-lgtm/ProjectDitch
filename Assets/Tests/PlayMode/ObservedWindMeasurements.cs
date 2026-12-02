@@ -4,7 +4,6 @@ using System.Linq;
 using Ditching;
 using Ditching.Scenario;
 using NUnit.Framework;
-using UnityEngine.TestTools;
 
 public class ObservedWindMeasurements
 {
@@ -12,13 +11,12 @@ public class ObservedWindMeasurements
     [TestCase(WindMode.Primary)]
     [TestCase(WindMode.Secondary)]
     [Timeout(900000)]
+    [NoEnergyGuardErrors]
     public void CompareObservedHudsonWind(WindMode mode)
     {
         var def = HudsonScenario.Create();
         def.SelectedWind = mode;
         var wind = def.ActiveWindWorld;
-        bool previousLogPolicy = LogAssert.ignoreFailingMessages;
-        LogAssert.ignoreFailingMessages = true;
         try
         {
             Emit($"wind|{mode}|sample|{wind.x:R}|{wind.z:R}|{def.startAirspeedMps:R}");
@@ -59,7 +57,6 @@ public class ObservedWindMeasurements
         }
         finally
         {
-            LogAssert.ignoreFailingMessages = previousLogPolicy;
             DitchSimHarness.SetPerturbation(1337, 0f, 0f);
         }
     }
