@@ -93,8 +93,8 @@ namespace Ditching.Scenario
             public float landingHeadingDeg, fafHeadingErrorDeg;
             public bool centerlineCaptured;
             public float centerlineCaptureAltM, centerlineCaptureAlongM, crossTrackM, interceptAlongM;
-            public bool fafStationPassed;      // 중심선 위 along = D 지점을 실제로 통과했는가
-            public FafApproachMeasurement fafMeasurement; // 중심선 오차와 무관하게 FAF 횡단면에서 계측.
+            public bool fafStationPassed;      // 정렬 허용 범위 안에서 FAF 평면을 통과했는가.
+            public FafApproachMeasurement fafMeasurement;
             public float captureMarginM;       // 중심선 포착 시점의 고도 여유 = alt - along/LD
             public float startAlongM, startCrossM, interceptNeedM;
             public bool interceptFeasible;     // along >= D + |cross|/tan(theta) 인가
@@ -143,11 +143,11 @@ namespace Ditching.Scenario
                 var b = new Vector2(next.x, next.z) - threshold;
                 float before = Vector2.Dot(a, direction), after = Vector2.Dot(b, direction);
                 float crossBefore = Vector2.Dot(a, right), crossAfter = Vector2.Dot(b, right);
-                if (before < -fafDistance && after >= -fafDistance && float.IsPositiveInfinity(nextSample))
+                if (result.fafMeasurement.HasSample && float.IsPositiveInfinity(nextSample))
                 {
-                    float f = (-fafDistance - before) / (after - before);
-                    Add("FAF", Mathf.Lerp(t, nextTime, f), -fafDistance, Mathf.Lerp(crossBefore, crossAfter, f));
-                    nextSample = Mathf.Lerp(t, nextTime, f) + 1f;
+                    var crossing = result.fafMeasurement;
+                    Add("FAF", crossing.TimeSec, -fafDistance, crossing.CrossTrackM);
+                    nextSample = crossing.TimeSec + 1f;
                 }
                 while (!result.thresholdCrossed && nextSample <= nextTime && nextSample >= t)
                 {
@@ -577,13 +577,6 @@ namespace Ditching.Scenario
                                         (bestSpeedForGoal / bestLDForGoal)
                                     : ac.Altitude - along / Mathf.Max(0.01f, ac.BestGlideLD);
                             }
-                            if (!res.fafStationPassed && along <= fafD && res.centerlineCaptureAlongM >= fafD)
-                            {
-                                res.fafStationPassed = true;
-                                res.fafActualAltM = ac.Altitude;
-                                res.fafHeadingErrorDeg = Mathf.Abs(
-                                    Mathf.DeltaAngle(windy ? ap.GroundTrackDeg : ap.CurrentHeadingDeg, res.landingHeadingDeg));
-                            }
                         }
                     }
                     ap.SteerAlongDubins(targetXZ, goalHeadingDeg, trackFinalCenterline);
@@ -605,8 +598,17 @@ namespace Ditching.Scenario
                     res.envelope.Sample(ac);
                 Vector3 next = ac.Rb.worldCenterOfMass;
                 if (awaitingFaf)
-                    res.fafMeasurement = FafApproachMeasurement.AtCrossing(fafXZ, landDirXZ, ac.waterLevelY,
+                {
+                    var crossing = FafApproachMeasurement.AtCrossing(fafXZ, landDirXZ, ac.waterLevelY,
                         p, next, beforeFafVelocity, ac.Rb.linearVelocity, stepStartTime, ac.SimTime, ac.AmbientWindWorld);
+                    if (crossing.IsAligned(def))
+                    {
+                        res.fafMeasurement = crossing;
+                        res.fafStationPassed = true;
+                        res.fafActualAltM = crossing.AltitudeM;
+                        res.fafHeadingErrorDeg = crossing.TrackErrorDeg;
+                    }
+                }
                 trace?.Sample(ref res, p, next, stepStartTime, ac.SimTime, mode,
                               ap.CurrentHeadingDeg, ap.BankCommandDeg, ac.rollInput);
                 flownLen += Vector3.Distance(prevP, next);

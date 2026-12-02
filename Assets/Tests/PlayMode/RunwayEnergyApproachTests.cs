@@ -65,7 +65,7 @@ public class RunwayEnergyApproachTests
                 DubinsVerification.Probe(def, out _, out _);
                 var result = ScenarioVerification.FlyStraight(def, site, true, maxBankDeg: bank,
                     useEnergyApproach: true, diagnosticLog: TestContext.WriteLine);
-                var early = result.fafMeasurement;
+                var measurement = result.fafMeasurement;
                 var handoff = result.energyHandoff;
                 var gate = result.energyLastGate;
                 var direction = WindKinematics.Track(result.landingHeadingDeg);
@@ -73,7 +73,7 @@ public class RunwayEnergyApproachTests
                 TestContext.WriteLine(FormattableString.Invariant(
                     $"energy-run|{siteName}|{result.energyApproachStatus}|{result.energyApproachReason}|{result.energyApproachReplans}|{result.energyFirstPlanM:R}|{result.energyFirstPlanLossM:R}|{result.energyFirstPlanArrivalM:R}|{result.energyApproachFlownM:R}|{result.energyMinFafM:R}|{result.energyMaxFafM:R}|{result.energyAtLastGateM:R}|{result.energyAtHandoffM:R}|{result.flightTime:R}|{result.touched}|{result.reached}|{result.touchDistanceToSite:R}"));
                 TestContext.WriteLine(FormattableString.Invariant(
-                    $"energy-crossings|{siteName}|{early.HasSample}|{early.TimeSec:R}|{early.AltitudeM:R}|{early.CrossTrackM:R}|{handoff.HasSample}|{handoff.TimeSec:R}|{handoff.AltitudeM:R}|{handoff.TrueAirspeedMps:R}|{handoff.DescentFpm:R}|{handoff.CrossTrackM:R}"));
+                    $"energy-crossings|{siteName}|{measurement.HasSample}|{measurement.TimeSec:R}|{measurement.AltitudeM:R}|{measurement.CrossTrackM:R}|{handoff.HasSample}|{handoff.TimeSec:R}|{handoff.AltitudeM:R}|{handoff.TrueAirspeedMps:R}|{handoff.DescentFpm:R}|{handoff.CrossTrackM:R}"));
                 TestContext.WriteLine(FormattableString.Invariant(
                     $"energy-contact|{siteName}|{result.siteEffectiveLengthM:R}|{Vector2.Dot(offset, direction):R}|{Vector2.Dot(offset, new Vector2(direction.y, -direction.x)):R}|{result.grade}|{result.endReason}"));
                 TestContext.WriteLine(FormattableString.Invariant(
@@ -82,15 +82,17 @@ public class RunwayEnergyApproachTests
                 Assert.That(result.energyFirstPlanArrivalM, Is.InRange(result.energyMinFafM, result.energyMaxFafM));
                 Assert.That(handoff.HasSample, Is.EqualTo(result.energyApproachStatus == RunwayEnergyStatus.HandedOff));
                 Assert.That(gate.HasSample, Is.True, "A final-leg crossing must be measured even if the gate rejects it.");
+                Assert.That(measurement.HasSample, Is.True, "The approach must measure its aligned FAF crossing.");
+                Assert.That(Mathf.Abs(measurement.CrossTrackM), Is.LessThanOrEqualTo(def.centerlineCaptureToleranceM),
+                    FormattableString.Invariant($"{siteName}: reported FAF altitude {measurement.AltitudeM:R} m at {measurement.TimeSec:R} s."));
+                Assert.That(measurement.TrackErrorDeg, Is.LessThanOrEqualTo(def.finalApproachInterceptAngleDeg));
                 if (requireHandoff) Assert.That(handoff.HasSample, Is.True, result.energyApproachReason);
                 if (requireTargetContact) Assert.That(result.touched && result.reached, Is.True);
-                if (Mathf.Abs(early.CrossTrackM) > def.centerlineCaptureToleranceM)
-                    Assert.That(gate.TimeSec, Is.GreaterThan(early.TimeSec), "The detour crossing must not be the final gate.");
                 if (result.energyAtLastGateM < result.energyMinFafM)
                     Assert.That(handoff.HasSample, Is.False, "A crossing below the energy reserve must not hand off.");
                 if (handoff.HasSample)
                 {
-                    Assert.That(handoff.TimeSec, Is.GreaterThanOrEqualTo(early.TimeSec));
+                    Assert.That(handoff.TimeSec, Is.GreaterThanOrEqualTo(measurement.TimeSec));
                     Assert.That(result.energyAtHandoffM, Is.InRange(result.energyMinFafM, result.energyMaxFafM));
                 }
             }
@@ -99,6 +101,26 @@ public class RunwayEnergyApproachTests
                 DitchSimHarness.SetPerturbation(1337, 0f, 0f);
             }
         }
+    }
+
+    [TestCase("김리 32L", 35f, 5143.05957f)]
+    [TestCase("김리 32R", 35f, 5163.63525f)]
+    [TestCase("위니펙 13/31", 50f, 1965.83325f)]
+    [TestCase("위니펙 18/36", 35f, 2471.30078f)]
+    [Timeout(600000)]
+    public void MeasuresTheSameFafAltitudeOnTheOriginalDubinsApproach(string siteName, float bank, float expectedAltitude)
+    {
+        var def = GimliScenario.Create();
+        var site = def.LandingSites.Single(candidate => candidate.displayName == siteName);
+        using var physics = DitchSimHarness.ScriptedPhysicsScope.Begin();
+        DubinsVerification.Probe(def, out _, out _);
+        var result = ScenarioVerification.FlyStraight(def, site, true, maxBankDeg: bank,
+            measureDubinsTracking: true, useEnergyApproach: false);
+        var crossing = result.fafMeasurement;
+        TestContext.WriteLine(FormattableString.Invariant(
+            $"standard-faf|{siteName}|{crossing.HasSample}|{crossing.TimeSec:R}|{crossing.AltitudeM:R}|{crossing.CrossTrackM:R}"));
+        Assert.That(crossing.HasSample, Is.True);
+        Assert.That(crossing.AltitudeM, Is.EqualTo(expectedAltitude));
     }
 
     [Test]

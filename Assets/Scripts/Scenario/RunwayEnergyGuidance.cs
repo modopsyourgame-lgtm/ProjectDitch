@@ -239,9 +239,6 @@ namespace Ditching.Scenario
 
         bool CanHandOff(FafApproachMeasurement crossing, Vector2 travel, float energyM)
             => energyM >= planner.MinimumEnergyM && energyM <= planner.MaximumEnergyM &&
-                crossing.DescentFpm >= 0f &&
-                Mathf.Abs(crossing.CrossTrackM) <= definition.centerlineCaptureToleranceM &&
-                travel.sqrMagnitude > 0f &&
-                Vector2.Angle(travel, planner.FinalDirection) <= definition.finalApproachInterceptAngleDeg;
+                crossing.DescentFpm >= 0f && crossing.IsAligned(definition, travel, planner.FinalDirection);
     }
 }
