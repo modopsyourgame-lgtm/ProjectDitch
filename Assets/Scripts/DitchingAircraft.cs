@@ -102,7 +102,7 @@ namespace Ditching
         public float AileronDeg { get; private set; }
         public float RudderDeg { get; private set; }
 
-        [HideInInspector] public float pitchInput;  // W:+1 (기수 상승) / S:-1
+        [HideInInspector] public float pitchInput;  // W:-1 (기수 하강) / S:+1 (기수 상승)
         [HideInInspector] public float rollInput;   // D:+1 (우 롤) / A:-1
         [HideInInspector] public float yawInput;    // E:+1 (우 요) / Q:-1
 
@@ -270,7 +270,7 @@ namespace Ditching
         //   (회귀 스위치 legacyPerSurfaceCd0 가 그 상태를 재현한다).
         //   동체 항력은 '없는' 것이 아니라 CD0 안에 들어 있다. 다만 그 힘이 동체 축이 아니라 날개 1/4 시위점(wingY)에
         //   걸리므로 피칭 모멘트에 상한 약 0.15 deg 트림 오차가 있다 — 옛 모델에도 똑같이 있던 오차이고 무시할 크기다.
-        //   미익의 유도항력은 명세대로 날개 AR 을 쓴다 (미익 자기 AR 은 해석 전용 what-if, AspectRatioFor 참조).
+        //   출고 기본값은 미익 자체 AR 을 쓴다. 이전 극선 재현의 선택은 AspectRatioFor 참조.
         // =====================================================================
         void BuildSurfaces()
         {
@@ -846,7 +846,7 @@ namespace Ditching
         {
             switch (s.channel)
             {
-                // W(+1) = 기수 상승 -> 수평미익 양력 하향 -> 받음각 감소
+                // 피치 입력은 W(-1) 기수 하강, S(+1) 기수 상승이다 (PilotInput 참조).
                 case ControlChannel.Elevator:
                     return -(ElevatorDeg + elevatorTrimDeg) * tauElevator * Mathf.Deg2Rad * s.controlGain;
                 // D(+1) = 우 롤 -> 우익 양력 감소 / 좌익 증가
