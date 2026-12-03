@@ -8,6 +8,9 @@ using UnityEngine;
 
 public class WindPhysicsTests
 {
+    [SetUp]
+    public void AssertNoAircraftOrGlobalOverrides() => PlayModeIsolationAudit.AssertCleanSetup();
+
     [TestCase(0.625f, 0f)]
     [TestCase(0f, 0.25f)]
     public void ScenarioAircraftUsesScenarioTurbulence(float scenarioIntensity, float globalIntensity)

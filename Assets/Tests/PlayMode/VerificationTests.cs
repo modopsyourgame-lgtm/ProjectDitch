@@ -20,6 +20,22 @@ public class VerificationTests
         Debug.Log(s);
     }
 
+    [SetUp]
+    public void AssertNoAircraftOrGlobalOverrides() => PlayModeIsolationAudit.AssertCleanSetup();
+
+    [UnityTearDown]
+    public IEnumerator UnloadHudsonFlightScene()
+    {
+        var scene = SceneManager.GetSceneByName("Hudson1549");
+        if (!scene.isLoaded) yield break;
+
+        // The harness simulates the active physics scene. Stop every flight object before
+        // the next test can step it and unload the scene once a replacement is available.
+        foreach (var root in scene.GetRootGameObjects()) root.SetActive(false);
+        if (SceneManager.sceneCount == 1) SceneManager.CreateScene("VerificationTestsEmpty");
+        yield return SceneManager.UnloadSceneAsync(scene);
+    }
+
     [OneTimeTearDown]
     public void WriteReport()
     {
@@ -586,9 +602,19 @@ public class VerificationTests
     [NoEnergyGuardErrors]
     public void T25_DubinsDecisionDelay()
     {
-        Emit(DubinsVerification.VerifyDubinsDecisionDelay(out float lgaCrossSec));
-        Emit(GoldenValues.CompareDubinsBankBases());
-        Assert.That(lgaCrossSec, Is.EqualTo(GoldenValues.A320.lgaDelayCrossSec).Within(GoldenValues.Tolerance));
+        var perturbation = (DitchSimHarness.Seed, DitchSimHarness.ToleranceDeg,
+            DitchSimHarness.Turbulence, DitchSimHarness.TurbulenceSeed);
+        try
+        {
+            Emit(DubinsVerification.VerifyDubinsDecisionDelay(out float lgaCrossSec));
+            Emit(GoldenValues.CompareDubinsBankBases());
+            Assert.That(lgaCrossSec, Is.EqualTo(GoldenValues.A320.lgaDelayCrossSec).Within(GoldenValues.Tolerance));
+        }
+        finally
+        {
+            DitchSimHarness.SetPerturbation(perturbation.Seed, perturbation.ToleranceDeg,
+                perturbation.Turbulence, perturbation.TurbulenceSeed);
+        }
     }
 
     /// <summary>
