@@ -174,6 +174,8 @@ B→F(육지 충돌)로 깨졌었다(원인 : 자동조종이 도달성 판정�
 
 현행 날개·미익 스트립은 슬립 자세를 일부 표현한다. 기본 CD0에는 직진 동체 기생항력이 들어 있지만 동체 횡류각에 따른 증분 항력·측면력과 모멘트가 빠져 있어 슬립 소진량을 과소평가할 수 있다. 검증 자료로 기체별 횡류 공력과 허용 범위를 정하고, 에일러론·러더 가용성과 강하율을 계측해 기존 전기체 CD0와 이중 계상되지 않는지 확인한다. 고받음각과 슬립이 겹칠 때는 [BL-012](#bl-012--실속-후-항력-과소평가)와 항력 중복 계상 가능성을 확인한다. [실기와 현재 모델 조사](DITCHING_REPORT.md#18-2-실제-수단과-현재-모델)
 
+**2026-12-05 · 공개 GTM 비교.** NASA 파생 전기체 표는 α −5°~85°, β −45°~45°를 포함한다. 진입단 α 5.4°–5.6°에서 β=±5° ΔCD 약 0.0069–0.0072·|ΔCY| 약 0.089, β=±10° ΔCD 0.0278–0.0285·|ΔCY| 약 0.177이다. 1km 감도는 김리 약 10–11/42–43m, 라과디아 약 10/39–40m다. 동체 단독과 A320·B767 검증계수는 미확인이다. 대상 형상·Mach·Re·트림을 맞추고 기존 스트립의 β 증분과 겹치는 부분을 확인할 때 전기체 비교표로 쓴다. [NASA 공개 공력표](https://github.com/nasa/GTM_DesignSim/blob/master/gtm_design/config/T2_polynomial_aerodatabase.mat) · [형상·소진 대조](DITCHING_REPORT.md#39-3-faf-이후-에너지-소진-수단과-기종별-출처)
+
 ## BL-008 — TRAFFIC·도어·화재 경고
 
 **2026-11-23 · 등록, 범위 제외.** TRAFFIC은 주변 항공기와 충돌 경보 신호, 도어는 도어 상태·잠금 신호, 화재는 화재·연기 감지 상태가 전제다. 현 비상착륙 게임에는 해당 모델이 없으며 각각 범위 재검토 시 전제부터 확인한다.
@@ -201,11 +203,17 @@ B→F(육지 충돌)로 깨졌었다(원인 : 자동조종이 도달성 판정�
 
 미확인 상태는 가용이나 불능으로 확정하지 않는다. 시나리오에 적용하기 전 기체별 자료로 작동 범위를 확인한다. [NTSB AAR-10/03 §§1.12.1, 1.17.1.2, 2.3.4](https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR1003.pdf) · [Airbus A320 계통 자료 §2-9-0](https://www.aircraft.airbus.com/sites/g/files/jlcbta126/files/2024-06/AC_A320_0624.pdf) · [캐나다 조사위원회 보고서 Part II, Part III D.3](https://www.faa.gov/sites/faa.gov/files/2024-12/AirCanada143_C-GAUN.pdf)
 
+**2026-12-05 · 기어·스포일러 자료.** DLR A320 계열 기어 ΔCD는 CONF 2/3/FULL 0.0296/0.0291/0.0311이다. 라과디아 CONF 2 기준 진입단 동압에서 약 42m/km인 추정이며 1549 중력 전개 상태는 미확인이다. B767은 OpenAP의 최대 플랩 가정 일반식 0.0122를 민감도로만 계산했다. 김리 두 편은 전구간 약 130m, 필요량의 약 78%이며 실제 노즈기어 미잠금 형상의 값은 미확인이다. A320은 청색 RAT만으로 공중 스피드브레이크 3번 쌍에 유압 공급이 가능하나 전기·명령 조건이 별도이고 황색 2·4번의 가용성이 확보되지 않는다. B767 계통 문서는 중앙 RAT와 일부 패널 대기 전원을 확인하며 김리의 비상 전개 범위·양 기종의 접근 ΔCD는 미확인이다. [DLR Table 5](https://elib.dlr.de/214681/1/deiler-fezans-2025-modeling-of-the-a320-landing-gear-drag-during-their-extension-and-retraction.pdf#page=18) · [OpenAP §5.6](https://www.mdpi.com/2226-4310/7/8/104) · [Airbus FCOM 유압도](https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=.PDF&FileName=Operations%2FHuman+Performance+2L+-+Attachment+11%3A+Airbus+FCOM+-+Hydraulic+System+Architecture-Master.PDF&ID=40313262#page=3) · [Boeing App. B](https://data.ntsb.gov/Docket/Document/docBLOB?FileExtension=pdf&FileName=Boeing+Submission-Redacted.pdf&ID=7476661#page=43)
+
+**2026-12-05 · 지상 정지 자료의 범위.** Boeing/Airbus 공항계획 도표는 정상 형상·제동을 전제로 하는 50ft부터 정지까지의 필요 길이다. §38 안쪽 접지 9편의 양발 정지 지상 거리와 정지 위치는 미확인이다. NTSB 자유 구름 0.015–0.020은 타이어만의 감도에 사용했다. 브레이크·안티스키드·스포일러 가용성, 정상력과 동체 마찰을 포함하는 지상 물리를 검증한 뒤 실제 채점에 쓴다. [Boeing §3.4.2](https://www.boeing.com/content/dam/boeing/v2/airports/acaps/767_REV_K.pdf#page=105) · [Airbus §3-4-1](https://www.aircraft.airbus.com/sites/g/files/jlcbta126/files/2025-07/AC_A320_20250715.pdf#page=182) · [채점안과 12편](DITCHING_REPORT.md#39-1-활주로-착륙-성공-기준과-12편-채점)
+
 ## BL-010 — 1549 A320 CONF 2 공력과 전개
 
 **2026-11-23 · 설계, 구현 대기.** 사고기의 플랩 15°·슬랫 22° 전개를 별도로 추적한다. 전개 전에는 클린 활공을 유지하고, 전개 중과 전개 후에는 실제 형상별 극선과 조종 응답을 적용할 수 있도록 설계한다. 공개 자료에서 얻은 VLS·기동속도와 항력 대 양력비로 설계를 대조한다. A320-214 CONF 2의 전체 극선, 실속과 전개 과도응답 자료는 추가 확보가 필요하다. [조사와 설계](DITCHING_REPORT.md#26-3-1549-conf-2와-실제-접수-속도) · [NTSB AAR-10/03 §§1.6.2, 1.17.1.2.2, 2.3.4](https://www.ntsb.gov/investigations/AccidentReports/Reports/AAR1003.pdf)
 
 **난이도 영향.** 무풍 라과디아 22번에서 최종 구간 2.701–4.292km를 CONF 2의 예제 L/D 13.9로 계산하면, 회항 지연 한계가 **6.23초에서 1.67–3.20초**로 줄어든다. 기존의 **27–51%**로, 절반 수준이며 짧은 쪽은 절반 이하다. 여유 부호가 양수로 남아도 결정을 내릴 수 있는 시간이 약 3.0–4.6초 줄어들 수 있다. 구현 후 전개 일정과 공력으로 재검증한다. 현행 6.23초는 클린 가정을 쓴 낙관적 계획값이며 플레이 화면에는 표시되지 않는다. [민감도 계산](DITCHING_REPORT.md#27-4-도달성에-미치는-영향) · [표시와 자료 선택지](DITCHING_REPORT.md#28-1-22번-회항-지연과-플레이어-표시)
+
+**2026-12-05 · 기어와 형상 분리.** DLR 공개 표의 CONF 2 기어 증분 0.0296은 CONF 2 그대로 기어 업 대비 값이다. 별도 DYNCAT 예제 CONF 2의 39.93–63.44m 소진과 결합하려면 기준 극선에서 기어 상태와 스포일러 상태부터 대조해야 한다. A320-214 CONF 2·양발 정지의 실기 전체 극선과 실효 패널별 ΔCD는 미확인이다. [DLR Table 5](https://elib.dlr.de/214681/1/deiler-fezans-2025-modeling-of-the-a320-landing-gear-drag-during-their-extension-and-retraction.pdf#page=18) · [DYNCAT Fig. 41](https://www.dlr.de/en/site/dyncat/publications/dyncat_d5-1_-_recommendations_and_roadmap.pdf/%40%40download/file#page=57) · [장치별 소진](DITCHING_REPORT.md#39-3-faf-이후-에너지-소진-수단과-기종별-출처)
 
 ## BL-011 — A320 클린 극선 재검토
 
