@@ -3614,3 +3614,46 @@ GTM은 5.5% 축소 수송기 풍동 자료의 공개 근사다. 날개·미익·
 | BL-010 CONF 2 자체, §38 DYNCAT 예제 (m) | 당시 플랩·슬랫 불가, 0 | 당시 플랩·슬랫 불가, 0 | 39.93–63.44 (32–51%), 2.701–4.292km |
 
 라과디아의 기어 전개 감도는 1km의 41.97m로 필요량의 34%다. 같은 동압에서 완전 전개가 약 **2.94km** 이어지는 가정이면 123.22m에 해당한다. 실제 전개 속도와 도어, 동압 변화와 BL-010 CONF 2 형상·조종 이력을 합친 경로 검증이 필요하다. DLR의 CONF 2 기어 증분은 같은 플랩 상태의 기어 업 대비 값이다. §38의 별도 CONF 2 예제와 함께 쓸 때는 기준 극선·형상부터 맞춰야 한다. 현행 자동 유도에서 이 수단의 추가 기여는 기어·스피드브레이크·플랩별 모두 0m다. GTM 예제의 10° 수치는 세 후보의 요구량보다 클 수 있지만 허용되는 기종별 슬립으로 이 값을 채울 수 있는지는 미확인이다. BL-009 없이는 지상 정지를 채점할 수 없고, BL-007 없이는 검증된 동체 슬립 증분을 모델에 적용할 수 없다. [BL-007](BACKLOG.md#bl-007--슬립-시-동체-횡류-항력과-모멘트-누락) · [BL-009](BACKLOG.md#bl-009--접근-감속-및-지상-제동-수단) · [BL-010](BACKLOG.md#bl-010--1549-a320-conf-2-공력과-전개)
+
+
+## 40. T50 활주로 기준·항력 자료 검증·A 잔차 추적 (2026-12-05)
+
+### 40-1. T50 활주로 접지 기준 적용
+
+계획뱅크 여유가 양수인 활주로 후보의 T50 단언은 첫 접지가 목표 폴리곤 안이며 접지 구역·강하율·후방동체 하중 기준을 모두 만족할 때 통과한다. 기존 추종 길이비 1.15와 후보 선정 조건을 유지했다. 활주로 결과마다 **정지 거리 미판정**을 표시한다. 허드슨강은 기존 수로 조건을 적용한다.
+
+| 기준 | 코드가 비교하는 값 | 근거 |
+|---|---|---|
+| 접지 구역 | 이설 진입단부터 접지점까지의 중심선 방향 거리. 152.4m 이상, 914.4m와 이설 후 가용 길이의 1/3 중 작은 값 이하. | FAA AIM 첫 500ft 표지, FAA 용어집 처음 3,000ft, FAA 구 AC 91-79 App. 1 첫 1/3을 조합한 §39 채점안이다. [AIM](https://www.faa.gov/air_traffic/publications/aim_html/chap2_section_3.html) · [FAA 용어집](https://www.faa.gov/air_traffic/publications/atpubs/pcg_html/chap1_section_21.html) · [FAA AC 91-79 App. 1](https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_91_79.pdf#page=19) |
+| 접지 강하율 | 첫 접지 기록의 무게중심 강하율 3.048m/s 이하. | 14 CFR 및 CS 25.473의 설계 착륙중량 10ft/s 기준을 게임에서 비교한다. 실기 운항상 경착륙 판정은 별도다. [14 CFR 25.473](https://www.govinfo.gov/content/pkg/CFR-2025-title14-vol1/pdf/CFR-2025-title14-vol1-sec25-473.pdf) · [CS 25.473](https://www.easa.europa.eu/en/document-library/easy-access-rules/online-publications/easy-access-rules-large-aeroplanes-cs-25?page=18) |
+| 후방동체·꼬리 | 기존 접지 후 등급 정산까지 기록된 해당 구획 최대 하중이 기체별 한계 이하. 육지로 분류된 비행은 첫 접지까지만 관찰한다. | A320 게임 한계 2.500MN, B767은 질량비 88/60 근사로 3.700MN. 형상별 실기 한계는 미확인이다. [A320 명세](Assets/Scripts/AircraftSpec.cs#L158) · [B767 명세](Assets/Scripts/B767Spec.cs#L123) · [§39 출처와 채점](#39-1-활주로-착륙-성공-기준과-12편-채점) |
+
+**먼저 실패한 회귀.** 기준 `169ec2e`에 읽기 전용 계측을 붙여 Unity 6000.3.14f1에서 §38 플레어 끔 김리 32L을 재현했다. 목표 폴리곤 안, 진입단 후 **2,013.83826m**, 가용 길이 2,073m, 잔여 59.16174m, 강하율 **4.965419m/s**, 후방 최대 **1.892381/3.700MN**이었다. 기존 조건은 참이고 새 비행 단언은 `Expected False, But was True`로 실패했다. 이후에는 같은 관측에서 접지 구역 152.4–691m와 강하율 3.048m/s를 위반해 단언이 통과했다. [변경 전 XML](Logs/archive/bl-006-runway-stages-20261205/stage1-red.xml.gz) · [변경 후 XML](Logs/archive/bl-006-runway-stages-20261205/stage1-after.xml.gz)
+
+검증은 수정 전 3건 중 통과 1·실패 2, 수정 후 17건 중 통과 16·실패 1이다. 수정 후 실패는 기존 적색 T50 한 건이다. T14 등급 B는 전후 동일하고, 접지 경계 8건·기존 B767 에너지 접근 4건·T42/T43 제원 해시가 통과했다. 가드 LogError는 전후 0건이다. 전체 PlayMode는 미실행이다.
+
+| 기체·후보 | 계획뱅크 여유 (m) | 이전 접지 → 이후 접지 기준 | T50 후보 이전 → 이후 | 접지 위치 / 강하율 / 후방 최대 (m / m/s / MN) | 이탈 거리 (m) |
+|---|---:|---|---|---:|---:|
+| A320 허드슨강 | 396.049 | 통과 → 통과 | 통과 → 통과 | 수로 | 0.000 |
+| A320 라과디아 04/22 | 85.593 | 실패 → 실패·폴리곤 밖, 접지 구역 | 실패 → 실패 | 3,896.88 / 2.451 / 0.198 | 1,762.875 |
+| A320 라과디아 13/31 | -101.407 | 실패 → 실패·미접지 | 관측만 → 관측만 | 미접지 | 7,007.351 |
+| A320 테터보로 06/24 | -186.476 | 실패 → 실패·미접지 | 관측만 → 관측만 | 미접지 | 15,078.928 |
+| A320 테터보로 01/19 | -534.683 | 실패 → 실패·미접지 | 관측만 → 관측만 | 미접지 | 15,472.815 |
+| B767 김리 32L | 6,407.075 | 실패 → 실패·폴리곤 밖, 접지 구역 | 실패 → 실패 | 4,386.79 / 2.069 / 0.417 | 2,313.788 |
+| B767 김리 32R | 6,422.585 | 실패 → 실패·폴리곤 밖, 접지 구역 | 실패 → 실패 | 4,396.71 / 2.072 / 0.417 | 2,323.712 |
+| B767 위니펙 13/31 | 3,919.598 | 실패 → 실패·미접지 | 실패 → 실패 | 미접지 | 5,078.735 |
+| B767 위니펙 18/36 | 4,350.403 | 통과 → 실패·접지 구역 | 통과 → 실패 | 2,882.18 / 2.057 / 0.858 | 0.000 |
+
+미접지에서 위치·강하율·후방 하중은 미측정이다. 접지 수치 열의 위치는 이설 진입단부터다. 계획 및 최대뱅크 여유가 모두 음수인 라과디아 13/31과 테터보로 두 편은 기존 T50에서 후보 관측만 한다. 위니펙 18/36이 새로 실패한 기준은 접지 구역이다. 전후 비행 종료 시각·접지 좌표·등급·FAF 여유·경로 결과는 전후 동일하다. 모든 활주로의 정지 거리는 미판정이다.
+
+**기타 접지 판정 전수 조사.** PlayMode 테스트 파일 7개에서 접지 관련 단언·결과 필드 및 호출된 검증 함수까지 따라갔다. 활주로 폴리곤 접지를 단언하는 곳은 `MeasureEnergyManagedFlightFromTheT50Pose`의 위니펙 18/36 `requireTargetContact` 한 건이다. 진단에서 폴리곤을 접지·도달 결과로 사용하는 경로도 아래에 남겼다. 모두 기존 판정으로 실행한다.
+
+| 테스트 | 해당 경로 |
+|---|---|
+| `MeasureEnergyManagedFlightFromTheT50Pose` | 위니펙 18/36이 닿고 폴리곤 안인지 단언한다. 다른 조건은 A 계획·FAF 인계 검증이다. [단언](Assets/Tests/PlayMode/RunwayEnergyApproachTests.cs#L90) |
+| T12 `ScenarioApproaches` | `VerifyApproaches`와 `VerifyTurnBack`이 최초 접지의 폴리곤 안·밖을 접지 결과 열에 표시한다. [검증](Assets/Scripts/Scenario/ScenarioVerification.cs#L732) · [회두](Assets/Scripts/Scenario/ScenarioVerification.cs#L1430) |
+| T15 `DecisionDelay` | `VerifyDecisionDelay`의 최대 허용 지연과 연속 실패는 `reached`로 계산한다. [검증](Assets/Scripts/Scenario/ScenarioVerification.cs#L1039) |
+| T18 `DecisionDelayAtBestBank` | `VerifyDecisionDelayAtBank`에서 별도 폴리곤 접지 성공 및 지연을 `reached`로 집계한다. FAF 통과 판정은 별도다. [검증](Assets/Scripts/Scenario/ScenarioVerification.cs#L1288) |
+| T51 `DubinsFollowDiagnostic` | `VerifyDubinsFollowDiagnostic`이 활주로 첫 접지의 안·밖을 도달·불일치로 표시한다. [검증](Assets/Scripts/Scenario/ScenarioVerification.cs#L986) |
+
+T17의 승패 열과 뱅크 선택은 FAF 여유를 쓴다. T52는 목표 안 여부를 출력하고 접지 발생만 단언하며, T55는 진입단 통과와 횡편차를 단언한다. `ObservedWindMeasurements` 및 `StabilizedApproachTests`는 폴리곤 정보를 기록하고 활주로 착륙 성공의 단언으로 쓰지 않는다. T27의 `reached` 성공·실패는 허드슨강 대조 전용이다.

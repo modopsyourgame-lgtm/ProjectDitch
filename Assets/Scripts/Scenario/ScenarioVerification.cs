@@ -105,6 +105,7 @@ namespace Ditching.Scenario
             public float timeLimitSec;
             public int flightSteps;
             public bool postLandingTimeLimited;
+            public RunwayContactObservation runwayContact;
             public float trackedFlightM, trackedPlanM, committedPlanM;
             public int measuredPlans, completedPlans, replans;
             public FlightEnvelope envelope;
@@ -118,6 +119,21 @@ namespace Ditching.Scenario
             public float energyFirstPlanM, energyFirstPlanLossM, energyFirstPlanArrivalM, energyApproachFlownM;
             public float energyMinFafM, energyMaxFafM, energyAtHandoffM, energyAtLastGateM;
             public FafApproachMeasurement energyHandoff, energyLastGate;
+        }
+
+        public readonly struct RunwayContactObservation
+        {
+            public readonly float StationM, LandingDistanceAvailableM, SinkMps, AftPeakLoadN, AftLoadLimitN;
+
+            public RunwayContactObservation(float stationM, float landingDistanceAvailableM, float sinkMps,
+                float aftPeakLoadN, float aftLoadLimitN)
+            {
+                StationM = stationM;
+                LandingDistanceAvailableM = landingDistanceAvailableM;
+                SinkMps = sinkMps;
+                AftPeakLoadN = aftPeakLoadN;
+                AftLoadLimitN = aftLoadLimitN;
+            }
         }
 
         sealed class RunwayTrace
@@ -692,6 +708,14 @@ namespace Ditching.Scenario
                     Debug.Log($"[접지 후 정산] {site.displayName}: 시간 상한 도달 ({ac.SimTime:F3}/{landingDeadline:F3}s)");
             }
             DitchSimHarness.Collect(ac, r);
+            if (site.kind == TerrainKind.Runway)
+            {
+                float station = Vector2.Dot(res.touchXZ - res.thresholdXZ, landDirXZ);
+                float runwayLength = res.siteEffectiveLengthM - site.DisplacedThresholdM(res.landingHeadingDeg);
+                res.runwayContact = new RunwayContactObservation(res.touched ? station : float.NaN, runwayLength,
+                    res.touched ? res.impactSink : float.NaN,
+                    res.touched ? ac.SectionMaxLoad[(int)Section.AftFuselageTail] : float.NaN, ac.limitAftFuselageTail);
+            }
             res.maxG = r.maxG;
             res.grade = !res.touched ? "미접지" : res.touchKind == TerrainKind.Land ? "F (육지 충돌)" : r.grade;
             bool fafValid = site.kind != TerrainKind.Runway || res.fafStationPassed;
@@ -762,6 +786,8 @@ namespace Ditching.Scenario
             public string scenarioName, siteName;
             public float maximumBankMarginM, planningBankDeg, dubinsMarginM;
             public bool reached, touched;
+            public bool isRunway;
+            public RunwayContactObservation runwayContact;
             public string touchSiteName;
             public float touchDistanceToSiteM;
             public string grade;
@@ -824,6 +850,7 @@ namespace Ditching.Scenario
                             scenarioName = scenarioName, siteName = site.displayName,
                             maximumBankMarginM = maximumMargin, planningBankDeg = plannedBank, dubinsMarginM = bestMargin,
                             reached = r.reached, touched = r.touched, touchSiteName = r.touchSiteName, touchDistanceToSiteM = r.touchDistanceToSite,
+                            isRunway = site.kind == TerrainKind.Runway, runwayContact = r.runwayContact,
                             grade = r.grade,
                             trackedFlightM = r.trackedFlightM, trackedPlanM = r.trackedPlanM, pathLengthRatio = ratio
                         });

@@ -890,22 +890,107 @@ public class VerificationTests
             {
                 string site = $"[{r.scenarioName}/{r.siteName}]";
                 // 이전 양수 후보도 추종 측정에서 빠지지 않게 한다.
-                if (r.maximumBankMarginM > 0f || r.dubinsMarginM > 0f)
-                {
-                    if (!(r.pathLengthRatio <= ScenarioVerification.PathLengthRatioMax))
-                        failures.AppendLine($"{site} 추종 {r.pathLengthRatio:F3} ({r.trackedFlightM:F1}/{r.trackedPlanM:F1} m), " +
-                                            $"기준 {ScenarioVerification.PathLengthRatioMax:F2} 이하");
-                }
-                if (!(r.dubinsMarginM > 0f)) continue;
+                bool pathRequired = r.maximumBankMarginM > 0f || r.dubinsMarginM > 0f;
+                bool pathPassed = r.pathLengthRatio <= ScenarioVerification.PathLengthRatioMax;
+                bool contactRequired = r.dubinsMarginM > 0f;
+                bool polygonContact = r.touched && r.reached;
+                var contact = r.runwayContact;
+                var runwayFailures = r.isRunway
+                    ? EvaluateRunwayContact(r.touched, r.reached, contact)
+                    : RunwayContactFailure.None;
+                bool contactPassed = r.isRunway ? runwayFailures == RunwayContactFailure.None : polygonContact;
+                TestContext.WriteLine(System.FormattableString.Invariant(
+                    $"T50-verdict|{r.scenarioName}|{r.siteName}|{pathRequired}|{pathPassed}|{contactRequired}|{polygonContact}|{contactPassed}|{r.pathLengthRatio:R}"));
+                if (r.isRunway)
+                    TestContext.WriteLine(System.FormattableString.Invariant(
+                        $"T50-runway-criteria|{r.siteName}|{contact.StationM:R}|{TouchdownZoneEndM(contact.LandingDistanceAvailableM):R}|{contact.SinkMps:R}|{contact.AftPeakLoadN:R}|{contact.AftLoadLimitN:R}|{runwayFailures}|정지 거리 미판정"));
+
+                if (pathRequired && !pathPassed)
+                    failures.AppendLine($"{site} 추종 {r.pathLengthRatio:F3} ({r.trackedFlightM:F1}/{r.trackedPlanM:F1} m), " +
+                                        $"기준 {ScenarioVerification.PathLengthRatioMax:F2} 이하");
+                if (!contactRequired) continue;
                 positive++;
-                if (!r.touched || !r.reached)
-                    failures.AppendLine($"{site} 계획뱅크 {r.planningBankDeg:F2}° 여유 {r.dubinsMarginM:F1} m, " +
-                                        $"접지 {r.touched}, 목표 폴리곤 안 {r.reached}, {r.touchSiteName}, 거리 {r.touchDistanceToSiteM:F0} m, 등급 {r.grade}");
+                if (!contactPassed)
+                {
+                    failures.Append($"{site} 계획뱅크 {r.planningBankDeg:F2}° 여유 {r.dubinsMarginM:F1} m, " +
+                                    $"접지 {r.touched}, 목표 폴리곤 안 {r.reached}, {r.touchSiteName}, 거리 {r.touchDistanceToSiteM:F0} m, 등급 {r.grade}");
+                    if (r.isRunway)
+                        failures.Append($" / {runwayFailures}, 정지 거리 미판정");
+                    failures.AppendLine();
+                }
             }
             Assert.Greater(positive, 0, "계획뱅크 여유가 양수인 후보가 하나도 없다");
             Assert.IsEmpty(failures.ToString(), "추종·도달성 불일치");
         }
         finally { LogAssert.ignoreFailingMessages = false; }
+    }
+
+    [Test, Order(125), Timeout(600000)]
+    public void RunwayCriteriaRejectGimli32LWithoutFlare()
+    {
+        var def = GimliScenario.Create();
+        var site = System.Linq.Enumerable.Single(def.LandingSites, p => p.displayName == "김리 32L");
+        using var physics = DitchSimHarness.ScriptedPhysicsScope.Begin();
+        DitchSimHarness.SetPerturbation(1337, 0.05f, 0f);
+        try
+        {
+            DubinsVerification.Probe(def, out _, out _);
+            var result = ScenarioVerification.FlyStraight(def, site, false, maxBankDeg: 35f,
+                measureDubinsTracking: true);
+            var contact = result.runwayContact;
+            string observation = System.FormattableString.Invariant(
+                $"runway-regression|{result.touched}|{result.reached}|{contact.StationM:R}|{contact.LandingDistanceAvailableM:R}|{contact.SinkMps:R}|{contact.AftPeakLoadN:R}|{contact.AftLoadLimitN:R}");
+            TestContext.WriteLine(observation);
+            Assert.That(result.touched && result.reached, Is.True, observation);
+            var failures = EvaluateRunwayContact(result.touched, result.reached, contact);
+            Assert.That(failures == RunwayContactFailure.None, Is.False, observation);
+            Assert.That(failures, Is.EqualTo(RunwayContactFailure.TouchdownZone | RunwayContactFailure.SinkRate), observation);
+        }
+        finally { DitchSimHarness.SetPerturbation(1337, 0f, 0f); }
+    }
+
+    // DITCHING_REPORT §39.1. The first TDZ stripe is 500 ft (FAA AIM §2-3-3).
+    // Cap the zone at 3,000 ft (FAA PCG, TOUCHDOWN ZONE) or one third of the
+    // landing distance available (FAA AC 91-79, Appendix 1, touchdown point).
+    const float TouchdownZoneStartM = 152.4f;
+    static float TouchdownZoneEndM(float runwayLengthM) => Mathf.Min(914.4f, runwayLengthM / 3f);
+
+    // 14 CFR/CS 25.473 design landing-weight descent velocity, 10 ft/s.
+    const float LandingSinkLimitMps = 3.048f;
+
+    [System.Flags]
+    enum RunwayContactFailure { None = 0, NoTouchdown = 1, OutsidePolygon = 2, TouchdownZone = 4, SinkRate = 8, AftLoad = 16 }
+
+    static RunwayContactFailure EvaluateRunwayContact(bool touched, bool inside,
+        ScenarioVerification.RunwayContactObservation contact)
+    {
+        if (!touched) return RunwayContactFailure.NoTouchdown;
+
+        var failure = inside ? RunwayContactFailure.None : RunwayContactFailure.OutsidePolygon;
+        if (!(contact.StationM >= TouchdownZoneStartM &&
+              contact.StationM <= TouchdownZoneEndM(contact.LandingDistanceAvailableM)))
+            failure |= RunwayContactFailure.TouchdownZone;
+        if (!(contact.SinkMps <= LandingSinkLimitMps))
+            failure |= RunwayContactFailure.SinkRate;
+        // AircraftSpec.limitAftFuselageTail is the A320 game limit. B767Spec
+        // scales it by the 88/60 mass ratio. Use the measured game load through settlement.
+        if (!(contact.AftPeakLoadN <= contact.AftLoadLimitN))
+            failure |= RunwayContactFailure.AftLoad;
+        return failure;
+    }
+
+    [TestCase(152.4f, 3000f, 3.048f, 3700000f, true)]
+    [TestCase(914.4f, 3000f, 3.048f, 3700000f, true)]
+    [TestCase(700f, 2100f, 3.048f, 3700000f, true)]
+    [TestCase(152.3f, 3000f, 3.048f, 3700000f, false)]
+    [TestCase(914.5f, 3000f, 3.048f, 3700000f, false)]
+    [TestCase(700.1f, 2100f, 3.048f, 3700000f, false)]
+    [TestCase(500f, 3000f, 3.049f, 3700000f, false)]
+    [TestCase(500f, 3000f, 3.048f, 3700001f, false)]
+    public void RunwayContactCriterionBoundaries(float station, float length, float sink, float aftLoad, bool expected)
+    {
+        var contact = new ScenarioVerification.RunwayContactObservation(station, length, sink, aftLoad, 3700000f);
+        Assert.That(EvaluateRunwayContact(true, true, contact) == RunwayContactFailure.None, Is.EqualTo(expected));
     }
 
     [Test, Order(125), Timeout(600000)]
