@@ -3791,3 +3791,37 @@ BL-010에서 DYNCAT 그림 41을 보류한 이유는 60t 예제의 속도별 `CD
 | B767 위니펙 18/36 | 실패 → 실패 | 2,882.18 / 2.057 / 63.28 / 0.858 → 동일 |
 
 라과디아 04/22와 김리 두 편은 폴리곤·접지구역을 벗어났고 위니펙 18/36은 폴리곤 안에서 접지구역을 넘겼다. 정지 거리는 미판정이다. T50의 양의 계획 여유 후보는 허드슨 1통과, 활주로 5실패다. 음의 여유인 A320 세 곳은 T50 단언 대상 밖이다. [T50 단언](Assets/Tests/PlayMode/VerificationTests.cs#L881)
+
+### 41-2. BL-009 공중 기어 항력 구현 계획
+
+**기어 전체 전개 추정.** Mair–Birdsall §6.2 식 (6.1)을 Sun·Hoekstra·Ellerbroek의 2018년 식 (7) 및 Table IV 방식으로 계산한다. `ΔCD = (m_max g / S) K_uc m_max^(−0.215)`. 무플랩 **0.02236161**, 풀 플랩 **0.01218322**다. 전체 기어 상태의 형식 일반 추정이며, 조종실·계측 기록에는 **추정**으로 표시한다. [Mair–Birdsall §6.2](https://www.cambridge.org/core/books/abs/aircraft-performance/takeoff-and-landing-performance/41CF3C5ACB9BF0F72C16C607AB38C129) · [Sun 외 식 (7)·Table IV](https://www.sesarju.eu/sites/default/files/documents/sid/2018/papers/SIDs_2018_paper_75.pdf#page=5) · [OpenAP §5.6](https://www.mdpi.com/2226-4310/7/8/104)
+
+| 입력 | 값과 출처 |
+|---|---|
+| 최대질량 | **142,880kg**, Boeing 767-200 설계 옵션 상한 142,881kg의 §40 재현 반올림값. C-GAUN의 승인 중량 옵션은 미확인이다. [Boeing D6-58328 Rev K §2.1.1](https://www.boeing.com/content/dam/boeing/v2/airports/acaps/767_REV_K.pdf#page=22) |
+| 기준 면적 | **283.3m²**, 현행 B767 제원. 767-200 계열 NASA 자료의 3,050ft²와 일치한다. [B767 제원](Assets/Scripts/B767Spec.cs#L44) · [NASA 767-200 참고](https://ntrs.nasa.gov/api/citations/19950006289/downloads/19950006289.pdf?attachment=true#page=81) |
+| 중력 | **9.81m/s²**, 현행 장부와 같은 값. [에너지 높이 계산](Assets/Scripts/Scenario/DubinsReachability.cs) |
+| 경험상수 | 무플랩 **5.8×10⁻⁵**, 풀 플랩 **3.16×10⁻⁵**. 원 표의 무플랩 행은 지상 활주 분류다. 무플랩 무추력 접근에서의 검증은 미확인이다. 풀 플랩 수치는 형상 모델을 별도로 갖춘 경우에만 사용할 후속 자료다. [Sun 외 Table IV](https://www.sesarju.eu/sites/default/files/documents/sid/2018/papers/SIDs_2018_paper_75.pdf#page=5) |
+
+이 식은 개별 바퀴나 스트럿 치수를 독립 입력으로 요구하지 않는다. 주기어만의 증분, 노즈기어 미잠금·전개 중 각도와 도어의 항력, 전개에 따른 피치·롤·요 모멘트는 미확인이다. 부분 상태에 완전 전개 ΔCD를 적용하거나 전개 비율에 선형으로 비례시킬 근거가 없다.
+
+| 시나리오에서 선택 가능한 상태 | 증거와 첫 구현안 |
+|---|---|
+| 세 다리 올림·잠김 | 현대 재현의 기준 및 김리 대체 전개 직전. 조사위원회는 정상 GEAR DOWN 조작에 반응이 없었고 클린 상태로 활공했다고 기록한다. 항력 분기 미실행. [캐나다 조사위 Part III D.3](https://www.faa.gov/sites/faa.gov/files/2024-12/Findings_PartII_PartIII.pdf#page=77) |
+| 세 다리 내림·잠김 | B767 일반 완전 전개 민감도 옵션. 김리 사고 비행과 구별해 표시하며, 가상 위니펙 런웨이의 가용성이나 전개 시점도 별도 입력 없이는 확정하지 않는다. [Boeing 기어 형상](https://www.boeing.com/content/dam/boeing/v2/airports/acaps/767_REV_K.pdf#page=193) |
+| 주기어 내림·잠김, 전방기어 미잠금 | Part III D.3는 최종 접근 말미 중력 전개, 주기어 잠금, 전방기어 미잠금 경고 및 전방 바퀴의 접촉 때 붕괴를 명시한다. **확인된 것은 잠금·접촉 사건이다.** 전개 명령의 정확한 시각·위치, 공중에서 전방 다리의 실제 각도와 교체 상태의 항력은 **미확인**이다. 역사를 재현할 때 상태와 가용성은 표현하고 추정 항력은 **자료 없음**으로 표시한다. [캐나다 조사위 Part II / Part III D.3](https://www.faa.gov/sites/faa.gov/files/2024-12/Findings_PartII_PartIII.pdf#page=77) |
+| 이동 중·위치 미상 또는 접지 후 붕괴 | 다리별 상태로 기록 가능. 이동 중 곡선과 고장 상태별 수치는 미확인이다. 붕괴·마찰은 BL-009 지상 접촉의 별도 계산 대상이다. [캐나다 조사위 Part III D.3](https://www.faa.gov/sites/faa.gov/files/2024-12/Findings_PartII_PartIII.pdf#page=77) |
+
+**수정 예정 위치와 경계.** 이 계획은 파일 변경을 요청하기 전에 검토할 단위다.
+
+| 위치 | 예정 변경과 이유 |
+|---|---|
+| `ScenarioData.cs`의 `ScenarioDefinition`, `GimliScenario.cs`의 `Create` | 세 다리의 시작 위치와 잠금 여부, 알려진 상태 전환과 그 증거를 데이터로 전달한다. 정상·대체 작동 가용성도 시나리오 값으로 둔다. 기존 데이터 기본은 기어 올림, 시간표 없음이다. 미확인 타이밍을 실제 사건 시간으로 편집하지 않는다. |
+| `AircraftSpec.cs` / `B767Spec.cs`의 제원과 `Create` | 출처·적용 형상·추정 상태를 가진 선택적 프로필을 둔다. B767 무플랩과 풀 플랩 두 값을 별도 저장한다. BL-010 전에 A320 클린 프로필에는 계수가 없다. |
+| `ScenarioRunner.ResetToStart`, G 키 처리부, `DitchSimHarness.CreateScenario`, `ScenarioFlightAlerts.FixedUpdate`의 샘플 생성부 | 플레이와 하네스 모두 한 상태 설정 경로로 초기화한다. G는 전개 명령을 전달하고, HUD·경고는 명령 위치와 실제 상태를 구분해 읽는다. `ScenarioDefinition`의 시나리오별 **공중 기어 항력 끄기** 옵션을 기본으로 두며, 켜도 알 수 없는 상태는 **항력 자료 없음**으로 표시한다. 경고나 가용성을 끄는 옵션과 구별한다. |
+| `DitchingAircraft.ApplyAerodynamics`의 기존 스트립 합산 직후 | 지원하는 형상과 전체 전개가 확인되면 COM 상대풍에 대해 `D_g = ½ρV_air² S ΔCD`를 독립 힘으로 한 번 더한다. COM 작용은 순수 감속의 첫 추정으로서 모멘트를 산정할 자료가 없음을 명시한다. 기존 스트립 `CD0`를 조정하거나 각 스트립에 중복 합산하지 않는다. 감도 검증은 장부의 `∫D_g ds/(mg)`와 실측 에너지 차이를 대조한다. |
+| `RunwayEnergyGuidance`·`RunwayEnergyPlanner`와 `LandingJudge` | 최초 감도는 FAF 인계 뒤의 계측에 한정한다. 기어 전개를 포함한 FAF 이전 계획 또는 자동 전개 판단이 필요해지면 가용성과 실제 전개 에너지 비용을 별도 검증한다. 이번 계획은 지상 충돌·제동이나 T50 접지 문턱 변경을 포함하지 않는다. |
+
+**A320 기본안.** DLR Table 5(a)의 **0.0296**은 CONF 2를 고정해 기어 올림에서 완전 전개로 바뀔 때의 모델 증분이다. 자료는 정상 운항 A320neo의 비교다. BL-010에서 CONF 2의 양력·항력·모멘트가 확보되기 전에는 A320 항력 분기에 적용하지 않는다. CONF 2가 구현된 뒤에도 기체 형식과 중력 전개 조건은 별도 검증한다. [DLR Table 5(a)](https://elib.dlr.de/214681/1/deiler-fezans-2025-modeling-of-the-a320-landing-gear-drag-during-their-extension-and-retraction.pdf#page=18)
+
+**비트 보존 검증안.** 기능 끔 또는 기어 올림에서 보조 항력 계산과 힘 적용을 모두 건너뛴다. `+0`을 원래 산식에 끼우는 방식이나 0벡터 힘 호출을 피한다. 기존 극선 계산·제원 질량·충돌체·힘 호출 순서를 그대로 사용할 수 있다. 승인 후 첫 확인은 동일 시드의 무풍 A320/B767 매 스텝 지문과 T42/T43·기존 황금값 비트 비교다. 이어 기어 켜짐, 미지원 부분 상태, 반복 리셋 전후를 검증한다. 이번 문서 단계에서는 T42/T43 **2/2 통과**, 각각 **0xCAD80081 / 0x6C5BAEA9**. 가드 오류 0건. 동작 구현과 새 궤적 시험은 미실행이다. [PlayMode XML](Logs/archive/flare-gear-transition-20261207/stage2-playmode.xml.gz)
