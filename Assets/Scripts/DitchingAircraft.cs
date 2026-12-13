@@ -213,6 +213,49 @@ namespace Ditching
         public bool HasAmbientWind => AmbientWindWorld.x != 0f || AmbientWindWorld.y != 0f || AmbientWindWorld.z != 0f;
         public Vector3 AirVelocityWorld => Rb == null ? Vector3.zero
             : HasAmbientWind ? Rb.linearVelocity - AmbientWindWorld : Rb.linearVelocity;
+
+        // ---------------------------------------------------------------- 랜딩기어
+        LandingGearData gearData;
+
+        /// <summary>공중 기어 항력. 기본 끔이며 시나리오 값이 ConfigureGear 로 들어온다.</summary>
+        public bool airborneGearDrag { get; private set; }
+        /// <summary>조종실의 기어 명령. 실제 상태는 GearState 다.</summary>
+        public bool GearCommandDown { get; private set; }
+        public LandingGearState GearState { get; private set; }
+        /// <summary>직전 스텝에 실제로 가한 기어 항력 [N]. 계측용.</summary>
+        public float LastGearDragN { get; private set; }
+
+        public bool GearDownAndLocked => GearState.IsAll(GearLegState.DownLocked);
+        float GearDragDeltaCd => Spec.landingGearDrag?.cleanFlapDeltaCd ?? 0f;
+        bool GearDragActive => airborneGearDrag && !HasTouched && GearDownAndLocked && GearDragDeltaCd > 0f;
+        /// <summary>항력을 켰고 기어가 올라가 있지 않은데, 지금 상태에 쓸 계수가 없다.</summary>
+        public bool GearDragDataMissing => airborneGearDrag && !GearState.IsAll(GearLegState.UpLocked) &&
+                                           !(GearDownAndLocked && GearDragDeltaCd > 0f);
+
+        /// <summary>플레이와 하네스가 함께 쓰는 유일한 초기 상태 설정 경로.</summary>
+        public void ConfigureGear(LandingGearData data)
+        {
+            gearData = data;
+            airborneGearDrag = data != null && data.airborneDrag;
+            ResetGear();
+        }
+
+        /// <summary>전개·수납 명령. 전개 소요 시간 자료가 없어 상태는 즉시 바뀐다.</summary>
+        public void CommandGear(bool down)
+        {
+            GearCommandDown = down;
+            if (gearData != null && gearData.normalExtension == GearActuation.Failed &&
+                gearData.alternateExtension == GearActuation.Failed) return;
+            GearState = !down ? LandingGearState.All(GearLegState.UpLocked)
+                : gearData?.extended ?? LandingGearState.All(GearLegState.DownLocked);
+        }
+
+        void ResetGear()
+        {
+            GearState = gearData?.start ?? default;
+            GearCommandDown = !GearState.IsAll(GearLegState.UpLocked);
+            LastGearDragN = 0f;
+        }
         public float Airspeed => Rb != null
             ? (HasAmbientWind ? (Rb.linearVelocity - AmbientWindWorld).magnitude : Rb.linearVelocity.magnitude)
             : 0f;
@@ -799,6 +842,24 @@ namespace Ditching
                 Rb.AddForceAtPosition(fWorld, worldPos, ForceMode.Force);
                 sectionForceAccum[(int)s.section] += fWorld;
             }
+
+            // 기어 항력. 조건이 하나라도 빠지면 계산과 힘 호출을 모두 건너뛰어 기존 궤적이 비트 단위로 남는다.
+            LastGearDragN = 0f;
+            if (GearDragActive) ApplyGearDrag(rho);
+        }
+
+        /// <summary>
+        /// COM 상대풍에 대해 D = 1/2 rho V^2 S dCD 를 한 번 더한다. 모멘트를 산정할 자료가 없어 COM 에 준다.
+        /// 접지 뒤의 다리 상태(붕괴 포함)는 미확인이라 최초 접수 전까지만 적용한다.
+        /// </summary>
+        void ApplyGearDrag(float rho)
+        {
+            Vector3 air = Rb.linearVelocity - turbulence.Sample(0f, SimTime);
+            if (HasAmbientWind) air -= AmbientWindWorld;
+            float speed = air.magnitude;
+            if (speed <= 0f) return;
+            LastGearDragN = 0.5f * rho * speed * speed * Spec.wingAreaTotal * GearDragDeltaCd;
+            Rb.AddForce(air * (-LastGearDragN / speed), ForceMode.Force);
         }
 
         /// <summary>
@@ -1118,6 +1179,7 @@ namespace Ditching
             glidePositions.Clear(); glideSampleTimes.Clear();
             AverageGlideRatio3s = 0f; CurrentGlideRatio = 0f;
             prevVelocity = Rb != null ? Rb.linearVelocity : Vector3.zero;
+            ResetGear();
         }
     }
 }

@@ -127,6 +127,20 @@ namespace Ditching
                 runwayFlarePitchDeg = 5.5f,
                 tailContactPitchDeg = 7.9f,   // 같은 자료, 주기어 압축 상태 (신장 9.6 deg). 767-300 값
 
+                // ---------------------------------------------------------- 랜딩기어 항력 (추정)
+                // Mair–Birdsall §6.2 식 6.1 : ΔCD = (m g / S) K m^-0.215, 전체 기어 완전 전개의 형식 일반 추정.
+                // 계산 방식은 Sun·Hoekstra·Ellerbroek 2018 식 (7)·Table IV, OpenAP §5.6.
+                // 입력 : m = 142,880 kg (Boeing D6-58328 Rev K §2.1.1, 767-200 설계 옵션 상한. 이 기체 88 t 와 다르다),
+                //        S = 283.3 m^2 (위 wingAreaTotal), g = 9.81,
+                //        K = 5.8e-5 (무플랩, 원 표의 지상 활주 분류) / 3.16e-5 (풀 플랩).
+                landingGearDrag = new LandingGearDragProfile
+                {
+                    cleanFlapDeltaCd = 0.02236161f,
+                    fullFlapDeltaCd = 0.01218322f,
+                    isEstimate = true,
+                    source = "Mair-Birdsall 6.2 eq.6.1; Sun et al. 2018 eq.7 Table IV; m_max 142880 kg",
+                },
+
                 // ---------------------------------------------------------- 구조
                 // A320 명세 한계를 질량비 88/60 = 1.467 배. 한계 하중이 하중배수 x 중량에 비례한다고 본 추정. 근사값, 검증 필요.
                 limitNose = 3.7e6f,

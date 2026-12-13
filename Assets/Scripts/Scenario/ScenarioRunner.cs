@@ -158,6 +158,7 @@ namespace Ditching.Scenario
             ac.turbulence.intensity = Definition.weather.turbulenceMps;
             Physics.SyncTransforms();
             ac.ResetRun();
+            ac.ConfigureGear(Definition.landingGear);
             Judge?.ResetJudge();
             FlightAlerts?.ResetFlight();
             Time.fixedDeltaTime = 0.02f;
@@ -226,6 +227,13 @@ namespace Ditching.Scenario
             if (pilotInput != null) pilotInput.enabled = true;
             if (Aircraft != null) Aircraft.pitchInput = Aircraft.rollInput = Aircraft.yawInput = 0f;
             AutomaticApproachMessage = null;
+        }
+
+        /// <summary>G 키의 동작. 접수 전에만 기어 명령을 뒤집는다.</summary>
+        internal void ToggleGearCommand()
+        {
+            if (Aircraft == null || Aircraft.HasTouched) return;
+            Aircraft.CommandGear(!Aircraft.GearCommandDown);
         }
 
         void OnDisable() => CancelAutomaticApproach();
@@ -319,7 +327,7 @@ namespace Ditching.Scenario
             else if (kb.pKey.wasPressedThisFrame)
                 TryStartAutomaticApproach();
             if (FlightAlerts == null || Aircraft.HasTouched) return;
-            if (kb.gKey.wasPressedThisFrame) FlightAlerts.GearDown = !FlightAlerts.GearDown;
+            if (kb.gKey.wasPressedThisFrame) ToggleGearCommand();
             if (kb.fKey.wasPressedThisFrame) FlightAlerts.LandingFlaps = !FlightAlerts.LandingFlaps;
         }
     }

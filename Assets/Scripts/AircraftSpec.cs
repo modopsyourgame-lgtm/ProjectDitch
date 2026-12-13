@@ -161,6 +161,10 @@ namespace Ditching
         [Tooltip("접지 때 꼬리가 닿는 피치 [deg], 주기어 압축 상태. 0 = 자료 없음. 조종과 판정에는 쓰지 않는다.")]
         public float tailContactPitchDeg;
 
+        // ---------------------------------------------------------------- 랜딩기어
+        [Header("랜딩기어 항력 (자료가 없으면 비워 둔다)")]
+        public LandingGearDragProfile landingGearDrag;
+
         // ---------------------------------------------------------------- 구조
         [Header("구조 한계 [N] (구간별 순간 합력)")]
         public float limitNose = 2.5e6f;
@@ -201,6 +205,8 @@ namespace Ditching
         /// <summary>
         /// 모든 수치 필드를 결정적으로 해시한다. A320 spec 을 조용히 고치면 검증에서 잡히게 하기 위한 것.
         /// (물리 파일 md5 검사와 같은 발상.)
+        /// landingGearDrag 는 넣지 않는다. 기본 꺼짐 기능이 T42/T43 을 그대로 두어야 한다는
+        /// DITCHING_REPORT §41-2 의 비트 보존 조건 때문이며, 값은 LandingGearDragTests 가 고정한다.
         /// </summary>
         public uint ContentHash()
         {
@@ -237,6 +243,49 @@ namespace Ditching
             }
             return h;
         }
+    }
+
+    /// <summary>랜딩기어 다리 하나의 실제 상태.</summary>
+    public enum GearLegState { UpLocked, DownLocked, DownUnlocked, Unknown }
+
+    /// <summary>세 다리의 실제 상태. 기본값은 모두 올림·잠김이다.</summary>
+    [Serializable]
+    public struct LandingGearState
+    {
+        public GearLegState nose, leftMain, rightMain;
+
+        public static LandingGearState All(GearLegState leg)
+            => new LandingGearState { nose = leg, leftMain = leg, rightMain = leg };
+
+        public bool IsAll(GearLegState leg) => nose == leg && leftMain == leg && rightMain == leg;
+    }
+
+    public enum GearActuation { Unknown, Available, Failed }
+
+    /// <summary>시나리오가 주는 기어 상태와 작동 가용성. 전개 시각·소요 시간 자료가 없어 시간표를 두지 않는다.</summary>
+    [Serializable]
+    public sealed class LandingGearData
+    {
+        public LandingGearState start;
+        [Tooltip("내림 명령의 결과 상태.")]
+        public LandingGearState extended = LandingGearState.All(GearLegState.DownLocked);
+        [Tooltip("둘 다 Failed 일 때만 명령이 상태를 바꾸지 못한다. Unknown 은 불능으로 확정하지 않는다.")]
+        public GearActuation normalExtension, alternateExtension;
+        public string evidence = "";
+        [Tooltip("공중 기어 항력. 기본 끔. 켜도 계수가 없는 형상에는 힘을 더하지 않는다.")]
+        public bool airborneDrag;
+    }
+
+    /// <summary>전체 기어 완전 전개의 항력계수 증분. 기준면적은 wingAreaTotal 이다.</summary>
+    [Serializable]
+    public sealed class LandingGearDragProfile
+    {
+        [Tooltip("무플랩 형상의 ΔCD. 0 = 자료 없음.")]
+        public float cleanFlapDeltaCd;
+        [Tooltip("풀 플랩 형상의 ΔCD. 현재 모델에 플랩 공력이 없어 쓰지 않는다.")]
+        public float fullFlapDeltaCd;
+        public bool isEstimate = true;
+        public string source = "";
     }
 
     /// <summary>인스펙터에서 편집·교체할 수 있게 하는 래퍼. 순수 데이터는 AircraftSpec 이 전부다.</summary>

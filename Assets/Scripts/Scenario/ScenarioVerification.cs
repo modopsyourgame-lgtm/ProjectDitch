@@ -295,7 +295,8 @@ namespace Ditching.Scenario
                                                  bool? useScenarioPoseForTarget = null,
                                                  System.Action<string> runwayTrace = null,
                                                  bool separateLandingBudget = false,
-                                                 string runwayDirection = null, bool? useEnergyApproach = null)
+                                                 string runwayDirection = null, bool? useEnergyApproach = null,
+                                                 System.Action<DitchingAircraft, bool> stepProbe = null)
         {
             var res = new ApproachResult
             {
@@ -624,6 +625,8 @@ namespace Ditching.Scenario
                 }
                 trace?.Sample(ref res, p, next, stepStartTime, ac.SimTime, mode,
                               ap.CurrentHeadingDeg, ap.BankCommandDeg, ac.rollInput);
+                // 계측 실험용. 두 번째 인자는 정렬한 FAF 평면 통과를 이미 지났는지다.
+                stepProbe?.Invoke(ac, res.fafStationPassed);
                 flownLen += Vector3.Distance(prevP, next);
                 prevP = next;
                 Vector2 nextXZ = new Vector2(next.x, next.z);

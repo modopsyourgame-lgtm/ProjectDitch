@@ -70,6 +70,18 @@ namespace Ditching.Scenario
             mapLabel = new GUIStyle(windLabel) { fontSize = 12 };
         }
 
+        /// <summary>명령과 실제 상태가 같으면 "UP"/"DOWN" 만 보인다. 다를 때와 항력 옵션을 켠 때만 덧붙인다.</summary>
+        static string GearText(DitchingAircraft ac)
+        {
+            bool allUp = ac.GearState.IsAll(GearLegState.UpLocked);
+            string text = ac.GearCommandDown ? "DOWN" : "UP";
+            if (!(ac.GearCommandDown ? ac.GearDownAndLocked : allUp))
+                text += allUp ? "(실제 UP)" : ac.GearDownAndLocked ? "(실제 DOWN)" : "(일부 미잠금)";
+            if (ac.airborneGearDrag && !allUp)
+                text += ac.GearDragDataMissing ? "·항력 자료 없음" : "·항력 추정";
+            return text;
+        }
+
         void OnGUI()
         {
             if (aircraft == null || aircraft.Rb == null || terrain == null || terrain.Definition == null) return;
@@ -274,7 +286,7 @@ namespace Ditching.Scenario
             float listHeight = list.Length == 0 ? 0f : alertList.CalcHeight(listContent, listWidth);
 
             GUI.Box(new Rect(x - 8f, y, 424f, baseHeight + listHeight), GUIContent.none);
-            string gear = flightAlerts.GearDown ? "DOWN" : "UP";
+            string gear = GearText(aircraft);
             string flaps = flightAlerts.LandingFlaps ? "LANDING" : "UP";
             GUI.Label(new Rect(x, y + 3f, width, 22),
                 $"전파고도 {flightAlerts.RadioAltitudeFeet:F0} ft   기어 {gear}   플랩 {flaps}", style);

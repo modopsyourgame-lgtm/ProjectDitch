@@ -170,6 +170,7 @@ namespace Ditching
                 scenario.AircraftOrDefault);
             aircraft.AmbientWindWorld = scenario.ActiveWindWorld;
             aircraft.turbulence.intensity = scenario.weather.turbulenceMps;
+            aircraft.ConfigureGear(scenario.landingGear);
             return aircraft;
         }
 

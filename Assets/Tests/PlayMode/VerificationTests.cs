@@ -949,6 +949,83 @@ public class VerificationTests
         finally { DitchSimHarness.SetPerturbation(1337, 0f, 0f); }
     }
 
+    // 계측 실험(DITCHING_REPORT §43). 기본 동작은 바꾸지 않고 정렬한 FAF 통과를 감지한 스텝에 세 다리를 모두 내린다.
+    // 사고 형상(전방 미잠금)과 다른 민감도 조건이며, 주기어만의 계수가 없어 "주기어만" 경계는 실행하지 않는다.
+    [TestCase("김리 32L")]
+    [TestCase("김리 32R")]
+    [Order(125), Timeout(600000)]
+    public void MeasureFullGearDeploymentAtTheFaf(string siteName)
+    {
+        var clean = FlyGearAtFaf(siteName, false);
+        var gear = FlyGearAtFaf(siteName, true);
+        Assert.That(clean.path.Count, Is.GreaterThan(1));
+        Assert.That(gear.path[0], Is.EqualTo(clean.path[0]), "FAF 통과 전까지는 같은 비행이어야 한다.");
+        Assert.That(clean.gearLossM, Is.Zero);
+        Assert.That(gear.gearLossM, Is.GreaterThan(0f));
+
+        float runwayEnd = clean.result.runwayContact.LandingDistanceAvailableM;
+        float cleanTouch = clean.result.runwayContact.StationM;
+        float gearTouch = gear.result.runwayContact.StationM;
+        float common = Mathf.Min(cleanTouch, gearTouch);
+        float extraAtCommon = EnergyAtStation(clean, common) - EnergyAtStation(gear, common);
+        float requiredNow = EnergyAtStation(clean, runwayEnd) - EnergyAtStation(clean, cleanTouch);
+        TestContext.WriteLine(System.FormattableString.Invariant(
+            $"gear-experiment|{siteName}|extraAtStation={common:R}|extraH={extraAtCommon:R}|dragWorkH={gear.gearLossM:R}|cleanThresholdH={EnergyAtStation(clean, 0f):R}|gearThresholdH={EnergyAtStation(gear, 0f):R}|runwayEnd={runwayEnd:R}|requiredSameMethod={requiredNow:R}"));
+        foreach (var (label, flight) in new[] { ("up", clean), ("down", gear) })
+        {
+            var r = flight.result;
+            var contact = r.runwayContact;
+            TestContext.WriteLine(System.FormattableString.Invariant(
+                $"gear-flight|{siteName}|{label}|{r.energyApproachStatus}|touched={r.touched}|inside={r.reached}|station={contact.StationM:R}|sink={contact.SinkMps:R}|tas={r.impactSpeed:R}|pitch={r.impactPitch:R}|aftN={contact.AftPeakLoadN:R}|{EvaluateRunwayContact(r.touched, r.reached, contact)}|{r.grade}"));
+        }
+    }
+
+    static (ScenarioVerification.ApproachResult result, System.Collections.Generic.List<(Vector2 xz, float energy)> path,
+        float gearLossM) FlyGearAtFaf(string siteName, bool deploy)
+    {
+        var def = GimliScenario.Create();
+        def.landingGear = new LandingGearData { airborneDrag = deploy };
+        var site = System.Linq.Enumerable.Single(def.LandingSites, p => p.displayName == siteName);
+        using var physics = DitchSimHarness.ScriptedPhysicsScope.Begin();
+        DitchSimHarness.SetPerturbation(1337, 0.05f, 0f);
+        try
+        {
+            DubinsVerification.Probe(def, out _, out _);
+            var path = new System.Collections.Generic.List<(Vector2 xz, float energy)>();
+            float gearLossM = 0f, lastTime = 0f;
+            var result = ScenarioVerification.FlyStraight(def, site, true, maxBankDeg: 35f, useEnergyApproach: true,
+                stepProbe: (aircraft, pastFaf) =>
+                {
+                    if (!pastFaf) return;
+                    if (path.Count > 0)
+                        gearLossM += aircraft.LastGearDragN * aircraft.Airspeed * (aircraft.SimTime - lastTime) /
+                                     (aircraft.Rb.mass * 9.81f);
+                    else if (deploy) aircraft.CommandGear(true);
+                    lastTime = aircraft.SimTime;
+                    Vector3 position = aircraft.Rb.worldCenterOfMass;
+                    path.Add((new Vector2(position.x, position.z),
+                        aircraft.Altitude + aircraft.Airspeed * aircraft.Airspeed / (2f * 9.81f)));
+                });
+            return (result, path, gearLossM);
+        }
+        finally { DitchSimHarness.SetPerturbation(1337, 0f, 0f); }
+    }
+
+    // 진입단에서 착륙 방향으로 station m 인 지점의 에너지 높이. 지나지 않은 지점은 NaN.
+    static float EnergyAtStation((ScenarioVerification.ApproachResult result,
+        System.Collections.Generic.List<(Vector2 xz, float energy)> path, float gearLossM) flight, float station)
+    {
+        var direction = WindKinematics.Track(flight.result.landingHeadingDeg);
+        for (int i = 1; i < flight.path.Count; i++)
+        {
+            float a = Vector2.Dot(flight.path[i - 1].xz - flight.result.thresholdXZ, direction);
+            float b = Vector2.Dot(flight.path[i].xz - flight.result.thresholdXZ, direction);
+            if (a <= station && station <= b)
+                return Mathf.Lerp(flight.path[i - 1].energy, flight.path[i].energy, Mathf.InverseLerp(a, b, station));
+        }
+        return float.NaN;
+    }
+
     // DITCHING_REPORT §39.1. The first TDZ stripe is 500 ft (FAA AIM §2-3-3).
     // Cap the zone at 3,000 ft (FAA PCG, TOUCHDOWN ZONE) or one third of the
     // landing distance available (FAA AC 91-79, Appendix 1, touchdown point).

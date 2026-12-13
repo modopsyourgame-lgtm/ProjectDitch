@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Ditching.Scenario
 {
-    /// <summary>기체 계측을 읽고 경고를 기록한다. 기어·플랩은 경고에 전달하는 조작 상태다.</summary>
+    /// <summary>기체 계측을 읽고 경고를 기록한다. 기어는 기체의 실제 잠금 상태, 플랩은 조작 상태다.</summary>
     [DefaultExecutionOrder(100)]
     [RequireComponent(typeof(DitchingAircraft), typeof(AudioSource))]
     public sealed class ScenarioFlightAlerts : MonoBehaviour
@@ -13,7 +13,7 @@ namespace Ditching.Scenario
         const float RepeatClearanceFraction = 0.8f; // Honeywell Mode 1 / 4: 20% degradation.
 
         public TerrainField terrain;
-        public bool GearDown { get; set; }
+        public bool GearDown => aircraft.GearDownAndLocked;
         public bool LandingFlaps { get; set; }
         public float RadioAltitudeFeet { get; private set; }
         public FlightAlertState State { get; private set; }
@@ -42,7 +42,6 @@ namespace Ditching.Scenario
         public void ResetFlight()
         {
             logic.Reset();
-            GearDown = false;
             LandingFlaps = false;
             State = default;
             RadioAltitudeFeet = 0f;

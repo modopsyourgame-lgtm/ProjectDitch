@@ -227,6 +227,21 @@ namespace Ditching.Scenario
                 renderY = 0.31f
             });
 
+            // 캐나다 조사위원회 보고서 Part III D.3. 전개 명령의 시각·위치와 공중의 전방 다리 각도는 미확인이라 시간표를 두지 않는다.
+            d.landingGear = new LandingGearData
+            {
+                extended = new LandingGearState
+                {
+                    nose = GearLegState.DownUnlocked,
+                    leftMain = GearLegState.DownLocked,
+                    rightMain = GearLegState.DownLocked,
+                },
+                normalExtension = GearActuation.Failed,
+                alternateExtension = GearActuation.Available,
+                evidence = "Board of Inquiry Part III D.3: 정상 GEAR DOWN 무반응, 최종 접근 말미 중력 전개, " +
+                           "주기어 잠금, 전방기어 미잠금 경고, 접지 때 전방 다리 붕괴",
+            };
+
             d.weather = new WeatherData { windUnavailableReason = "35,000 ft 역사 풍장 미확인" };
             // Board of Inquiry, Part III C.2 pp. 99–100: 주 전원 상실. 예비 전원의 경고 계통 확인 불가.
             d.alertConditions = new FlightAlertConditions { power = FlightAlertPower.Standby };

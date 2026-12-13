@@ -490,6 +490,10 @@ namespace Ditching.Scenario
         public AircraftSpec aircraft;
         public AircraftSpec AircraftOrDefault => aircraft ?? (aircraft = A320Spec.Create());
 
+        [Header("랜딩기어")]
+        [Tooltip("시작 상태, 내림 명령의 결과, 작동 가용성, 공중 항력 옵션(기본 끔).")]
+        public LandingGearData landingGear = new LandingGearData();
+
         [Header("기상")]
         public WeatherData weather = new WeatherData();
         public WindMode SelectedWind { get; set; }
