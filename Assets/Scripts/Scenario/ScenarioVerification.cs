@@ -119,6 +119,8 @@ namespace Ditching.Scenario
             public float energyFirstPlanM, energyFirstPlanLossM, energyFirstPlanArrivalM, energyApproachFlownM;
             public float energyMinFafM, energyMaxFafM, energyAtHandoffM, energyAtLastGateM;
             public FafApproachMeasurement energyHandoff, energyLastGate;
+            // 최초 플레어 진입 스텝의 최저점 높이 [m]와 지령 피치 [deg]. 진입하지 않으면 NaN.
+            public float flareStartLowestM, flarePitchCommandDeg;
         }
 
         public readonly struct RunwayContactObservation
@@ -279,8 +281,14 @@ namespace Ditching.Scenario
         ///   (1) 경로가 폴리곤 상공을 지났는가  (2) 접지점이 폴리곤 안인가
         /// 를 따로 기록한다.
         /// </summary>
+        /// <summary>
+        /// 수면 착수 플레어의 피치 목표 [deg]. §4 조합표의 P10 이다. 착수용 외부 근거는 NTSB AAR-10/03 의
+        /// 양 엔진 정지 점검표(약 11 deg). 활주로 플레어에는 쓰지 않는다.
+        /// </summary>
+        const float WaterFlarePitchDeg = 10f;
+
         public static ApproachResult FlyStraight(ScenarioDefinition def, TerrainPolygon site,
-                                                 bool flareAtEnd, float flareAltitude = 30f,
+                                                 bool flareAtEnd, float waterFlareAltitude = 30f,
                                                  bool measureTurn = false, float decisionDelaySec = 0f,
                                                  float maxBankDeg = 25f, System.Action<string> diagnosticLog = null,
                                                  bool measureDubinsTracking = false, bool useMaximumBankForTarget = false,
@@ -289,12 +297,20 @@ namespace Ditching.Scenario
                                                  bool separateLandingBudget = false,
                                                  string runwayDirection = null, bool? useEnergyApproach = null)
         {
-            var res = new ApproachResult { siteName = site.displayName };
+            var res = new ApproachResult
+            {
+                siteName = site.displayName,
+                flareStartLowestM = float.NaN, flarePitchCommandDeg = float.NaN,
+            };
 
             var ac = DitchSimHarness.CreateScenario(def);
             Vector2 wind = def.ActiveHorizontalWind;
             bool windy = ac.HasAmbientWind;
             res.aircraftSpec = ac.Spec;
+            // 활주로 목표는 기체 제원의 플레어 값을, 그 밖(수면)은 착수 실험값을 쓴다.
+            bool runwayTarget = site.kind == TerrainKind.Runway;
+            float flareHeightM = runwayTarget ? ac.Spec.runwayFlareHeightM : waterFlareAltitude;
+            float flarePitchDeg = runwayTarget ? ac.Spec.runwayFlarePitchDeg : WaterFlarePitchDeg;
             ac.EnsureGlidePolar();
             ac.elevatorTrimDeg = ac.BestGlideTrimDeg;
             Physics.SyncTransforms();
@@ -508,15 +524,15 @@ namespace Ditching.Scenario
                 }
                 else if (energyGuidance != null)
                 {
-                    if (!energyGuidance.SteerApproach(ap, ac, goalHeadingDeg, flareAtEnd, flareAltitude, out mode))
+                    if (!energyGuidance.SteerApproach(ap, ac, goalHeadingDeg, flareAtEnd, out mode))
                     {
                         energyApproachUnavailable = true;
                         break;
                     }
                 }
-                else if (flareAtEnd && ac.LowestPointAltitude() <= flareAltitude)
+                else if (flareAtEnd && ac.LowestPointAltitude() <= flareHeightM)
                 {
-                    ap.Flare(10f);
+                    ap.Flare(flarePitchDeg);
                     mode = "Flare";
                 }
                 else if (!float.IsNaN(lockedHeading))
@@ -574,6 +590,12 @@ namespace Ditching.Scenario
                     usingDubins = ap.TrackingCommittedPlan;
                     mode = usingDubins ? "Dubins" : ap.PlanComplete
                         ? (trackFinalCenterline ? "FinalCenterline" : "FinalHeading") : "Fallback";
+                }
+
+                if (mode == "Flare" && float.IsNaN(res.flareStartLowestM))
+                {
+                    res.flareStartLowestM = ac.LowestPointAltitude();
+                    res.flarePitchCommandDeg = ap.LastFlarePitchDeg;
                 }
 
                 if (usingDubins) tracking?.BeginIfNew(ap, new Vector2(p.x, p.z));
@@ -1016,7 +1038,7 @@ namespace Ditching.Scenario
             var sb = new StringBuilder();
             sb.AppendLine("=== 시나리오 검증 1 : 판단 지연 허용치 ===");
             sb.AppendLine("엔진 정지 후 N 초간 조종 입력 없음(트림만 유지) -> 선회 개시 -> 폴리곤 진입 후 축 정렬 -> " +
-                          $"최저점 {flareAlt} m 에서 피치 10 deg 플레어");
+                          $"수면은 최저점 {flareAlt} m 에서 피치 10 deg 플레어, 활주로는 기체 제원의 높이·피치");
             sb.AppendLine("도달 판정 = '폴리곤 안에 접지'. 상공 통과만으로는 인정하지 않는다.");
             sb.AppendLine();
 

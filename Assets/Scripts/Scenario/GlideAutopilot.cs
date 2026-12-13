@@ -416,9 +416,13 @@ namespace Ditching.Scenario
             ApplyBankCommand(Mathf.Clamp(bankFeedForward + bankFeedback, -maxBankDeg, maxBankDeg));
         }
 
+        /// <summary>마지막으로 받은 플레어 목표 피치 [deg]. 계측용이며 조종에는 쓰지 않는다.</summary>
+        public float LastFlarePitchDeg { get; private set; } = float.NaN;
+
         /// <summary>플레어. 목표 피치를 유지하고 롤은 수평으로.</summary>
         public void Flare(float thetaCmdDeg)
         {
+            LastFlarePitchDeg = thetaCmdDeg;
             BankCommandDeg = 0f;
             float bankErr = 0f - ac.RollDeg();
             ac.rollInput = Mathf.Clamp(rollKp * bankErr - rollKd * RollRateDeg, -1f, 1f);

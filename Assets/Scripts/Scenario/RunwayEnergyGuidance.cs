@@ -146,16 +146,16 @@ namespace Ditching.Scenario
         }
 
         internal bool SteerApproach(GlideAutopilot autopilot, DitchingAircraft aircraft, float runwayHeading,
-            bool flareAtEnd, float flareAltitude, out string mode)
+            bool flareAtEnd, out string mode)
         {
             bool onFinal = Status == RunwayEnergyStatus.HandedOff;
             mode = "EnergyApproach";
             if (!onFinal && !Steer(autopilot, aircraft)) return false;
             if (Status != RunwayEnergyStatus.HandedOff) return true;
 
-            if (onFinal && flareAtEnd && aircraft.LowestPointAltitude() <= flareAltitude)
+            if (onFinal && flareAtEnd && aircraft.LowestPointAltitude() <= aircraft.Spec.runwayFlareHeightM)
             {
-                autopilot.Flare(10f);
+                autopilot.Flare(aircraft.Spec.runwayFlarePitchDeg);
                 mode = "Flare";
             }
             else

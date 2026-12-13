@@ -120,6 +120,13 @@ namespace Ditching
                 // 실측이 아니라 규칙값이다 (767 착수 시나리오 없음). 옛 기준값 재현 때는 RegressionInputs 가 옛 값(62)을 넣는다. 근사값, 검증 필요.
                 touchdownSpeedMps = RegressionInputs.B767TouchdownMps ?? 63.6f,
 
+                // ---------------------------------------------------------- 활주로 플레어
+                // 개시 높이는 필드 기본값 30 m (출처 미확인. Boeing 자료의 767 값을 찾지 못했다).
+                // 피치 5.5 deg : UK AAIB Bulletin 7/2007 (G-VKNI) 이 인용한 Boeing 767-300 FCTM 의 VREF 이상 접지 피치.
+                // 착륙 플랩·기어 내림·동력 접근 조건이라 이 모델(무플랩·무추력)과 다르다. DITCHING_REPORT §42.
+                runwayFlarePitchDeg = 5.5f,
+                tailContactPitchDeg = 7.9f,   // 같은 자료, 주기어 압축 상태 (신장 9.6 deg). 767-300 값
+
                 // ---------------------------------------------------------- 구조
                 // A320 명세 한계를 질량비 88/60 = 1.467 배. 한계 하중이 하중배수 x 중량에 비례한다고 본 추정. 근사값, 검증 필요.
                 limitNose = 3.7e6f,

@@ -123,6 +123,39 @@ public class RunwayEnergyApproachTests
         Assert.That(crossing.AltitudeM, Is.EqualTo(expectedAltitude));
     }
 
+    // 기대값의 근거는 A320Spec / B767Spec 의 플레어 필드 주석과 DITCHING_REPORT §42-1 이다.
+    [TestCase("Hudson", "라과디아 04/22", 50f, 9.144f, 10f)]
+    [TestCase("Gimli", "위니펙 18/36", 35f, 30f, 5.5f)]
+    [Timeout(600000)]
+    public void RunwayFlareFollowsAircraftHeightAndPitch(string scenario, string siteName, float bank,
+        float expectedHeightM, float expectedPitchDeg)
+    {
+        var def = scenario == "Hudson" ? HudsonScenario.Create() : GimliScenario.Create();
+        var site = def.LandingSites.Single(candidate => candidate.displayName == siteName);
+        using (DitchSimHarness.ScriptedPhysicsScope.Begin())
+        {
+            DitchSimHarness.SetPerturbation(1337, 0.05f, 0f);
+            try
+            {
+                DubinsVerification.Probe(def, out _, out _);
+                var result = ScenarioVerification.FlyStraight(def, site, true, maxBankDeg: bank);
+                TestContext.WriteLine(FormattableString.Invariant(
+                    $"flare-start|{siteName}|{result.flareStartLowestM:R}|{result.flarePitchCommandDeg:R}|{result.energyApproachStatus}"));
+                Assert.That(result.energyApproachStatus, Is.EqualTo(RunwayEnergyStatus.HandedOff),
+                    "The flare branch is only reachable after the FAF handoff.");
+                // 최초 진입 스텝은 문턱 바로 아래다. 0.5m 는 한 물리 스텝의 강하량보다 크다.
+                Assert.That(result.flareStartLowestM, Is.InRange(expectedHeightM - 0.5f, expectedHeightM));
+                Assert.That(result.flarePitchCommandDeg, Is.EqualTo(expectedPitchDeg));
+                if (result.aircraftSpec.tailContactPitchDeg > 0f)
+                    Assert.That(result.flarePitchCommandDeg, Is.LessThan(result.aircraftSpec.tailContactPitchDeg));
+            }
+            finally
+            {
+                DitchSimHarness.SetPerturbation(1337, 0f, 0f);
+            }
+        }
+    }
+
     [Test]
     public void OptInReportsUnsupportedWindWithoutFlyingTheLegacyRoute()
     {

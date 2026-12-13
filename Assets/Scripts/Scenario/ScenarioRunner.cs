@@ -238,7 +238,7 @@ namespace Ditching.Scenario
                 CancelAutomaticApproach();
                 return;
             }
-            if (runwayGuidance.SteerApproach(automaticPilot, Aircraft, automaticRunwayHeading, true, 30f, out _)) return;
+            if (runwayGuidance.SteerApproach(automaticPilot, Aircraft, automaticRunwayHeading, true, out _)) return;
             CancelAutomaticApproach();
             AutomaticApproachMessage = "자동 접근 종료 · 수동 조종";
         }

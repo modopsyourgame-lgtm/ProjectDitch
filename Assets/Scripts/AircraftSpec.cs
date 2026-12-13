@@ -150,6 +150,17 @@ namespace Ditching
                  "다른 기체는 같은 k 에 그 기체의 Vs 를 곱한다. (2026-09-15 이전 77.4 = 옛 극선 실측, k 1.118.)")]
         public float touchdownSpeedMps = 80.0f;
 
+        // ---------------------------------------------------------------- 활주로 플레어
+        // 수면 착수 플레어(검증 코드의 30 m / 10 deg)와 별개다. 근거는 DITCHING_REPORT §42.
+        [Header("활주로 플레어")]
+        [Tooltip("활주로 접근에서 플레어를 시작하는 기체 최저 샘플점 높이 [m]. 기본값 30 은 출처 미확인 " +
+                 "(허드슨 착수 실험에서 옮겨온 값이며 외부 근거가 아니다).")]
+        public float runwayFlareHeightM = 30f;
+        [Tooltip("활주로 플레어의 피치 목표 [deg]. 기본값 10 은 출처 미확인.")]
+        public float runwayFlarePitchDeg = 10f;
+        [Tooltip("접지 때 꼬리가 닿는 피치 [deg], 주기어 압축 상태. 0 = 자료 없음. 조종과 판정에는 쓰지 않는다.")]
+        public float tailContactPitchDeg;
+
         // ---------------------------------------------------------------- 구조
         [Header("구조 한계 [N] (구간별 순간 합력)")]
         public float limitNose = 2.5e6f;
@@ -212,6 +223,7 @@ namespace Ditching
             F(elevatorRateDegPerSec); F(aileronRateDegPerSec); F(rudderRateDegPerSec);
             F(aileronSpanStartFraction); F(attitudeHoldKp); F(attitudeHoldKd);
             F(hullDisplacementVolume); F(waterDragCoefficient); F(slammingCoefficient); F(areaScale); F(touchdownSpeedMps);
+            F(runwayFlareHeightM); F(runwayFlarePitchDeg); F(tailContactPitchDeg);
             F(limitNose); F(limitForwardFuselage); F(limitCenterFuselage); F(limitAftFuselageTail); F(limitLeftWing); F(limitRightWing);
             F(gradeA_MaxG); F(gradeB_MaxG); F(gradeC_MaxG); F(catastrophicG); F(stopSpeed);
             if (rudderTravelLimitByKcas != null && rudderTravelLimitByKcas.Length > 0)
@@ -266,8 +278,11 @@ namespace Ditching
                 // NTSB AAR-10/03 §1.6.3: 정상 조종법칙에는 받음각 보호가 유지된다.
                 alertEquipment = new FlightAlertEquipment { inhibitedInNormalLaw = FlightAlert.Stall },
                 // 접수 속도만 재유도 규칙(k x Vs)의 현재 값이며, 옛 황금값 재현 때는 RegressionInputs 가 옛 값(77.4)을 넣는다.
-                // 나머지는 전부 AircraftSpec 의 필드 기본값 = 옮기기 전 코드의 값이다.
+                // 아래 두 값 외에는 전부 AircraftSpec 의 필드 기본값 = 옮기기 전 코드의 값이다.
                 touchdownSpeedMps = RegressionInputs.A320TouchdownMps ?? 80.0f,
+                // Airbus Safety First 2020-09 "A Focus on the Landing Flare": 안정 접근의 A318/A319/A320 은 약 30 ft RA.
+                // 원문은 전파고도이고 모델 기준점은 최저 샘플점이다. 피치 목표는 기본값 10 deg (출처 미확인).
+                runwayFlareHeightM = 9.144f,
             };
         }
 
