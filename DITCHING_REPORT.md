@@ -3957,3 +3957,102 @@ B767의 이전 접지 피치 8.50°는 767-300 꼬리 접촉 7.9°(주기어 압
 H 차는 내림 비행의 접지 지점에서 두 비행의 에너지 높이를 뺀 값이다. §38의 166.18/166.74m는 **이전 플레어(30m·10°)**에서 활주로 먼 끝에 닿는 데 필요한 양이었다. §42의 값 교체 뒤 같은 계산은 58.71/59.25m다. 먼 끝 기준은 §39-1의 접지구역 판정과 다른 기준이다.
 
 **검증.** Unity 6000.3.14f1 배치 PlayMode 97건 중 93통과·3실패(T50·T42·T43, 1단계와 같음)·1스킵(IMGUI T59). 에너지 가드 덤프 0건. 그 뒤 G 키 동작을 `ToggleGearCommand()`로 분리하고 기어·비행 경고 66건이 모두 통과했다. 실제 키 눌림은 배치에서 가상 입력이 전달되지 않아 시험하지 못했다. [전체 XML](Logs/archive/gear-drag-20261214/after.xml.gz) · [수정 전 XML](Logs/archive/gear-drag-20261214/red.xml.gz) · [기어·경고 XML](Logs/archive/gear-drag-20261214/gear.xml.gz)
+
+## 44. T42·T43 제원 해시 갱신 (2026-12-14)
+
+사용자가 "바뀐 필드가 의도한 것뿐이면 갱신"을 조건으로 승인했다. 지시는 `03d89a7` 직전 커밋과의 대조였으나, 그 커밋(`2104ef1`)과 현재는 `Assets/`가 완전히 같아 해시 변화가 나올 수 없다. 그래서 **저장 해시가 통과하던 마지막 기준 `dd69075`**(플레어 교체 직전)와 현재를 대조했다. 두 시점의 제원 소스를 Unity 동봉 Mono로 따로 컴파일해 모든 필드를 뽑았고, 이 방법이 이전·이후 해시를 모두 그대로 재현했다.
+
+| 시험 | 이전 해시 | 이후 해시 |
+|---|---|---|
+| T42 A320 | `0xCAD80081` | `0xAF6ABCD0` |
+| T43 B767 | `0x6C5BAEA9` | `0xBB8D095E` |
+
+바뀐 필드는 활주로 플레어 개시 높이·피치 목표, 꼬리 접촉 자세, 기어 항력 추정값의 추가뿐이다. 기존 필드의 값 변화와 삭제는 0건이다. 갱신 뒤 T42·T43 2/2 통과([XML](Logs/archive/spec-fields-20261214/hash.xml.gz)). `A320Spec.CreateA320214()`의 차이도 A320과 같다. 긴 문자열은 앞부분만 적었고 전체를 대조했다.
+
+| 필드 | A320 이전 | A320 이후 | B767 이전 | B767 이후 | 바뀐 이유 |
+|---|---|---|---|---|---|
+| `displayName` | A320급 근사 (박스 프리미티브) | A320급 근사 (박스 프리미티브) | B767-200급 근사 (박스 프리미티브) | B767-200급 근사 (박스 프리미티브) | 변화 없음 |
+| `notes` | 명세 원문의 기체. 질량 60 t, 익폭 3… | 명세 원문의 기체. 질량 60 t, 익폭 3… | Air Canada 143 (C-GAUN, … | Air Canada 143 (C-GAUN, … | 변화 없음 |
+| `hasStickShaker` | False | False | True | True | 변화 없음 |
+| `alertEquipment.supported` | BankAngle, SinkRate, TooLowFlaps, TooLowGear, AltitudeCallout, TooLowTerrain, PullUp, Stall | BankAngle, SinkRate, TooLowFlaps, TooLowGear, AltitudeCallout, TooLowTerrain, PullUp, Stall | BankAngle, SinkRate, TooLowFlaps, TooLowGear, AltitudeCallout, TooLowTerrain, PullUp, Stall | BankAngle, SinkRate, TooLowFlaps, TooLowGear, AltitudeCallout, TooLowTerrain, PullUp, Stall | 변화 없음 |
+| `alertEquipment.verifiedOnStandby` | None | None | None | None | 변화 없음 |
+| `alertEquipment.inhibitedInNormalLaw` | Stall | Stall | None | None | 변화 없음 |
+| `alertEquipment.calloutsFeet` | 2500; 1000; 500; 400; 300; 200; 100; 50; 40; 30; 20; 10; 5 | 2500; 1000; 500; 400; 300; 200; 100; 50; 40; 30; 20; 10; 5 | 2500; 1000; 500; 400; 300; 200; 100; 50; 40; 30; 20; 10; 5 | 2500; 1000; 500; 400; 300; 200; 100; 50; 40; 30; 20; 10; 5 | 변화 없음 |
+| `massKg` | 60000 | 60000 | 88000 | 88000 | 변화 없음 |
+| `wingAreaTotal` | 122 | 122 | 283.3 | 283.3 | 변화 없음 |
+| `aspectRatio` | 9.5 | 9.5 | 8 | 8 | 변화 없음 |
+| `oswald` | 0.8 | 0.8 | 0.8 | 0.8 | 변화 없음 |
+| `cd0` | 0.02 | 0.02 | 0.02 | 0.02 | 변화 없음 |
+| `fuselageLength` | 37 | 37 | 48.5 | 48.5 | 변화 없음 |
+| `fuselageWidth` | 4 | 4 | 5 | 5 | 변화 없음 |
+| `fuselageHeight` | 4 | 4 | 5.4 | 5.4 | 변화 없음 |
+| `wingPanelSpan` | 15 | 15 | 21.3 | 21.3 | 변화 없음 |
+| `wingChord` | 4 | 4 | 6.6 | 6.6 | 변화 없음 |
+| `wingThickness` | 0.5 | 0.5 | 0.8 | 0.8 | 변화 없음 |
+| `wingRootX` | 2 | 2 | 2.5 | 2.5 | 변화 없음 |
+| `wingTipX` | 17 | 17 | 23.8 | 23.8 | 변화 없음 |
+| `wingY` | -1 | -1 | -1.5 | -1.5 | 변화 없음 |
+| `wingZ` | -1 | -1 | -1.5 | -1.5 | 변화 없음 |
+| `vTailChord` | 5 | 5 | 5.8 | 5.8 | 변화 없음 |
+| `vTailHeight` | 6 | 6 | 8 | 8 | 변화 없음 |
+| `vTailThickness` | 0.5 | 0.5 | 0.6 | 0.6 | 변화 없음 |
+| `vTailY` | 5 | 5 | 6.7 | 6.7 | 변화 없음 |
+| `vTailZ` | -16 | -16 | -21 | -21 | 변화 없음 |
+| `hTailSpan` | 6 | 6 | 18.6 | 18.6 | 변화 없음 |
+| `hTailThickness` | 0.4 | 0.4 | 0.5 | 0.5 | 변화 없음 |
+| `hTailChord` | 3 | 3 | 4.2 | 4.2 | 변화 없음 |
+| `hTailY` | 1.5 | 1.5 | 2 | 2 | 변화 없음 |
+| `hTailZ` | -16.5 | -16.5 | -21.5 | -21.5 | 변화 없음 |
+| `panelsPerWing` | 6 | 6 | 8 | 8 | 변화 없음 |
+| `fuselageSamplePoints` | 12 | 12 | 15 | 15 | 변화 없음 |
+| `fuselageSampleZFront` | 17 | 17 | 22.5 | 22.5 | 변화 없음 |
+| `fuselageSampleZRear` | -17 | -17 | -22.5 | -22.5 | 변화 없음 |
+| `wingSampleX` | 4.5; 8.5; 12.5; 17 | 4.5; 8.5; 12.5; 17 | 4.5; 8.4; 12.2; 16.1; 19.9; 23.8 | 4.5; 8.4; 12.2; 16.1; 19.9; 23.8 | 변화 없음 |
+| `nacelleLocalPos.x` | 6.5 | 6.5 | 9.5 | 9.5 | 변화 없음 |
+| `nacelleLocalPos.y` | -2.2 | -2.2 | -2.9 | -2.9 | 변화 없음 |
+| `nacelleLocalPos.z` | 2 | 2 | 2.5 | 2.5 | 변화 없음 |
+| `nacelleArea` | 5 | 5 | 10 | 10 | 변화 없음 |
+| `nacelleHeight` | 2 | 2 | 2.9 | 2.9 | 변화 없음 |
+| `volumeShareFuselage` | 0.8 | 0.8 | 0.75 | 0.75 | 변화 없음 |
+| `volumeShareWing` | 0.16 | 0.16 | 0.19 | 0.19 | 변화 없음 |
+| `volumeShareNacelle` | 0.04 | 0.04 | 0.06 | 0.06 | 변화 없음 |
+| `sectionZNose` | 11 | 11 | 14.5 | 14.5 | 변화 없음 |
+| `sectionZForward` | 3 | 3 | 4 | 4 | 변화 없음 |
+| `sectionZCenter` | -5 | -5 | -6.5 | -6.5 | 변화 없음 |
+| `elevatorAuthorityDeg` | 20 | 20 | 20 | 20 | 변화 없음 |
+| `aileronAuthorityDeg` | 16 | 16 | 16 | 16 | 변화 없음 |
+| `rudderAuthorityDeg` | 25 | 25 | 25 | 25 | 변화 없음 |
+| `rudderTravelLimitByKcas` | null | null | null | null | 변화 없음 |
+| `tauElevator` | 0.5 | 0.5 | 0.5 | 0.5 | 변화 없음 |
+| `tauAileron` | 0.45 | 0.45 | 0.45 | 0.45 | 변화 없음 |
+| `tauRudder` | 0.5 | 0.5 | 0.5 | 0.5 | 변화 없음 |
+| `elevatorRateDegPerSec` | 30 | 30 | 30 | 30 | 변화 없음 |
+| `aileronRateDegPerSec` | 40 | 40 | 40 | 40 | 변화 없음 |
+| `rudderRateDegPerSec` | 45 | 45 | 45 | 45 | 변화 없음 |
+| `aileronSpanStartFraction` | 0.75 | 0.75 | 0.75 | 0.75 | 변화 없음 |
+| `attitudeHoldKp` | 0.22 | 0.22 | 0.22 | 0.22 | 변화 없음 |
+| `attitudeHoldKd` | 0.037 | 0.037 | 0.037 | 0.037 | 변화 없음 |
+| `hullDisplacementVolume` | 465 | 465 | 1200 | 1200 | 변화 없음 |
+| `waterDragCoefficient` | 0.006 | 0.006 | 0.006 | 0.006 | 변화 없음 |
+| `slammingCoefficient` | 1 | 1 | 1 | 1 | 변화 없음 |
+| `areaScale` | 1 | 1 | 1 | 1 | 변화 없음 |
+| `touchdownSpeedMps` | 80 | 80 | 63.6 | 63.6 | 변화 없음 |
+| `runwayFlareHeightM` | 없음 | 9.144 | 없음 | 30 | 신규. 코드 상수 30m의 위치 이동, A320은 9.144m(Airbus) |
+| `runwayFlarePitchDeg` | 없음 | 10 | 없음 | 5.5 | 신규. 코드 상수 10°의 위치 이동, B767은 5.5°(Boeing FCTM 인용) |
+| `tailContactPitchDeg` | 없음 | 0 | 없음 | 7.9 | 신규. B767 7.9°(같은 자료), A320 0=자료 없음 |
+| `landingGearDrag` | 없음 | null | 없음 | 없음 | 신규. A320은 자료 없음(null) |
+| `limitNose` | 2500000 | 2500000 | 3700000 | 3700000 | 변화 없음 |
+| `limitForwardFuselage` | 3500000 | 3500000 | 5100000 | 5100000 | 변화 없음 |
+| `limitCenterFuselage` | 6000000 | 6000000 | 8800000 | 8800000 | 변화 없음 |
+| `limitAftFuselageTail` | 2500000 | 2500000 | 3700000 | 3700000 | 변화 없음 |
+| `limitLeftWing` | 3000000 | 3000000 | 4400000 | 4400000 | 변화 없음 |
+| `limitRightWing` | 3000000 | 3000000 | 4400000 | 4400000 | 변화 없음 |
+| `gradeA_MaxG` | 4 | 4 | 4 | 4 | 변화 없음 |
+| `gradeB_MaxG` | 8 | 8 | 8 | 8 | 변화 없음 |
+| `gradeC_MaxG` | 14 | 14 | 14 | 14 | 변화 없음 |
+| `catastrophicG` | 20 | 20 | 20 | 20 | 변화 없음 |
+| `stopSpeed` | 5 | 5 | 5 | 5 | 변화 없음 |
+| `landingGearDrag.cleanFlapDeltaCd` | 없음 | 없음 | 없음 | 0.02236161 | 신규. B767 추정값(Mair–Birdsall) |
+| `landingGearDrag.fullFlapDeltaCd` | 없음 | 없음 | 없음 | 0.01218322 | 신규. B767 추정값(Mair–Birdsall) |
+| `landingGearDrag.isEstimate` | 없음 | 없음 | 없음 | True | 신규. 추정 표시 |
+| `landingGearDrag.source` | 없음 | 없음 | 없음 | Mair-Birdsall 6.2 eq.6.1… | 신규. 출처 문자열 |

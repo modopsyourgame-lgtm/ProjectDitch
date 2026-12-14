@@ -339,7 +339,7 @@ namespace Ditching
         /// A320 spec 의 내용 해시. 누군가 A320 값을 조용히 고치면 T42 에서 잡힌다.
         /// 값은 T40 덤프에서 채운다.
         /// </summary>
-        public const uint ExpectedContentHash = 0xCAD80081u;   // 2026-09-15 접수 속도 77.4 -> 80.0 재유도 후 (그전 0x230864DC = 2026-09-14 값 그대로 옮긴 직후)
+        public const uint ExpectedContentHash = 0xAF6ABCD0u;   // 2026-12-14 활주로 플레어 필드 추가 (그전 0xCAD80081 = 2026-09-15 접수 속도 77.4 -> 80.0 재유도 후, 그전 0x230864DC)
 
         /// <summary>
         /// 검증 8 (섭동 기능 도입 전)에 측정해 보고서에 실었던 조합표 최대 G.
