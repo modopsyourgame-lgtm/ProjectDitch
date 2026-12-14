@@ -4108,3 +4108,21 @@ H 차는 내림 비행의 접지 지점에서 두 비행의 에너지 높이를 
 |---|---|---|---|
 | T42 | `0xAF6ABCD0` | `0xD517256B` | `tailContactPitchDeg` 0 → 11.7, `maxTireGroundSpeedMps` 신규 100.584 |
 | T43 | `0xBB8D095E` | `0xFC914318` | `maxTireGroundSpeedMps` 신규 100.584 |
+
+## 46. 플레어 값과 기어 항력 분담의 출처 조사 (2026-12-14)
+
+문서만 갱신했다. 코드와 제원은 바꾸지 않았다.
+
+| 항목 | 현행 값 | 찾은 값 | 출처 | 판정 |
+|---|---|---|---|---|
+| B767 활주로 플레어 개시 높이 | 30m (출처 미확인) | 주기어가 활주로 위 약 **20–30ft(6.096–9.144m)**, 피치를 약 **2–3° 증가** | [NTSB DCA23LA384 최종 보고서](https://data.ntsb.gov/carol-repgen/api/Aviation/ReportMain/GenerateNewestReport/192744/pdf) 11쪽, Boeing 767 FCTM(2023-06-30) 인용 | 외부 근거 확보. 적용은 결정 대기 |
+| A320 활주로 플레어 피치 목표 | 10° (출처 미확인) | **목표값은 찾지 못했다** | 아래 | 출처 미확인 유지 |
+| 주기어·전방기어 항력 분담 | 없음 | A320에 대해 주기어 75%, 전방기어 바퀴 20%, 전방기어 다리 5% **(저자의 가정)** | [Deiler·Fezans, AIAA 2025-1250](https://elib.dlr.de/214681/1/deiler-fezans-2025-modeling-of-the-a320-landing-gear-drag-during-their-extension-and-retraction.pdf) Table 5 | 측정값 아님. B767 자료는 못 찾음 |
+
+**B767 개시 높이.** 인용 문장은 동력 접근·착륙 플랩·VREF의 767 일반 절차이고 사고기는 767-322다. 이 모델은 무추력·무플랩 767-200이며, 기준점도 주기어가 아니라 최저 샘플점이다. 현행 30m(약 98ft)는 인용 범위 상한의 3.3배다. 같은 자료의 피치 지시는 **증가량**이지 목표 자세가 아니므로 현행 5.5° 목표의 근거를 바꾸지 않는다.
+
+**A320 피치 목표.** 확인한 자료는 Airbus Safety First의 착륙 플레어 글(개시 높이 30ft만, §42), Airbus Flight Operations Briefing Note [Preventing Tailstrikes at Landing](https://skybrary.aero/sites/default/files/bookshelf/180.pdf)(본문에 목표 수치 없음), [UK AAIB Bulletin 11/2004](https://assets.publishing.service.gov.uk/media/5422f675e5274a13140005bf/dft_avsafety_pdf_032602.pdf)다. 마지막 자료가 인용한 Airbus FCOM Bulletin 22/3은 접지 때 피치가 **10°에 닿으면 비조종 조종사가 "PITCH"라고 경고하라**고 한다. 현행 10° 목표는 이 경고값과 같다. 경고값은 목표의 근거가 아니며, 목표로 쓰기에는 높다는 정황이다.
+
+**기어 분담.** 논문은 A320 계열 기어 전체 ΔCD를 0.0299로 두고(FLAP 2 0.0296, 3 0.0291, FULL 0.0311), 문 항력 0.0043은 별도로 식별했다. 분담은 "올바른 분담을 추정할 정보를 찾지 못했다"고 밝힌 뒤 둔 **가정**이다. 이 75%를 B767 값(0.02236161)에 곱해 김리 경계 1을 만드는 것은 A320 가정의 이식이므로 하지 않았다. 사용 여부는 사용자 결정이다.
+
+조사 중 자동 접근을 거부한(403) 사이트의 자료는 쓰지 않았다.
