@@ -903,7 +903,7 @@ public class VerificationTests
                     $"T50-verdict|{r.scenarioName}|{r.siteName}|{pathRequired}|{pathPassed}|{contactRequired}|{polygonContact}|{contactPassed}|{r.pathLengthRatio:R}"));
                 if (r.isRunway)
                     TestContext.WriteLine(System.FormattableString.Invariant(
-                        $"T50-runway-criteria|{r.siteName}|{contact.StationM:R}|{TouchdownZoneEndM(contact.LandingDistanceAvailableM):R}|{contact.SinkMps:R}|{contact.AftPeakLoadN:R}|{contact.AftLoadLimitN:R}|{runwayFailures}|정지 거리 미판정"));
+                        $"T50-runway-criteria|{r.siteName}|{contact.StationM:R}|{TouchdownZoneEndM(contact.LandingDistanceAvailableM):R}|{contact.SinkMps:R}|{contact.AftPeakLoadN:R}|{contact.AftLoadLimitN:R}|{contact.GroundSpeedMps:R}|{contact.TireSpeedLimitMps:R}|{contact.PitchDeg:R}|{contact.TailContactPitchDeg:R}|{runwayFailures}|{UnjudgedRunwayItems(contact)}"));
 
                 if (pathRequired && !pathPassed)
                     failures.AppendLine($"{site} 추종 {r.pathLengthRatio:F3} ({r.trackedFlightM:F1}/{r.trackedPlanM:F1} m), " +
@@ -976,7 +976,7 @@ public class VerificationTests
             var r = flight.result;
             var contact = r.runwayContact;
             TestContext.WriteLine(System.FormattableString.Invariant(
-                $"gear-flight|{siteName}|{label}|{r.energyApproachStatus}|touched={r.touched}|inside={r.reached}|station={contact.StationM:R}|sink={contact.SinkMps:R}|tas={r.impactSpeed:R}|pitch={r.impactPitch:R}|aftN={contact.AftPeakLoadN:R}|{EvaluateRunwayContact(r.touched, r.reached, contact)}|{r.grade}"));
+                $"gear-flight|{siteName}|{label}|{r.energyApproachStatus}|touched={r.touched}|inside={r.reached}|station={contact.StationM:R}|sink={contact.SinkMps:R}|tas={r.impactSpeed:R}|pitch={r.impactPitch:R}|aftN={contact.AftPeakLoadN:R}|{EvaluateRunwayContact(r.touched, r.reached, contact)}|{r.grade}|gs={contact.GroundSpeedMps:R}"));
         }
     }
 
@@ -1026,6 +1026,33 @@ public class VerificationTests
         return float.NaN;
     }
 
+    // DITCHING_REPORT §45. 225 mph 정격 타이어(100.584 m/s)를 넘는 라과디아 접지는 착륙으로 받지 않는다.
+    [Test, Order(126), Timeout(600000)]
+    public void RunwayCriteriaRejectLaGuardia04OverTireSpeed()
+    {
+        var def = HudsonScenario.Create();
+        var site = System.Linq.Enumerable.Single(def.LandingSites, p => p.displayName == "라과디아 04/22");
+        using var physics = DitchSimHarness.ScriptedPhysicsScope.Begin();
+        DitchSimHarness.SetPerturbation(1337, 0.05f, 0f);
+        try
+        {
+            DubinsVerification.Probe(def, out float bestLD, out float bestSpeed);
+            float he = DubinsReachability.EnergyHeight(def.startAltitudeM, def.startAirspeedMps, bestSpeed);
+            DubinsReachability.BestPlanningBank(def, site, def.startPositionXZ, def.startHeadingDeg, he,
+                bestLD, bestSpeed, out float bestBank);
+            var result = ScenarioVerification.FlyStraight(def, site, true, maxBankDeg: bestBank,
+                measureDubinsTracking: true);
+            var contact = result.runwayContact;
+            var failures = EvaluateRunwayContact(result.touched, result.reached, contact);
+            string observation = System.FormattableString.Invariant(
+                $"tire-speed|{result.touched}|{result.reached}|station={contact.StationM:R}|sink={contact.SinkMps:R}|gs={contact.GroundSpeedMps:R}|pitch={contact.PitchDeg:R}|aftN={contact.AftPeakLoadN:R}|{failures}");
+            TestContext.WriteLine(observation);
+            Assert.That(result.touched && result.reached, Is.True, observation);
+            Assert.That(failures, Is.EqualTo(RunwayContactFailure.TireSpeed), observation);
+        }
+        finally { DitchSimHarness.SetPerturbation(1337, 0f, 0f); }
+    }
+
     // DITCHING_REPORT §39.1. The first TDZ stripe is 500 ft (FAA AIM §2-3-3).
     // Cap the zone at 3,000 ft (FAA PCG, TOUCHDOWN ZONE) or one third of the
     // landing distance available (FAA AC 91-79, Appendix 1, touchdown point).
@@ -1036,7 +1063,12 @@ public class VerificationTests
     const float LandingSinkLimitMps = 3.048f;
 
     [System.Flags]
-    enum RunwayContactFailure { None = 0, NoTouchdown = 1, OutsidePolygon = 2, TouchdownZone = 4, SinkRate = 8, AftLoad = 16 }
+    enum RunwayContactFailure { None = 0, NoTouchdown = 1, OutsidePolygon = 2, TouchdownZone = 4, SinkRate = 8, AftLoad = 16,
+        TireSpeed = 32, TailContact = 64 }
+
+    static string UnjudgedRunwayItems(ScenarioVerification.RunwayContactObservation contact)
+        => "정지 거리 미판정" + (contact.TireSpeedLimitMps > 0f ? "" : ", 접지 속도 미판정")
+            + (contact.TailContactPitchDeg > 0f ? "" : ", 꼬리 접촉 자세 미판정");
 
     static RunwayContactFailure EvaluateRunwayContact(bool touched, bool inside,
         ScenarioVerification.RunwayContactObservation contact)
@@ -1053,6 +1085,11 @@ public class VerificationTests
         // scales it by the 88/60 mass ratio. Use the measured game load through settlement.
         if (!(contact.AftPeakLoadN <= contact.AftLoadLimitN))
             failure |= RunwayContactFailure.AftLoad;
+        // DITCHING_REPORT §45. 한계가 0 인 항목은 자료가 없어 판정하지 않는다.
+        if (contact.TireSpeedLimitMps > 0f && !(contact.GroundSpeedMps <= contact.TireSpeedLimitMps))
+            failure |= RunwayContactFailure.TireSpeed;
+        if (contact.TailContactPitchDeg > 0f && !(contact.PitchDeg < contact.TailContactPitchDeg))
+            failure |= RunwayContactFailure.TailContact;
         return failure;
     }
 
@@ -1066,8 +1103,24 @@ public class VerificationTests
     [TestCase(500f, 3000f, 3.048f, 3700001f, false)]
     public void RunwayContactCriterionBoundaries(float station, float length, float sink, float aftLoad, bool expected)
     {
-        var contact = new ScenarioVerification.RunwayContactObservation(station, length, sink, aftLoad, 3700000f);
+        var contact = new ScenarioVerification.RunwayContactObservation(station, length, sink, aftLoad, 3700000f,
+            80f, 100.584f, 5f, 7.9f);
         Assert.That(EvaluateRunwayContact(true, true, contact) == RunwayContactFailure.None, Is.EqualTo(expected));
+    }
+
+    // 한계와 같은 속도는 통과, 한계 피치에서는 꼬리가 닿으므로 실패다. 한계 0 은 자료가 없어 판정하지 않는다.
+    [TestCase(100.584f, 100.584f, 5f, 11.7f, 0)]
+    [TestCase(100.6f, 100.584f, 5f, 11.7f, 32)]
+    [TestCase(80f, 100.584f, 11.69f, 11.7f, 0)]
+    [TestCase(80f, 100.584f, 11.7f, 11.7f, 64)]
+    [TestCase(80f, 100.584f, 8f, 7.9f, 64)]
+    [TestCase(200f, 0f, 30f, 0f, 0)]
+    public void RunwayContactSpeedAndTailBoundaries(float groundSpeed, float speedLimit, float pitch, float tailLimit,
+        int expectedFailures)
+    {
+        var contact = new ScenarioVerification.RunwayContactObservation(500f, 3000f, 2f, 1000f, 3700000f,
+            groundSpeed, speedLimit, pitch, tailLimit);
+        Assert.That((int)EvaluateRunwayContact(true, true, contact), Is.EqualTo(expectedFailures));
     }
 
     [Test, Order(125), Timeout(600000)]

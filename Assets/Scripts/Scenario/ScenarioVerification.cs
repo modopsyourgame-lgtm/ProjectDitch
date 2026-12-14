@@ -126,10 +126,17 @@ namespace Ditching.Scenario
         public readonly struct RunwayContactObservation
         {
             public readonly float StationM, LandingDistanceAvailableM, SinkMps, AftPeakLoadN, AftLoadLimitN;
+            // 최초 접지 스텝의 지상 속도 [m/s]와 피치 [deg]. 한계 0 은 자료 없음(미판정).
+            public readonly float GroundSpeedMps, TireSpeedLimitMps, PitchDeg, TailContactPitchDeg;
 
             public RunwayContactObservation(float stationM, float landingDistanceAvailableM, float sinkMps,
-                float aftPeakLoadN, float aftLoadLimitN)
+                float aftPeakLoadN, float aftLoadLimitN, float groundSpeedMps, float tireSpeedLimitMps,
+                float pitchDeg, float tailContactPitchDeg)
             {
+                GroundSpeedMps = groundSpeedMps;
+                TireSpeedLimitMps = tireSpeedLimitMps;
+                PitchDeg = pitchDeg;
+                TailContactPitchDeg = tailContactPitchDeg;
                 StationM = stationM;
                 LandingDistanceAvailableM = landingDistanceAvailableM;
                 SinkMps = sinkMps;
@@ -739,7 +746,9 @@ namespace Ditching.Scenario
                 float runwayLength = res.siteEffectiveLengthM - site.DisplacedThresholdM(res.landingHeadingDeg);
                 res.runwayContact = new RunwayContactObservation(res.touched ? station : float.NaN, runwayLength,
                     res.touched ? res.impactSink : float.NaN,
-                    res.touched ? ac.SectionMaxLoad[(int)Section.AftFuselageTail] : float.NaN, ac.limitAftFuselageTail);
+                    res.touched ? ac.SectionMaxLoad[(int)Section.AftFuselageTail] : float.NaN, ac.limitAftFuselageTail,
+                    res.touched ? res.impactGroundSpeed : float.NaN, ac.Spec.maxTireGroundSpeedMps,
+                    res.touched ? res.impactPitch : float.NaN, ac.Spec.tailContactPitchDeg);
             }
             res.maxG = r.maxG;
             res.grade = !res.touched ? "미접지" : res.touchKind == TerrainKind.Land ? "F (육지 충돌)" : r.grade;

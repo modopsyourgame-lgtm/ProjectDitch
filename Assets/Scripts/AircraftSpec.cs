@@ -158,8 +158,10 @@ namespace Ditching
         public float runwayFlareHeightM = 30f;
         [Tooltip("활주로 플레어의 피치 목표 [deg]. 기본값 10 은 출처 미확인.")]
         public float runwayFlarePitchDeg = 10f;
-        [Tooltip("접지 때 꼬리가 닿는 피치 [deg], 주기어 압축 상태. 0 = 자료 없음. 조종과 판정에는 쓰지 않는다.")]
+        [Tooltip("접지 때 꼬리가 닿는 피치 [deg], 주기어 압축·날개 수평. 0 = 자료 없음(미판정). 활주로 접지 채점에만 쓰고 조종에는 쓰지 않는다.")]
         public float tailContactPitchDeg;
+        [Tooltip("장착 타이어의 정격 속도 [m/s, 지상 속도]. 0 = 자료 없음(미판정). 활주로 접지 채점에만 쓴다.")]
+        public float maxTireGroundSpeedMps;
 
         // ---------------------------------------------------------------- 랜딩기어
         [Header("랜딩기어 항력 (자료가 없으면 비워 둔다)")]
@@ -230,6 +232,7 @@ namespace Ditching
             F(aileronSpanStartFraction); F(attitudeHoldKp); F(attitudeHoldKd);
             F(hullDisplacementVolume); F(waterDragCoefficient); F(slammingCoefficient); F(areaScale); F(touchdownSpeedMps);
             F(runwayFlareHeightM); F(runwayFlarePitchDeg); F(tailContactPitchDeg);
+            if (maxTireGroundSpeedMps > 0f) F(maxTireGroundSpeedMps);
             F(limitNose); F(limitForwardFuselage); F(limitCenterFuselage); F(limitAftFuselageTail); F(limitLeftWing); F(limitRightWing);
             F(gradeA_MaxG); F(gradeB_MaxG); F(gradeC_MaxG); F(catastrophicG); F(stopSpeed);
             if (rudderTravelLimitByKcas != null && rudderTravelLimitByKcas.Length > 0)
@@ -332,6 +335,10 @@ namespace Ditching
                 // Airbus Safety First 2020-09 "A Focus on the Landing Flare": 안정 접근의 A318/A319/A320 은 약 30 ft RA.
                 // 원문은 전파고도이고 모델 기준점은 최저 샘플점이다. 피치 목표는 기본값 10 deg (출처 미확인).
                 runwayFlareHeightM = 9.144f,
+                // Airbus FCOM Bulletin 22/3 (2001-05), UK AAIB Bulletin 11/2004 (C-GTDK) 인용 : 주기어 완전 압축 11.7 deg (신장 13.5).
+                tailContactPitchDeg = 11.7f,
+                // Bridgestone Aircraft Tire Application Table (2022-12) : A320 주기어 46x17R20 정격 225 mph. DITCHING_REPORT §45.
+                maxTireGroundSpeedMps = 100.584f,
             };
         }
 

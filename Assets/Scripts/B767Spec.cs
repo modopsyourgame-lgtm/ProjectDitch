@@ -126,6 +126,9 @@ namespace Ditching
                 // 착륙 플랩·기어 내림·동력 접근 조건이라 이 모델(무플랩·무추력)과 다르다. DITCHING_REPORT §42.
                 runwayFlarePitchDeg = 5.5f,
                 tailContactPitchDeg = 7.9f,   // 같은 자료, 주기어 압축 상태 (신장 9.6 deg). 767-300 값
+                // Bridgestone Aircraft Tire Application Table (2022-12) : 767-200 H46x18.0-20 정격 225 mph.
+                // Goodyear Databook 2022 는 225/235 mph 를 함께 싣는다. C-GAUN 장착 타이어는 미확인이라 낮은 225 를 쓴다.
+                maxTireGroundSpeedMps = 100.584f,
 
                 // ---------------------------------------------------------- 랜딩기어 항력 (추정)
                 // Mair–Birdsall §6.2 식 6.1 : ΔCD = (m g / S) K m^-0.215, 전체 기어 완전 전개의 형식 일반 추정.
